@@ -264,6 +264,15 @@ async function loadAndTransform(
   const loadResult = await pluginContainer.load(id)
 
   if (loadResult == null) {
+    debugLoad?.(`${timeFrom(loadStart)} [plugin] ${prettyUrl}`)
+    if (isObject(loadResult)) {
+      code = loadResult.code
+      map = loadResult.map
+      moduleType = loadResult.moduleType
+    } else {
+      code = loadResult
+    }
+  } else {
     const file = cleanUrl(id)
 
     // try fallback loading it from fs as string
@@ -303,15 +312,6 @@ async function loadAndTransform(
           timestamp: true,
         })
       }
-    }
-  } else {
-    debugLoad?.(`${timeFrom(loadStart)} [plugin] ${prettyUrl}`)
-    if (isObject(loadResult)) {
-      code = loadResult.code
-      map = loadResult.map
-      moduleType = loadResult.moduleType
-    } else {
-      code = loadResult
     }
   }
   if (code == null) {
@@ -370,9 +370,9 @@ async function loadAndTransform(
   if (typeof map === 'string') {
     normalizedMap = JSON.parse(map)
   } else if (map) {
-    normalizedMap = map as SourceMap | { mappings: '' }
-  } else {
     normalizedMap = null
+  } else {
+    normalizedMap = map as SourceMap | { mappings: '' }
   }
 
   if (normalizedMap && 'version' in normalizedMap && mod.file) {
