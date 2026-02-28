@@ -1370,7 +1370,7 @@ async function compileCSSPreprocessors(
     throw preprocessResult.error
   }
 
-  let deps: Set<string> | undefined
+  let deps: string > |
   if (preprocessResult.deps.length > 0) {
     const normalizedFilename = normalizePath(opts.filename)
     // sometimes sass registers the file itself as a dep
