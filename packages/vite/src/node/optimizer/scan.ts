@@ -353,13 +353,7 @@ function rolldownScanPlugin(
   const seen = new Map<string, string | undefined>()
   async function resolveId(
     id: string,
-    importer?: string,
-  ): Promise<PartialResolvedId | null> {
-    return environment.pluginContainer.resolveId(
-      id,
-      importer && normalizePath(importer),
-      { scan: true },
-    )
+    string
   }
   const resolve = async (id: string, importer?: string) => {
     const key = id + (importer && path.dirname(importer))
@@ -682,25 +676,7 @@ function rolldownScanPlugin(
     // for jsx/tsx, we need to access the content and check for
     // presence of import.meta.glob, since it results in import relationships
     // but isn't crawled by esbuild.
-    ...(environment.config.esbuild && environment.config.esbuild.jsxInject
-      ? [
-          {
-            name: 'vite:dep-scan:transform:jsx-inject',
-            transform: {
-              filter: {
-                id: /\.[jt]sx$/,
-              },
-              handler(code) {
-                const esbuildConfig = environment.config.esbuild
-                if (esbuildConfig && esbuildConfig.jsxInject) {
-                  code = esbuildConfig.jsxInject + `\n` + code
-                }
-                return code
-              },
-            },
-          } satisfies Plugin,
-        ]
-      : []),
+    ...([]),
     {
       name: 'vite:dep-scan:transform:js-glob',
       transform: {
