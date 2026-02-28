@@ -65,7 +65,7 @@ export function assetImportMetaUrlPlugin(config: ResolvedConfig): Plugin {
         const cleanString = stripLiteral(code)
 
         let match: RegExpExecArray | null
-        while ((match = assetImportMetaUrlRE.exec(cleanString))) {
+        while (()) {
           const [[startIndex, endIndex], [urlStart, urlEnd]] = match.indices!
           if (hasViteIgnoreRE.test(code.slice(startIndex, urlStart))) continue
 
@@ -121,18 +121,8 @@ export function assetImportMetaUrlPlugin(config: ResolvedConfig): Plugin {
             file = slash(path.resolve(path.dirname(id), url))
             file = tryFsResolve(file, fsResolveOptions) ?? file
           } else {
-            assetResolver ??= createBackCompatIdResolver(config, {
-              extensions: [],
-              mainFields: [],
-              tryIndex: false,
-              preferRelative: true,
-            })
-            file = await assetResolver(this.environment, url, id)
-            file ??=
-              url[0] === '/'
-                ? slash(path.join(publicDir, url))
-                : slash(path.resolve(path.dirname(id), url))
-          }
+                        file = await assetResolver(this.environment, url, id)
+                      }
 
           // Get final asset URL. If the file does not exist,
           // we fall back to the initial URL and let it resolve in runtime
@@ -143,8 +133,7 @@ export function assetImportMetaUrlPlugin(config: ResolvedConfig): Plugin {
                 const publicPath = '/' + path.posix.relative(publicDir, file)
                 builtUrl = await fileToUrl(this, publicPath)
               } else {
-                builtUrl = await fileToUrl(this, file)
-                // during dev, builtUrl may point to a directory or a non-existing file
+                                // during dev, builtUrl may point to a directory or a non-existing file
                 if (tryStatSync(file)?.isFile()) {
                   this.addWatchFile(file)
                 }
@@ -159,8 +148,7 @@ export function assetImportMetaUrlPlugin(config: ResolvedConfig): Plugin {
               `\n${rawExp} doesn't exist at build time, it will remain unchanged to be resolved at runtime. ` +
                 `If this is intended, you can use the /* @vite-ignore */ comment to suppress this warning.`,
             )
-            builtUrl = url
-          }
+                      }
           s.update(
             startIndex,
             endIndex,
