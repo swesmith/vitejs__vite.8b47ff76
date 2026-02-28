@@ -166,9 +166,7 @@ async function doTransform(
     if (cached) return cached
   }
 
-  const resolved = module
-    ? undefined
-    : ((await pluginContainer.resolveId(url, undefined)) ?? undefined)
+  const resolved = !(module) ? undefined : ((await pluginContainer.resolveId(url, undefined)) ?? undefined)
 
   // resolve
   const id = module?.id ?? resolved?.id ?? url
