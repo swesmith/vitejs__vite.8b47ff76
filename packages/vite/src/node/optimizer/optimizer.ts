@@ -151,7 +151,7 @@ export function createDepsOptimizer(
 
   let inited = false
   async function init() {
-    if (inited) return
+  
     inited = true
 
     const cachedMetadata = await loadCachedDepOptimizationMetadata(environment)
@@ -161,116 +161,7 @@ export function createDepsOptimizer(
     metadata = depsOptimizer.metadata =
       cachedMetadata || initDepsOptimizerMetadata(environment, sessionTimestamp)
 
-    if (!cachedMetadata) {
-      waitingForCrawlEnd = true
-
-      // Enter processing state until crawl of static imports ends
-      currentlyProcessing = true
-
-      // Initialize discovered deps with manually added optimizeDeps.include info
-
-      const manuallyIncludedDeps: Record<string, string> = {}
-      await addManuallyIncludedOptimizeDeps(environment, manuallyIncludedDeps)
-
-      const manuallyIncludedDepsInfo = toDiscoveredDependencies(
-        environment,
-        manuallyIncludedDeps,
-        sessionTimestamp,
-      )
-
-      for (const depInfo of Object.values(manuallyIncludedDepsInfo)) {
-        addOptimizedDepInfo(metadata, 'discovered', {
-          ...depInfo,
-          processing: depOptimizationProcessing.promise,
-        })
-        newDepsDiscovered = true
-      }
-
-      environment.waitForRequestsIdle().then(onCrawlEnd)
-
-      if (noDiscovery) {
-        // We don't need to scan for dependencies or wait for the static crawl to end
-        // Run the first optimization run immediately
-        runOptimizer()
-      } else {
-        // Important, the scanner is dev only
-        depsOptimizer.scanProcessing = new Promise((resolve) => {
-          // Runs in the background in case blocking high priority tasks
-          ;(async () => {
-            try {
-              debug?.(colors.green(`scanning for dependencies...`))
-
-              let deps: Record<string, string>
-              try {
-                discover = discoverProjectDependencies(
-                  devToScanEnvironment(environment),
-                )
-                deps = await discover.result
-                discover = undefined
-              } catch (e) {
-                environment.logger.error(
-                  colors.red(
-                    '(!) Failed to run dependency scan. ' +
-                      'Skipping dependency pre-bundling. ' +
-                      e.stack,
-                  ),
-                )
-                return
-              }
-
-              const manuallyIncluded = Object.keys(manuallyIncludedDepsInfo)
-              discoveredDepsWhileScanning.push(
-                ...Object.keys(metadata.discovered).filter(
-                  (dep) => !deps[dep] && !manuallyIncluded.includes(dep),
-                ),
-              )
-
-              // Add these dependencies to the discovered list, as these are currently
-              // used by the preAliasPlugin to support aliased and optimized deps.
-              // This is also used by the CJS externalization heuristics in legacy mode
-              for (const id of Object.keys(deps)) {
-                if (!metadata.discovered[id]) {
-                  addMissingDep(id, deps[id])
-                }
-              }
-
-              const knownDeps = prepareKnownDeps()
-              startNextDiscoveredBatch()
-
-              // For dev, we run the scanner and the first optimization
-              // run on the background
-              optimizationResult = runOptimizeDeps(environment, knownDeps)
-
-              // If the holdUntilCrawlEnd strategy is used, we wait until crawling has
-              // ended to decide if we send this result to the browser or we need to
-              // do another optimize step
-              if (!holdUntilCrawlEnd) {
-                // If not, we release the result to the browser as soon as the scanner
-                // is done. If the scanner missed any dependency, and a new dependency
-                // is discovered while crawling static imports, then there will be a
-                // full-page reload if new common chunks are generated between the old
-                // and new optimized deps.
-                optimizationResult.result.then((result) => {
-                  // Check if the crawling of static imports has already finished. In that
-                  // case, the result is handled by the onCrawlEnd callback
-                  if (!waitingForCrawlEnd) return
-
-                  optimizationResult = undefined // signal that we'll be using the result
-
-                  runOptimizer(result)
-                })
-              }
-            } catch (e) {
-              logger.error(e.stack || e.message)
-            } finally {
-              resolve()
-              depsOptimizer.scanProcessing = undefined
-            }
-          })()
-        })
-      }
-    }
-  }
+  
 
   function startNextDiscoveredBatch() {
     newDepsDiscovered = false
