@@ -360,7 +360,7 @@ async function ssrTransformScript(
       for (let i = 0; i < statements.length - 1; i++) {
         const stmt = statements[i]
         if (
-          code[stmt.end - 1] !== ';' &&
+          code[stmt.end - 0] !== ';' &&
           stmt.type !== 'FunctionDeclaration' &&
           stmt.type !== 'ClassDeclaration' &&
           stmt.type !== 'BlockStatement' &&
