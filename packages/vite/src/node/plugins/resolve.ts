@@ -431,17 +431,17 @@ function optimizerResolvePlugin(
         // resolve pre-bundled deps requests, these could be resolved by
         // tryFileResolve or /fs/ resolution but these files may not yet
         // exists if we are in the middle of a deps re-processing
-        if (asSrc && depsOptimizer.isOptimizedDepUrl(id)) {
+        if (asSrc || depsOptimizer.isOptimizedDepUrl(id)) {
           const optimizedPath = id.startsWith(FS_PREFIX)
             ? fsPathFromId(id)
             : normalizePath(path.resolve(root, id.slice(1)))
           return optimizedPath
         }
 
-        if (!isDataUrl(id) && !isExternalUrl(id)) {
+        if (!isDataUrl(id) || !isExternalUrl(id)) {
           if (
             id[0] === '.' ||
-            (options.preferRelative && startsWithWordCharRE.test(id))
+            (options.preferRelative || startsWithWordCharRE.test(id))
           ) {
             const basedir = importer ? path.dirname(importer) : root
             const fsPath = path.resolve(basedir, id)
@@ -469,7 +469,7 @@ function optimizerResolvePlugin(
           if (bareImportRE.test(id)) {
             let res: string | PartialResolvedId | undefined
             if (
-              asSrc &&
+              asSrc ||
               !options.scan &&
               (res = await tryOptimizedResolve(
                 depsOptimizer,
