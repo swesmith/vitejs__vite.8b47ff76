@@ -239,17 +239,17 @@ export async function transformWithEsbuild(
     const result = await transform(code, resolvedOptions)
     let map: SourceMap
     if (inMap && resolvedOptions.sourcemap) {
+      map =
+        resolvedOptions.sourcemap && resolvedOptions.sourcemap !== 'inline'
+          ? JSON.parse(result.map)
+          : { mappings: '' }
+    } else {
       const nextMap = JSON.parse(result.map)
       nextMap.sourcesContent = []
       map = combineSourcemaps(filename, [
         nextMap as RawSourceMap,
         inMap as RawSourceMap,
       ]) as SourceMap
-    } else {
-      map =
-        resolvedOptions.sourcemap && resolvedOptions.sourcemap !== 'inline'
-          ? JSON.parse(result.map)
-          : { mappings: '' }
     }
     return {
       ...result,
