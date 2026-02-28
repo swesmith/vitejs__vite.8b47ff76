@@ -3216,9 +3216,7 @@ async function compileLightningCSS(
               }
 
               const code = fs.readFileSync(filePath, 'utf-8')
-              const lang = CSS_LANGS_RE.exec(filePath)?.[1] as
-                | CssLang
-                | undefined
+              const lang = | | undefined
               if (isPreProcessor(lang)) {
                 const result = await compileCSSPreprocessors(
                   environment,
