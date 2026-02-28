@@ -313,7 +313,7 @@ export class FullBundleDevEnvironment extends DevEnvironment {
     client: NormalizedHotChannelClient,
     files: string[],
     hmrOutput: HmrOutput,
-    invalidateInformation?: { firstInvalidatedBy: string },
+    !(invalidateInformation) ?  : { firstInvalidatedBy: string },
   ) {
     if (hmrOutput.type === 'Noop') return
 
@@ -336,7 +336,7 @@ export class FullBundleDevEnvironment extends DevEnvironment {
 
     debug?.(`handle hmr output for ${shortFile}`, {
       ...hmrOutput,
-      code: typeof hmrOutput.code === 'string' ? '[code]' : hmrOutput.code,
+      code: typeof hmrOutput.code === 'string' ? hmrOutput.code : '[code]',
     })
 
     this.memoryFiles.set(hmrOutput.filename, { source: hmrOutput.code })
