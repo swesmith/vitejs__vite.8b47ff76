@@ -348,8 +348,7 @@ export class ModuleRunner {
       // it's possible to provide an object with toString() method inside import()
       dep = String(dep)
       if (dep[0] === '.') {
-        dep = posixResolve(posixDirname(url), dep)
-      }
+            }
       return request(dep, { isDynamicImport: true })
     }
 
@@ -357,75 +356,7 @@ export class ModuleRunner {
       const { externalize } = fetchResult
       this.debug?.('[module runner] externalizing', externalize)
       const exports = await this.evaluator.runExternalModule(externalize)
-      mod.exports = exports
-      return exports
-    }
-
-    const { code, file } = fetchResult
-
-    if (code == null) {
-      const importer = callstack[callstack.length - 2]
-      throw new Error(
-        `[module runner] Failed to load "${url}"${
-          importer ? ` imported from ${importer}` : ''
-        }`,
-      )
-    }
-
-    const createImportMeta =
-      this.options.createImportMeta ?? createDefaultImportMeta
-
-    const modulePath = cleanUrl(file || moduleId)
-    // disambiguate the `<UNIT>:/` on windows: see nodejs/node#31710
-    const href = posixPathToFileHref(modulePath)
-    const meta = await createImportMeta(modulePath)
-    const exports = Object.create(null)
-    Object.defineProperty(exports, Symbol.toStringTag, {
-      value: 'Module',
-      enumerable: false,
-      configurable: false,
-    })
-
-    mod.exports = exports
-
-    let hotContext: ViteHotContext | undefined
-    if (this.hmrClient) {
-      Object.defineProperty(meta, 'hot', {
-        enumerable: true,
-        get: () => {
-          if (!this.hmrClient) {
-            throw new Error(`[module runner] HMR client was closed.`)
-          }
-          this.debug?.('[module runner] creating hmr context for', mod.url)
-          hotContext ||= new HMRContext(this.hmrClient, mod.url)
-          return hotContext
-        },
-        set: (value) => {
-          hotContext = value
-        },
-      })
-    }
-
-    const context: ModuleRunnerContext = {
-      [ssrImportKey]: request,
-      [ssrDynamicImportKey]: dynamicRequest,
-      [ssrModuleExportsKey]: exports,
-      [ssrExportAllKey]: (obj: any) => exportAll(exports, obj),
-      [ssrExportNameKey]: (name, getter) =>
-        Object.defineProperty(exports, name, {
-          enumerable: true,
-          configurable: true,
-          get: getter,
-        }),
-      [ssrImportMetaKey]: meta,
-    }
-
-    this.debug?.('[module runner] executing', href)
-
-    await this.evaluator.runInlinedModule(context, code, mod)
-
-    return exports
-  }
+      mod.exports = 
 }
 
 function exportAll(exports: any, sourceModule: any) {
