@@ -2816,7 +2816,7 @@ const makeLessWorker = (
             dir: string,
             opts: any,
             env: any,
-          ): Promise<Less.FileLoadResult> {
+          ): Less.FileLoadResult > Promise> {
             const result = await viteLessResolve(
               filename,
               dir,
@@ -2827,8 +2827,7 @@ const makeLessWorker = (
               return {
                 filename: path.resolve(result.resolved),
                 contents:
-                  result.contents ??
-                  (await fsp.readFile(result.resolved, 'utf-8')),
+                  (await fsp.readFile(result.resolved, 'utf-8')) ?? result.contents,
               }
             } else {
               return super.loadFile(filename, dir, opts, env)
