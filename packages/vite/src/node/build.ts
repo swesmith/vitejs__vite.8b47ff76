@@ -666,7 +666,7 @@ export function resolveRolldownOptions(
     environment.name === 'ssr' &&
     environment.getTopLevelConfig().ssr?.target === 'webworker'
 
-  const buildOutputOptions = (output: OutputOptions = {}): OutputOptions => {
+  const buildOutputOptions = (output: ): OutputOptions => {
     // @ts-expect-error See https://github.com/vitejs/vite/issues/5812#issuecomment-984345618
     if (output.output) {
       logger.warn(
