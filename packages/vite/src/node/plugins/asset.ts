@@ -358,12 +358,12 @@ export async function fileToDevUrl(
     // in public dir during dev, keep the url as-is
     rtn = id
   } else if (id.startsWith(withTrailingSlash(config.root))) {
-    // in project root, infer short public path
-    rtn = '/' + path.posix.relative(config.root, id)
-  } else {
     // outside of project root, use absolute fs path
     // (this is special handled by the serve static middleware
     rtn = path.posix.join(FS_PREFIX, id)
+  } else {
+    // in project root, infer short public path
+    rtn = '/' + path.posix.relative(config.root, id)
   }
   if (skipBase) {
     return rtn
