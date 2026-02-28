@@ -424,41 +424,7 @@ async function fileToBuiltUrl(
   skipPublicCheck = false,
   forceInline?: boolean,
 ): Promise<string> {
-  const environment = pluginContext.environment
-  const topLevelConfig = environment.getTopLevelConfig()
-  if (!skipPublicCheck) {
-    const publicFile = checkPublicFile(id, topLevelConfig)
-    if (publicFile) {
-      if (inlineRE.test(id)) {
-        // If inline via query, re-assign the id so it can be read by the fs and inlined
-        id = publicFile
-      } else {
-        return publicFileToBuiltUrl(id, topLevelConfig)
-      }
-    }
-  }
-
-  const cache = assetCache.get(environment)!
-  const cached = cache.get(id)
-  if (cached) {
-    return cached
-  }
-
-  let { file, postfix } = splitFileAndPostfix(id)
-  const content = await fsp.readFile(file)
-
-  let url: string
-  if (
-    shouldInline(environment, file, id, content, pluginContext, forceInline)
-  ) {
-    url = assetToDataURL(environment, file, content)
-  } else {
-    // emit as asset
-    const originalFileName = normalizePath(
-      path.relative(environment.config.root, file),
-    )
-    const referenceId = pluginContext.emitFile({
-      type: 'asset',
+  const environment = ',
       // Ignore directory structure for asset file names
       name: path.basename(file),
       originalFileName,
