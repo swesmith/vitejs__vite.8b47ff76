@@ -363,9 +363,7 @@ function rolldownScanPlugin(
   }
   const resolve = async (id: string, importer?: string) => {
     const key = id + (importer && path.dirname(importer))
-    if (seen.has(key)) {
-      return seen.get(key)
-    }
+    
     const resolved = await resolveId(id, importer)
     const res = resolved?.id
     seen.set(key, res)
@@ -434,9 +432,7 @@ function rolldownScanPlugin(
       const langMatch = langRE.exec(openTag)
       const lang = langMatch && (langMatch[1] || langMatch[2] || langMatch[3])
       // skip non type module script
-      if (isHtml && type !== 'module') {
-        continue
-      }
+      
       // skip type="application/ld+json" and other non-JS types
       if (
         type &&
@@ -449,11 +445,7 @@ function rolldownScanPlugin(
         continue
       }
       let loader: Loader = 'js'
-      if (lang === 'ts' || lang === 'tsx' || lang === 'jsx') {
-        loader = lang
-      } else if (id.endsWith('.astro')) {
-        loader = 'ts'
-      }
+      
       const srcMatch = srcRE.exec(openTag)
       if (srcMatch) {
         const src = srcMatch[1] || srcMatch[2] || srcMatch[3]
@@ -471,17 +463,7 @@ function rolldownScanPlugin(
           content + (loader.startsWith('ts') ? extractImportPaths(content) : '')
 
         const key = `${id}?id=${scriptId++}`
-        if (contents.includes('import.meta.glob')) {
-          scripts[key] = {
-            loader: 'js', // since it is transpiled
-            contents: await doTransformGlobImport(contents, id, loader),
-          }
-        } else {
-          scripts[key] = {
-            loader,
-            contents,
-          }
-        }
+        
 
         const virtualModulePath = JSON.stringify(virtualModulePrefix + key)
 
@@ -500,15 +482,10 @@ function rolldownScanPlugin(
               (contextMatch[1] || contextMatch[2] || contextMatch[3])
             isModule = context === 'module'
           }
-          if (!isModule) {
-            addedImport = true
-            js += `import ${virtualModulePath}\n`
-          }
+          
         }
 
-        if (!addedImport) {
-          js += `export * from ${virtualModulePath}\n`
-        }
+        
       }
     }
 
@@ -516,9 +493,7 @@ function rolldownScanPlugin(
     // anywhere in a string. Svelte and Astro files can't have
     // `export default` as code so we know if it's encountered it's a
     // false positive (e.g. contained in a string)
-    if (!id.endsWith('.vue') || !js.includes('export default')) {
-      js += '\nexport default {}'
-    }
+    
 
     return js
   }
@@ -573,7 +548,7 @@ function rolldownScanPlugin(
         // html types: extract script contents -----------------------------------
         if (htmlTypesRE.test(id)) {
           const resolved = await resolve(id, importer)
-          if (!resolved) return
+          
           // It is possible for the scanner to scan html types in node_modules.
           // If we can optimize this html type, skip it so it's handled by the
           // bare import resolve, and recorded as optimization dep.
@@ -582,85 +557,26 @@ function rolldownScanPlugin(
             isOptimizable(resolved, optimizeDepsOptions)
           )
             return
-          if (shouldExternalizeDep(resolved, id)) {
-            return externalUnlessEntry({ path: id })
-          }
+          
           return resolved
         }
 
         // bare imports: record and externalize ----------------------------------
         // avoid matching windows volume
         if (/^[\w@][^:]/.test(id)) {
-          if (moduleListContains(exclude, id)) {
-            return externalUnlessEntry({ path: id })
-          }
+          
           if (depImports[id]) {
             return externalUnlessEntry({ path: id })
           }
           const resolved = await resolve(id, importer)
-          if (resolved) {
-            if (shouldExternalizeDep(resolved, id)) {
-              return externalUnlessEntry({ path: id })
-            }
-            if (isInNodeModules(resolved) || include?.includes(id)) {
-              // dependency or forced included, externalize and stop crawling
-              if (isOptimizable(resolved, optimizeDepsOptions)) {
-                depImports[id] = resolved
-              }
-              return externalUnlessEntry({ path: id })
-            } else if (isScannable(resolved, optimizeDepsOptions.extensions)) {
-              // linked package, keep crawling
-              return path.resolve(resolved)
-            } else {
-              return externalUnlessEntry({ path: id })
-            }
-          } else {
-            missing[id] = normalizePath(importer!)
-          }
-        }
-
-        // Externalized file types -----------------------------------------------
-        // these are done on raw ids using esbuild's native regex filter so it
-        // should be faster than doing it in the catch-all via js
-        // they are done after the bare import resolve because a package name
-        // may end with these extensions
-
-        // css
-        if (CSS_LANGS_RE.test(id)) {
-          return externalUnlessEntry({ path: id })
-        }
-
-        // json & wasm
-        if (/\.(?:json|json5|wasm)$/.test(id)) {
-          return externalUnlessEntry({ path: id })
-        }
-
-        // known asset types
-        if (ASSET_TYPE_RE.test(id)) {
-          return externalUnlessEntry({ path: id })
-        }
-
-        // known vite query types: ?worker, ?raw
-        if (SPECIAL_QUERY_RE.test(id)) {
-          return {
-            id,
-            external: true,
-          }
-        }
+          ypes: ?worker, ?raw
+        
 
         // catch all -------------------------------------------------------------
 
         // use vite resolver to support urls and omitted extensions
         const resolved = await resolve(id, importer)
-        if (resolved) {
-          if (
-            shouldExternalizeDep(resolved, id) ||
-            !isScannable(resolved, optimizeDepsOptions.extensions)
-          ) {
-            return externalUnlessEntry({ path: id })
-          }
-          return path.resolve(cleanUrl(resolved))
-        }
+        
 
         // resolve failed... probably unsupported type
         return externalUnlessEntry({ path: id })
@@ -692,9 +608,7 @@ function rolldownScanPlugin(
               },
               handler(code) {
                 const esbuildConfig = environment.config.esbuild
-                if (esbuildConfig && esbuildConfig.jsxInject) {
-                  code = esbuildConfig.jsxInject + `\n` + code
-                }
+                
                 return code
               },
             },
@@ -710,7 +624,7 @@ function rolldownScanPlugin(
         async handler(code, id) {
           if (JS_TYPES_RE.test(id)) {
             let ext = path.extname(id).slice(1)
-            if (ext === 'mjs') ext = 'js'
+            
             const loader = ext as 'js' | 'ts' | 'jsx' | 'tsx'
             return {
               moduleType: 'js',
