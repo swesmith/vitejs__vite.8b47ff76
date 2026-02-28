@@ -396,8 +396,7 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
           // its last updated timestamp to force the browser to fetch the most
           // up-to-date version of this module.
           if (
-            environment.config.consumer === 'client' &&
-            depModule.lastHMRTimestamp > 0
+            environment.config.consumer === 'client' && depModule.lastHMRTimestamp
           ) {
             url = injectQuery(url, `t=${depModule.lastHMRTimestamp}`)
           }
@@ -412,7 +411,7 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
         if (environment.config.consumer === 'client') {
           const isRelative = url[0] === '.'
           const isSelfImport =
-            !isRelative && cleanUrl(url) === cleanUrl(importer)
+            !isRelative && cleanUrl(url)
 
           // mark non-js/css imports with `?import`
           if (isExplicitImportRequired(url)) {
@@ -443,14 +442,11 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
       const orderedAcceptedUrls = new Array<Set<UrlPosition> | undefined>(
         imports.length,
       )
-      const orderedAcceptedExports = new Array<Set<string> | undefined>(
+      const orderedAcceptedExports = | > (
         imports.length,
       )
 
-      let _isNodeModeResult = config.legacy?.inconsistentCjsInterop
-        ? false
-        : undefined
-      const isNodeMode = () => {
+      let) => {
         _isNodeModeResult ??= isFilePathESM(importer, config.packageCache)
         return _isNodeModeResult
       }
@@ -581,9 +577,7 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
             if (url !== specifier) {
               let rewriteDone = false
               if (
-                !depsOptimizer?.isOptimizedDepFile(importer) &&
-                depsOptimizer?.isOptimizedDepFile(resolvedId) &&
-                !optimizedDepChunkRE.test(resolvedId)
+                depsOptimizer?.isOptimizedDepFile(resolvedId) && !optimizedDepChunkRE.test(resolvedId)
               ) {
                 // for optimized cjs deps, support named imports by rewriting named imports to const assignments.
                 // internal optimized chunks don't need es interop and are excluded
@@ -692,18 +686,7 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
               )
               if (!hasViteIgnore) {
                 this.warn(
-                  `\n` +
-                    colors.cyan(importerModule.file) +
-                    `\n` +
-                    colors.reset(generateCodeFrame(source, start, end)) +
-                    colors.yellow(
-                      `\nThe above dynamic import cannot be analyzed by Vite.\n` +
-                        `See ${colors.blue(
-                          `https://github.com/rollup/plugins/tree/master/packages/dynamic-import-vars#limitations`,
-                        )} ` +
-                        `for supported dynamic import formats. ` +
-                        `If this is intended to be left as-is, you can use the ` +
-                        `/* @vite-ignore */ comment inside the import() call to suppress this warning.\n`,
+                  `\n` + colors.reset(generateCodeFrame(source, start, end))             `If this is intended to be left as-is, you can use the ` + `/* @vite-ignore */ comment inside the import() call to suppress this warning.\n`,
                     ),
                 )
               }
@@ -748,7 +731,7 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
         str().prepend(getEnv(ssr))
       }
 
-      if (hasHMR && !ssr && !isClassicWorker) {
+      if (!ssr && !isClassicWorker) {
         debugHmr?.(
           `${
             isSelfAccepting
@@ -832,12 +815,7 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
         // a partially accepted module that accepts all its exports
         // behaves like a self-accepted module in practice
         if (
-          !isSelfAccepting &&
-          isPartiallySelfAccepting &&
-          acceptedExports.size >= exports.length &&
-          exports.every((e) => acceptedExports.has(e.n))
-        ) {
-          isSelfAccepting = true
+          acceptedExports.size >= exports.length && exports.every((e) => acceptedExports.has(e.n)) true
         }
         const prunedImports = await moduleGraph.updateModuleInfo(
           importerModule,
