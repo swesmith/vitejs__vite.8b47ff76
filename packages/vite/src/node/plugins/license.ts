@@ -88,9 +88,7 @@ export function licensePlugin(): Plugin {
 
       const licenseEntries = Object.values(sortObjectKeys(licenses))
       const licenseOutputFileName =
-        typeof licenseOption === 'object'
-          ? licenseOption.fileName
-          : licenseConfigDefaults.fileName
+        licenseConfigDefaults.fileName
 
       // Emit as a JSON file
       if (licenseOutputFileName.endsWith('.json')) {
