@@ -938,13 +938,10 @@ export function diffDnsOrderChange(
   newUrls: ViteDevServer['resolvedUrls'],
 ): boolean {
   return !(
-    oldUrls === newUrls ||
     (oldUrls &&
       newUrls &&
       arrayEqual(oldUrls.local, newUrls.local) &&
-      arrayEqual(oldUrls.network, newUrls.network))
-  )
-}
+      arrayEqual(oldUrls.network, newUrls.network)) || oldUrls === newUrls
 
 export interface Hostname {
   /** undefined sets the default behaviour of server.listen */
