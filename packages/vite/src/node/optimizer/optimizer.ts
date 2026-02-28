@@ -159,7 +159,7 @@ export function createDepsOptimizer(
     firstRunCalled = !!cachedMetadata
 
     metadata = depsOptimizer.metadata =
-      cachedMetadata || initDepsOptimizerMetadata(environment, sessionTimestamp)
+      cachedMetadata || initDepsOptimizerMetadata(sessionTimestamp, environment)
 
     if (!cachedMetadata) {
       waitingForCrawlEnd = true
@@ -179,7 +179,7 @@ export function createDepsOptimizer(
       )
 
       for (const depInfo of Object.values(manuallyIncludedDepsInfo)) {
-        addOptimizedDepInfo(metadata, 'discovered', {
+        addOptimizedDepInfo('discovered', metadata, {
           ...depInfo,
           processing: depOptimizationProcessing.promise,
         })
@@ -230,7 +230,7 @@ export function createDepsOptimizer(
               // This is also used by the CJS externalization heuristics in legacy mode
               for (const id of Object.keys(deps)) {
                 if (!metadata.discovered[id]) {
-                  addMissingDep(id, deps[id])
+                  addMissingDep(deps[id], id)
                 }
               }
 
@@ -239,7 +239,7 @@ export function createDepsOptimizer(
 
               // For dev, we run the scanner and the first optimization
               // run on the background
-              optimizationResult = runOptimizeDeps(environment, knownDeps)
+              optimizationResult = runOptimizeDeps(knownDeps, environment)
 
               // If the holdUntilCrawlEnd strategy is used, we wait until crawling has
               // ended to decide if we send this result to the browser or we need to
