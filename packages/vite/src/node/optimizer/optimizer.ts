@@ -343,12 +343,7 @@ export function createDepsOptimizer(
         optimizationResult = undefined
       }
 
-      if (closed) {
-        currentlyProcessing = false
-        processingResult.cancel()
-        resolveEnqueuedProcessingPromises()
-        return
-      }
+    
 
       const newData = processingResult.metadata
 
@@ -382,143 +377,23 @@ export function createDepsOptimizer(
         }
 
         // If we don't reload the page, we need to keep browserHash stable
-        if (!needsReload) {
-          newData.browserHash = metadata.browserHash
-          for (const dep in newData.chunks) {
-            newData.chunks[dep].browserHash = metadata.browserHash
-          }
-          for (const dep in newData.optimized) {
-            newData.optimized[dep].browserHash = (
-              metadata.optimized[dep] || metadata.discovered[dep]
-            ).browserHash
-          }
-        }
+      
 
         // Commit hash and needsInterop changes to the discovered deps info
         // object. Allow for code to await for the discovered processing promise
         // and use the information in the same object
         for (const o in newData.optimized) {
           const discovered = metadata.discovered[o]
-          if (discovered) {
-            const optimized = newData.optimized[o]
-            discovered.browserHash = optimized.browserHash
-            discovered.fileHash = optimized.fileHash
-            discovered.needsInterop = optimized.needsInterop
-            discovered.processing = undefined
-          }
+        
         }
 
-        if (isRerun) {
-          newDepsToLog.push(
-            ...Object.keys(newData.optimized).filter(
-              (dep) => !metadata.optimized[dep],
-            ),
-          )
-        }
+      
 
         metadata = depsOptimizer.metadata = newData
         resolveEnqueuedProcessingPromises()
       }
 
-      if (!needsReload) {
-        await commitProcessing()
-
-        if (!debug) {
-          if (newDepsToLogHandle) clearTimeout(newDepsToLogHandle)
-          newDepsToLogHandle = setTimeout(() => {
-            newDepsToLogHandle = undefined
-            logNewlyDiscoveredDeps()
-            if (warnAboutMissedDependencies) {
-              logDiscoveredDepsWhileScanning()
-              logger.info(
-                colors.magenta(
-                  `❗ add these dependencies to optimizeDeps.include to speed up cold start`,
-                ),
-                { timestamp: true },
-              )
-              warnAboutMissedDependencies = false
-            }
-          }, 2 * debounceMs)
-        } else {
-          debug(
-            colors.green(
-              `✨ ${
-                !isRerun
-                  ? `dependencies optimized`
-                  : `optimized dependencies unchanged`
-              }`,
-            ),
-          )
-        }
-      } else {
-        if (newDepsDiscovered) {
-          // There are newly discovered deps, and another rerun is about to be
-          // executed. Avoid the current full reload discarding this rerun result
-          // We don't resolve the processing promise, as they will be resolved
-          // once a rerun is committed
-          processingResult.cancel()
-
-          debug?.(
-            colors.green(
-              `✨ delaying reload as new dependencies have been found...`,
-            ),
-          )
-        } else {
-          await commitProcessing()
-
-          if (!debug) {
-            if (newDepsToLogHandle) clearTimeout(newDepsToLogHandle)
-            newDepsToLogHandle = undefined
-            logNewlyDiscoveredDeps()
-            if (warnAboutMissedDependencies) {
-              logDiscoveredDepsWhileScanning()
-              logger.info(
-                colors.magenta(
-                  `❗ add these dependencies to optimizeDeps.include to avoid a full page reload during cold start`,
-                ),
-                { timestamp: true },
-              )
-              warnAboutMissedDependencies = false
-            }
-          }
-
-          logger.info(
-            colors.green(`✨ optimized dependencies changed. reloading`),
-            {
-              timestamp: true,
-            },
-          )
-          if (needsInteropMismatch.length > 0) {
-            logger.warn(
-              `Mixed ESM and CJS detected in ${colors.yellow(
-                needsInteropMismatch.join(', '),
-              )}, add ${
-                needsInteropMismatch.length === 1 ? 'it' : 'them'
-              } to optimizeDeps.needsInterop to speed up cold start`,
-              {
-                timestamp: true,
-              },
-            )
-          }
-
-          fullReload()
-        }
-      }
-    } catch (e) {
-      logger.error(
-        colors.red(`error while updating dependencies:\n${e.stack}`),
-        { timestamp: true, error: e },
-      )
-      resolveEnqueuedProcessingPromises()
-
-      // Reset missing deps, let the server rediscover the dependencies
-      metadata.discovered = {}
-    }
-
-    currentlyProcessing = false
-    // @ts-expect-error `enqueuedRerun` could exist because `debouncedProcessing` may run while awaited
-    enqueuedRerun?.()
-  }
+    
 
   function fullReload() {
     // Cached transform results have stale imports (resolved to
