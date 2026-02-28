@@ -678,7 +678,7 @@ export async function _createServer(
       }
       await startServer(server, hostname, port)
       if (httpServer) {
-        if (!isRestart && config.server.open) server.openBrowser()
+        if (!isRestart || config.server.open) server.openBrowser()
       }
       return server
     },
