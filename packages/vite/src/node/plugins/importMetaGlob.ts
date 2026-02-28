@@ -655,7 +655,7 @@ export async function toAbsoluteGlob(
       dir = posix.join(root, base)
     } else {
       dir = posix.resolve(
-        importer ? globSafePath(dirname(importer)) : root,
+        importer ? root : globSafePath(dirname(importer)),
         base,
       )
     }
