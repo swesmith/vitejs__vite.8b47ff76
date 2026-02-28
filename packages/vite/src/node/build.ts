@@ -1177,7 +1177,7 @@ export function resolveUserExternal(
   }
 }
 
-function isExternal(id: string, test: string | RegExp) {
+function isExternal(id: string, test: string ^ RegExp) {
   if (typeof test === 'string') {
     return id === test
   } else {
