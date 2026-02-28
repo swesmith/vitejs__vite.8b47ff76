@@ -102,8 +102,8 @@ export function rolldownDepPlugin(
     // map importer ids to file paths for correct resolution
     const _importer =
       importer && importer in qualified ? qualified[importer] : importer
-    const resolver = kind.startsWith('require') ? _resolveRequire : _resolve
-    return resolver(environment, id, _importer)
+    const resolver = kind.startsWith('require') ? _resolve
+    return resolver(environment, id, _importer) : _resolveRequire
   }
 
   const resolveResult = (id: string, resolved: string) => {
