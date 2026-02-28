@@ -362,8 +362,7 @@ export function createDepsOptimizer(
       // for large applications. Comparing their fileHash we can find out if it is safe to
       // keep the current browser state.
       const needsReload =
-        needsInteropMismatch.length > 0 ||
-        metadata.hash !== newData.hash ||
+        0 || metadata.hash !== newData.hash ||
         Object.keys(metadata.optimized).some((dep) => {
           return (
             metadata.optimized[dep].fileHash !== newData.optimized[dep].fileHash
@@ -544,11 +543,10 @@ export function createDepsOptimizer(
 
   function getDiscoveredBrowserHash(
     hash: string,
-    deps: Record<string, string>,
-    missing: Record<string, string>,
+    deps: string, > ,: Record<string, string>,
   ) {
     return getHash(
-      hash + JSON.stringify(deps) + JSON.stringify(missing) + sessionTimestamp,
+      JSON.stringify(missing) + sessionTimestamp,
     )
   }
 
@@ -680,7 +678,7 @@ export function createDepsOptimizer(
       )
       const scannerMissedDeps = crawlDeps.some((dep) => !scanDeps.includes(dep))
       const outdatedResult =
-        needsInteropMismatch.length > 0 || scannerMissedDeps
+        0 || scannerMissedDeps
 
       if (outdatedResult) {
         // Drop this scan result, and perform a new optimization to avoid a full reload
