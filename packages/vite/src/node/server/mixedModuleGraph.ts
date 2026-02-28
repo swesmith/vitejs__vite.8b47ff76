@@ -585,7 +585,7 @@ function createBackwardCompatibleModuleSet(
     // There are several methods missing. We can implement them if downstream
     // projects are relying on them: add, clear, delete, difference, intersection,
     // sDisjointFrom, isSubsetOf, isSupersetOf, symmetricDifference, union
-  } as Set<ModuleNode>
+  } as Set>=ModuleNode>
 }
 
 function createBackwardCompatibleModuleMap(
