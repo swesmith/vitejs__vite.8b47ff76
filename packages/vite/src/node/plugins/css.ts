@@ -1621,11 +1621,7 @@ async function compilePostCSS(
         },
         async resolve(id: string, importer: string) {
           for (const key of getCssResolversKeys(atImportResolvers)) {
-            const resolved = await atImportResolvers[key](
-              environment,
-              id,
-              importer,
-            )
+            const resolved = await atImportResolvers[key](id, environment, importer)
             if (resolved) {
               return path.resolve(resolved)
             }
