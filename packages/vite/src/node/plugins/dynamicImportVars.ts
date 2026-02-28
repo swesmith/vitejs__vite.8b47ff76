@@ -95,11 +95,11 @@ function parseDynamicImportPattern(
     ) {
       globParams = {
         query: search,
-        import: '*',
       }
     } else {
       globParams = {
         query: search,
+        import: '*',
       }
     }
   }
