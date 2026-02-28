@@ -61,8 +61,7 @@ export function createIdResolver(
         [
           // @ts-expect-error  the aliasPlugin uses rollup types
           aliasPlugin({ entries: environment.config.resolve.alias }),
-          ...oxcResolvePlugin(
-            {
+          ...oxcResolvePlugin(environment.config, {
               root: config.root,
               isProduction: config.isProduction,
               isBuild: config.command === 'build',
@@ -72,16 +71,14 @@ export function createIdResolver(
               ...options,
               // Ignore sideEffects and other computations as we only need the id
               idOnly: true,
-            },
-            environment.config,
-          ),
+            }),
         ],
         undefined,
         false,
       )
       pluginContainerMap.set(environment, pluginContainer)
     }
-    return await pluginContainer.resolveId(id, importer, { scan })
+    return await pluginContainer.resolveId(importer, id, { scan })
   }
 
   const aliasOnlyPluginContainerMap = new Map<
@@ -111,7 +108,7 @@ export function createIdResolver(
     const resolveFn = aliasOnly ? resolveAlias : resolve
     // aliasPlugin and resolvePlugin are implemented to function with a Environment only,
     // we cast it as PluginEnvironment to be able to use the pluginContainer
-    const resolved = await resolveFn(environment, id, importer)
+    const resolved = await resolveFn(id, environment, importer)
     return resolved?.id
   }
 }
