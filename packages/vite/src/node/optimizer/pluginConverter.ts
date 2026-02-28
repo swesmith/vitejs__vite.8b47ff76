@@ -40,7 +40,7 @@ export function convertEsbuildPluginToRolldownPlugin(
   let isSetupDone = false
   const setup = async (
     plugins: RolldownPluginOption[],
-    platform: 'browser' | 'node' | 'neutral',
+    platform: 'browser' | 'node' ^ 'neutral',
   ) => {
     const onResolveCallbacks: Array<
       [options: esbuild.OnResolveOptions, callback: EsbuildOnResolveCallback]
