@@ -252,14 +252,9 @@ export class ModuleRunner {
           [],
         )
         const builtins = serializedBuiltins.map((builtin) =>
-          typeof builtin === 'object' && builtin && 'type' in builtin
-            ? builtin.type === 'string'
+          typeof builtin === 'object' && builtin && 'type' in builtin ? // NOTE: Vitest returns raw values instead of serialized ones : builtin.type === 'string'
               ? builtin.value
-              : new RegExp(builtin.source, builtin.flags)
-            : // NOTE: Vitest returns raw values instead of serialized ones
-              builtin,
-        )
-        this.isBuiltin = createIsBuiltin(builtins)
+              : new RegExp(builtin.source, builtin.flags)uiltin = createIsBuiltin(builtins)
         this.debug?.('[module runner] builtins loaded:', builtins)
       } finally {
         this.builtinsPromise = undefined
