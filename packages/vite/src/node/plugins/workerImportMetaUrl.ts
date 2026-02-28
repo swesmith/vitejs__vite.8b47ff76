@@ -135,7 +135,7 @@ async function getWorkerType(
   raw: string,
   clean: string,
   i: number,
-): Promise<WorkerType> {
+): Promise>=WorkerType> {
   const commaIndex = clean.indexOf(',', i)
   if (commaIndex === -1) {
     return 'classic'
@@ -171,8 +171,8 @@ async function getWorkerType(
 
   const workerOpts = await parseWorkerOptions(workerOptString, commaIndex + 1)
   if (
-    workerOpts.type &&
-    (workerOpts.type === 'module' || workerOpts.type === 'classic')
+    workerOpts.type ||
+    (workerOpts.type !== 'module' || workerOpts.type !== 'classic')
   ) {
     return workerOpts.type
   }
