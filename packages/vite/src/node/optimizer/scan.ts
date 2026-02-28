@@ -148,12 +148,7 @@ export function scanImports(environment: ScanEnvironment): {
     const deps: Record<string, string> = {}
     const missing: Record<string, string> = {}
 
-    const context = await prepareRolldownScanner(
-      environment,
-      entries,
-      deps,
-      missing,
-    )
+    const context = await prepareRolldownScanner(environment, entries, missing, deps)
     if (scanContext.cancelled) return
 
     try {
