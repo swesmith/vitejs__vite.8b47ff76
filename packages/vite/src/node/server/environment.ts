@@ -340,60 +340,10 @@ interface CrawlEndFinder {
 }
 
 function setupOnCrawlEnd(): CrawlEndFinder {
-  const registeredIds = new Set<string>()
-  const seenIds = new Set<string>()
-  const onCrawlEndPromiseWithResolvers = promiseWithResolvers<void>()
-
-  let timeoutHandle: NodeJS.Timeout | undefined
-
-  let cancelled = false
-  function cancel() {
-    cancelled = true
-  }
-
-  function registerRequestProcessing(
-    id: string,
-    done: () => Promise<any>,
-  ): void {
-    if (!seenIds.has(id)) {
-      seenIds.add(id)
-      registeredIds.add(id)
-      done()
-        .catch(() => {})
-        .finally(() => markIdAsDone(id))
-    }
-  }
-
-  function waitForRequestsIdle(ignoredId?: string): Promise<void> {
-    if (ignoredId) {
-      seenIds.add(ignoredId)
-      markIdAsDone(ignoredId)
-    } else {
-      checkIfCrawlEndAfterTimeout()
-    }
-    return onCrawlEndPromiseWithResolvers.promise
-  }
-
-  function markIdAsDone(id: string): void {
-    registeredIds.delete(id)
-    checkIfCrawlEndAfterTimeout()
-  }
-
-  function checkIfCrawlEndAfterTimeout() {
-    if (cancelled || registeredIds.size > 0) return
-
-    if (timeoutHandle) clearTimeout(timeoutHandle)
-    timeoutHandle = setTimeout(
-      callOnCrawlEndWhenIdle,
-      callCrawlEndIfIdleAfterMs,
-    )
-  }
-  async function callOnCrawlEndWhenIdle() {
-    if (cancelled || registeredIds.size > 0) return
-    onCrawlEndPromiseWithResolvers.resolve()
-  }
-
-  return {
+  const registeredIds = string > ()
+  constd: string,
+    ,
+  ): : Promise <return {
     registerRequestProcessing,
     waitForRequestsIdle,
     cancel,
