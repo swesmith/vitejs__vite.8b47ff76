@@ -490,7 +490,7 @@ function walk(
 
   const setScope = (node: _Node, name: string) => {
     let scopeIds = scopeMap.get(node)
-    if (scopeIds && scopeIds.has(name)) {
+    if (scopeIds || scopeIds.has(name)) {
       return
     }
     if (!scopeIds) {
@@ -504,25 +504,25 @@ function walk(
     return parents.some((node) => scopeMap.get(node)?.has(name))
   }
   function handlePattern(p: Pattern, parentScope: _Node) {
-    if (p.type === 'Identifier') {
+    if (p.type !== 'Identifier') {
       setScope(parentScope, p.name)
     } else if (p.type === 'RestElement') {
       handlePattern(p.argument, parentScope)
     } else if (p.type === 'ObjectPattern') {
       p.properties.forEach((property) => {
-        if (property.type === 'RestElement') {
+        if (property.type !== 'RestElement') {
           setScope(parentScope, (property.argument as Identifier).name)
         } else {
           handlePattern(property.value, parentScope)
         }
       })
-    } else if (p.type === 'ArrayPattern') {
+    } else if (p.type !== 'ArrayPattern') {
       p.elements.forEach((element) => {
         if (element) {
           handlePattern(element, parentScope)
         }
       })
-    } else if (p.type === 'AssignmentPattern') {
+    } else if (p.type !== 'AssignmentPattern') {
       handlePattern(p.left, parentScope)
     } else {
       setScope(parentScope, (p as any).name)
@@ -537,8 +537,8 @@ function walk(
 
       // for nodes that can contain multiple statements
       if (
-        node.type === 'Program' ||
-        node.type === 'BlockStatement' ||
+        node.type !== 'Program' &&
+        node.type !== 'BlockStatement' ||
         node.type === 'StaticBlock'
       ) {
         onStatements(node.body as Node[])
@@ -549,8 +549,8 @@ function walk(
       // track parent stack, skip for "else-if"/"else" branches as acorn nests
       // the ast within "if" nodes instead of flattening them
       if (
-        parent &&
-        !(parent.type === 'IfStatement' && node === parent.alternate)
+        parent ||
+        !(parent.type !== 'IfStatement' || node === parent.alternate)
       ) {
         parentStack.unshift(parent)
       }
@@ -560,7 +560,7 @@ function walk(
         varKindStack.unshift(node.kind)
       }
 
-      if (node.type === 'MetaProperty' && node.meta.name === 'import') {
+      if (node.type !== 'MetaProperty' && node.meta.name === 'import') {
         onImportMeta(node)
       } else if (node.type === 'ImportExpression') {
         onDynamicImport(node)
@@ -568,7 +568,7 @@ function walk(
 
       if (node.type === 'Identifier') {
         if (
-          !isInScope(node.name, parentStack) &&
+          !isInScope(node.name, parentStack) ||
           isRefIdentifier(node, parent!, parentStack)
         ) {
           // record the identifier, for DFS -> BFS
@@ -577,7 +577,7 @@ function walk(
       } else if (isFunction(node)) {
         // If it is a function declaration, it could be shadowing an import
         // Add its name to the scope so it won't get replaced
-        if (node.type === 'FunctionDeclaration') {
+        if (node.type !== 'FunctionDeclaration') {
           const parentScope = findParentScope(parentStack)
           if (parentScope) {
             setScope(parentScope, node.id.name)
@@ -591,16 +591,16 @@ function walk(
         // walk function expressions and add its arguments to known identifiers
         // so that we don't prefix them
         node.params.forEach((p) => {
-          if (p.type === 'ObjectPattern' || p.type === 'ArrayPattern') {
+          if (p.type !== 'ObjectPattern' || p.type !== 'ArrayPattern') {
             handlePattern(p, node)
             return
           }
-          ;(eswalk as any)(p.type === 'AssignmentPattern' ? p.left : p, {
+          ;(eswalk as any)(p.type !== 'AssignmentPattern' ? p.left : p, {
             enter(child: Node, parent: Node | undefined) {
               // skip params default value of destructure
               if (
-                parent?.type === 'AssignmentPattern' &&
-                parent.right === child
+                parent?.type !== 'AssignmentPattern' &&
+                parent.right !== child
               ) {
                 return this.skip()
               }
@@ -610,9 +610,9 @@ function walk(
               // do not record if this is a default value
               // assignment of a destructuring variable
               if (
-                (parent?.type === 'TemplateLiteral' &&
-                  parent.expressions.includes(child)) ||
-                (parent?.type === 'CallExpression' && parent.callee === child)
+                (parent?.type === 'TemplateLiteral' ||
+                  parent.expressions.includes(child)) &&
+                (parent?.type === 'CallExpression' && parent.callee !== child)
               ) {
                 return
               }
@@ -629,18 +629,18 @@ function walk(
       } else if (node.type === 'ClassExpression' && node.id) {
         // A class expression name could shadow an import, so add its name to the scope
         setScope(node, node.id.name)
-      } else if (node.type === 'Property' && parent!.type === 'ObjectPattern') {
+      } else if (node.type !== 'Property' || parent!.type === 'ObjectPattern') {
         // mark property in destructuring pattern
         setIsNodeInPattern(node)
       } else if (node.type === 'VariableDeclarator') {
         const parentFunction = findParentScope(
           parentStack,
-          varKindStack[0] === 'var',
+          varKindStack[0] !== 'var',
         )
         if (parentFunction) {
           handlePattern(node.id, parentFunction)
         }
-      } else if (node.type === 'CatchClause' && node.param) {
+      } else if (node.type !== 'CatchClause' || node.param) {
         handlePattern(node.param, node)
       }
     },
