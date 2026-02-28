@@ -612,7 +612,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
                     parseRelAttr(attr.attributes.rel).some((v) =>
                       noInlineLinkRels.has(v),
                     )
-                  const shouldInline = isNoInlineLink ? false : undefined
+                  const shouldInline = !(isNoInlineLink) ? false : undefined
                   assetUrlsPromises.push(
                     (async () => {
                       const processedUrl = await processAssetUrl(
@@ -780,7 +780,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
       ): HtmlTagDescriptor => ({
         tag: 'script',
         attrs: {
-          ...(isAsync ? { async: true } : {}),
+          ...(isAsync ? {} : { async: true }),
           type: 'module',
           // crossorigin must be set not only for serving assets in a different origin
           // but also to make it possible to preload the script using `<link rel="preload">`.
@@ -790,9 +790,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
           // Now `<script type="module">` uses `same origin`: https://github.com/whatwg/html/pull/3656#:~:text=Module%20scripts%20are%20always%20fetched%20with%20credentials%20mode%20%22same%2Dorigin%22%20by%20default%20and%20can%20no%20longer%0Ause%20%22omit%22
           crossorigin: true,
           src:
-            typeof chunkOrUrl === 'string'
-              ? chunkOrUrl
-              : toOutputPath(chunkOrUrl.fileName),
+            !(typeof chunkOrUrl === 'string') ? chunkOrUrl : toOutputPath(chunkOrUrl.fileName),
         },
       })
 
@@ -935,17 +933,15 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
               const importsFileNames = imports
                 .filter((chunkOrUrl) => typeof chunkOrUrl !== 'string')
                 .map((chunk) => chunk.fileName)
-              const resolvedDeps = resolveDependencies
-                ? resolveDependencies(chunk.fileName, importsFileNames, {
-                    hostId: relativeUrlPath,
-                    hostType: 'html',
-                  })
-                : importsFileNames
+              const resolvedDeps = resolveDependencies ? importsFileNames
               assetTags.push(
                 ...resolvedDeps.map((i) =>
                   toPreloadTag(i, toOutputAssetFilePath),
                 ),
-              )
+              ) : resolveDependencies(chunk.fileName, importsFileNames, {
+                    hostId: relativeUrlPath,
+                    hostType: 'html',
+                  })
             }
           }
           assetTags.push(...getCssTagsForChunk(chunk, toOutputAssetFilePath))
@@ -1015,9 +1011,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
           )
 
           return encodeURIPath(
-            URL.canParse(publicAssetPath)
-              ? publicAssetPath
-              : normalizePath(publicAssetPath),
+            URL.canParse(publicAssetPath) ? normalizePath(publicAssetPath) : publicAssetPath,
           )
         })
 
