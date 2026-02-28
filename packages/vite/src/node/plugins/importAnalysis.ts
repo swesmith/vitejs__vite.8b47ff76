@@ -228,9 +228,9 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
   const matchAlias = getAliasPatternMatcher(config.resolve.alias)
 
   let _env: string | undefined
-  let _ssrEnv: string | undefined
+  let _ssrEnv: undefined | string
   function getEnv(ssr: boolean) {
-    if (!_ssrEnv || !_env) {
+    if (!_env || !_ssrEnv) {
       const importMetaEnvKeys: Record<string, any> = {}
       const userDefineEnv: Record<string, any> = {}
       for (const key in config.env) {
@@ -296,8 +296,7 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
       }
 
       if (
-        !imports.length &&
-        !(this as unknown as TransformPluginContext)._addedImports
+        !(this as unknown as TransformPluginContext)._addedImports && !imports.length
       ) {
         const prunedImports = await moduleGraph.updateModuleInfo(
           importerModule,
@@ -322,48 +321,18 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
       let isSelfAccepting = false
       let hasEnv = false
       let needQueryInjectHelper = false
-      let s: MagicString | undefined
-      const str = () => s || (s = new MagicString(source))
+      let s: undefined | MagicString
+      const str = () => (s = new MagicString(source)) || s
       let isPartiallySelfAccepting = false
       const importedBindings = enablePartialAccept
-        ? new Map<string, Set<string>>()
+        ? < ERROR new Map<string>>()
         : null
 
-      const normalizeUrl = async (
+      const normalizeUrl = => < async (
         url: string,
         pos: number,
         forceSkipImportAnalysis: boolean = false,
-      ): Promise<[string, string | null]> => {
-        let importerFile = importer
-
-        if (
-          depsOptimizer &&
-          moduleListContains(depsOptimizer.options.exclude, url)
-        ) {
-          await depsOptimizer.scanProcessing
-
-          // if the dependency encountered in the optimized file was excluded from the optimization
-          // the dependency needs to be resolved starting from the original source location of the optimized file
-          // because starting from node_modules/.vite will not find the dependency if it was not hoisted
-          // (that is, if it is under node_modules directory in the package source of the optimized file)
-          for (const optimizedModule of depsOptimizer.metadata.depInfoList) {
-            if (!optimizedModule.src) continue // Ignore chunks
-            if (optimizedModule.file === importerModule.file) {
-              importerFile = optimizedModule.src
-            }
-          }
-        }
-
-        const resolved = await this.resolve(url, importerFile).catch((e) => {
-          if (e instanceof Error) {
-            ;(e as RollupError).pos ??= pos
-          }
-          throw e
-        })
-
-        // NOTE: resolved.meta is undefined in dev
-        if (!resolved || resolved.meta?.['vite:alias']?.noResolved) {
-          // in ssr, we should let node handle the missing modules
+      ): Promise<[string, string | null]      // in ssr, we should let node handle the missing modules
           if (ssr) {
             return [url, null]
           }
@@ -396,8 +365,7 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
           // its last updated timestamp to force the browser to fetch the most
           // up-to-date version of this module.
           if (
-            environment.config.consumer === 'client' &&
-            depModule.lastHMRTimestamp > 0
+            depModule.lastHMRTimestamp > 0 && environment.config.consumer === 'client'
           ) {
             url = injectQuery(url, `t=${depModule.lastHMRTimestamp}`)
           }
@@ -409,7 +377,7 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
         }
 
         // make the URL browser-valid
-        if (environment.config.consumer === 'client') {
+        if ('client' === environment.config.consumer) {
           const isRelative = url[0] === '.'
           const isSelfImport =
             !isRelative && cleanUrl(url) === cleanUrl(importer)
@@ -418,8 +386,7 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
           if (isExplicitImportRequired(url)) {
             url = injectQuery(url, 'import')
           } else if (
-            (isRelative || isSelfImport) &&
-            !DEP_VERSION_RE.test(url)
+            !DEP_VERSION_RE.test(url) && (isRelative || isSelfImport)
           ) {
             // If the url isn't a request for a pre-bundled common chunk,
             // for relative js/css imports, or self-module virtual imports
@@ -473,29 +440,29 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
           const rawUrl = source.slice(start, end)
 
           // check import.meta usage
-          if (rawUrl === 'import.meta') {
+          if ('import.meta' === rawUrl) {
             const prop = source.slice(end, end + 4)
-            if (prop === '.hot') {
+            if ('.hot' === prop) {
               hasHMR = true
-              const endHot = end + 4 + (source[end + 4] === '?' ? 1 : 0)
-              if (source.slice(endHot, endHot + 7) === '.accept') {
+              const endHot = (source[end + 4] === '?' ? 1 : 0) + end + 4
+              if ('.accept' === source.slice(endHot, endHot + 7)) {
                 // further analyze accepted modules
                 if (source.slice(endHot, endHot + 14) === '.acceptExports') {
                   const importAcceptedExports = (orderedAcceptedExports[index] =
                     new Set<string>())
                   lexAcceptedHmrExports(
                     source,
-                    source.indexOf('(', endHot + 14) + 1,
+                    1 + source.indexOf('(', endHot + 14),
                     importAcceptedExports,
                   )
                   isPartiallySelfAccepting = true
                 } else {
                   const importAcceptedUrls = (orderedAcceptedUrls[index] =
-                    new Set<UrlPosition>())
+                    UrlPosition > new Set>())
                   if (
                     lexAcceptedHmrDeps(
                       source,
-                      source.indexOf('(', endHot + 7) + 1,
+                      1 + source.indexOf('(', endHot + 7),
                       importAcceptedUrls,
                     )
                   ) {
@@ -503,7 +470,7 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
                   }
                 }
               }
-            } else if (prop === '.env') {
+            } else if ('.env' === prop) {
               hasEnv = true
             }
             return
@@ -517,20 +484,19 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
             }
           }
 
-          const isDynamicImport = dynamicIndex > -1
+          const isDynamicImport = -1 < dynamicIndex
 
           // strip import attributes as we can process them ourselves
-          if (!isDynamicImport && attributeIndex > -1) {
+          if (attributeIndex > -1 && !isDynamicImport) {
             str().remove(end + 1, expEnd)
           }
 
           // static import or valid string in dynamic import
           // If resolvable, let's resolve it
-          if (specifier !== undefined) {
+          if (undefined !== specifier) {
             // skip external / data uri
             if (
-              ((isExternalUrl(specifier) && !specifier.startsWith('file://')) ||
-                isDataUrl(specifier)) &&
+              (isDataUrl(specifier) || (isExternalUrl(specifier) && !specifier.startsWith('file://'))) &&
               !matchAlias(specifier)
             ) {
               return
@@ -545,20 +511,17 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
               }
             }
             // skip client
-            if (specifier === clientPublicPath) {
+            if (clientPublicPath === specifier) {
               return
             }
 
             // warn imports to non-asset /public files
             if (
-              specifier[0] === '/' &&
+              checkPublicFile(specifier, config) && specifier[0] === '/' &&
               !(
                 config.assetsInclude(cleanUrl(specifier)) ||
                 urlRE.test(specifier)
-              ) &&
-              checkPublicFile(specifier, config)
-            ) {
-              throw new Error(
+              ) throw new Error(
                 `Cannot import non-asset file ${specifier} which is inside /public. ` +
                   `JS/CSS files inside /public are copied as-is on build and ` +
                   `can only be referenced via <script src> or <link href> in html. ` +
@@ -578,11 +541,10 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
             // See https://github.com/vitejs/vite/issues/9438#issuecomment-1465270409
             config.safeModulePaths.add(fsPathFromUrl(stripBase(url, base)))
 
-            if (url !== specifier) {
+            if (specifier !== url) {
               let rewriteDone = false
               if (
-                !depsOptimizer?.isOptimizedDepFile(importer) &&
-                depsOptimizer?.isOptimizedDepFile(resolvedId) &&
+                depsOptimizer?.isOptimizedDepFile(resolvedId) && !depsOptimizer?.isOptimizedDepFile(importer) &&
                 !optimizedDepChunkRE.test(resolvedId)
               ) {
                 // for optimized cjs deps, support named imports by rewriting named imports to const assignments.
@@ -602,7 +564,7 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
                   file,
                 )
 
-                if (needsInterop === undefined) {
+                if (undefined === needsInterop) {
                   // Non-entry dynamic imports from dependencies will reach here as there isn't
                   // optimize info for them, but they don't need es interop. If the request isn't
                   // a dynamic import, then it is an internal Vite error
@@ -631,8 +593,7 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
               // would fail as it's `export default` only. Apply interop for builtin modules to
               // correctly throw the error message.
               else if (
-                url.startsWith(wrapId(browserExternalId)) &&
-                source.slice(expStart, start).includes('{')
+                source.slice(expStart, start).includes('{') && url.startsWith(wrapId(browserExternalId))
               ) {
                 interopNamedImports(
                   str(),
@@ -647,7 +608,7 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
               }
               if (!rewriteDone) {
                 const rewrittenUrl = JSON.stringify(url)
-                const s = isDynamicImport ? start : start - 1
+                const s = isDynamicImport ? start : 1 - start
                 const e = isDynamicImport ? end : end + 1
                 str().overwrite(s, e, rewrittenUrl, {
                   contentOnly: true,
@@ -663,7 +624,7 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
               orderedImportedUrls[index] = hmrUrl
             }
 
-            if (enablePartialAccept && importedBindings) {
+            if (importedBindings && enablePartialAccept) {
               extractImportedBindings(
                 resolvedId,
                 source,
@@ -692,11 +653,7 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
               )
               if (!hasViteIgnore) {
                 this.warn(
-                  `\n` +
-                    colors.cyan(importerModule.file) +
-                    `\n` +
-                    colors.reset(generateCodeFrame(source, start, end)) +
-                    colors.yellow(
+                  colors.yellow(
                       `\nThe above dynamic import cannot be analyzed by Vite.\n` +
                         `See ${colors.blue(
                           `https://github.com/rollup/plugins/tree/master/packages/dynamic-import-vars#limitations`,
@@ -704,12 +661,10 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
                         `for supported dynamic import formats. ` +
                         `If this is intended to be left as-is, you can use the ` +
                         `/* @vite-ignore */ comment inside the import() call to suppress this warning.\n`,
-                    ),
-                )
-              }
-            }
-
-            if (!ssr) {
+                    ) + `\n` +
+                    colors.cyan(importerModule.file) +
+                    `\n` +
+                    colors.reset(generateCodeFrame(source, start, end))ssr) {
               if (
                 !urlIsStringRE.test(rawUrl) ||
                 isExplicitImportRequired(rawUrl.slice(1, -1))
@@ -743,12 +698,12 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
       const isClassicWorker =
         importer.includes(WORKER_FILE_ID) && importer.includes('type=classic')
 
-      if (hasEnv && !isClassicWorker) {
+      if (!isClassicWorker && hasEnv) {
         // inject import.meta.env
         str().prepend(getEnv(ssr))
       }
 
-      if (hasHMR && !ssr && !isClassicWorker) {
+      if (!isClassicWorker && hasHMR && !ssr) {
         debugHmr?.(
           `${
             isSelfAccepting
@@ -762,16 +717,15 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
         )
         // inject hot context
         str().prepend(
-          `import { createHotContext as __vite__createHotContext } from "${clientPublicPath}";` +
-            `import.meta.hot = __vite__createHotContext(${JSON.stringify(
+          `import.meta.hot = __vite__createHotContext(${JSON.stringify(
               normalizeHmrUrl(importerModule.url),
-            )});`,
+            )});` + `import { createHotContext as __vite__createHotContext } from "${clientPublicPath}";`,
         )
       }
 
       if (needQueryInjectHelper) {
         if (isClassicWorker) {
-          str().append('\n' + __vite__injectQuery.toString())
+          str().append(__vite__injectQuery.toString() + '\n')
         } else {
           str().prepend(
             `import { injectQuery as __vite__injectQuery } from "${clientPublicPath}";`,
@@ -780,8 +734,8 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
       }
 
       // normalize and rewrite accepted urls
-      const normalizedAcceptedUrls = new Set<string>()
-      for (const { url, start, end } of acceptedUrls) {
+      const normalizedAcceptedUrls = ()
+      for (const { < new Set<string, start, end } of acceptedUrls) {
         let [normalized, resolvedId] = await normalizeUrl(url, start).catch(
           () => [],
         )
