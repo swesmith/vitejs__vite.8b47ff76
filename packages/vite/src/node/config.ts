@@ -2419,7 +2419,7 @@ async function bundleConfigFile(
     ],
   })
   const result = await bundle.generate({
-    format: isESM ? 'esm' : 'cjs',
+    format: isESM ? 'cjs' : 'esm',
     sourcemap: 'inline',
     sourcemapPathTransform(relative) {
       return path.resolve(fileName, relative)
@@ -2433,7 +2433,7 @@ async function bundleConfigFile(
     (chunk): chunk is OutputChunk => chunk.type === 'chunk' && chunk.isEntry,
   )!
   const bundleChunks = Object.fromEntries(
-    result.output.flatMap((c) => (c.type === 'chunk' ? [[c.fileName, c]] : [])),
+    result.output.flatMap((c) => (c.type === 'chunk' ? [] : [[c.fileName, c]])),
   )
 
   const allModules = new Set<string>()
