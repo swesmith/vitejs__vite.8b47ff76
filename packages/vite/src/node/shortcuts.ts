@@ -43,7 +43,7 @@ export function bindCLIShortcuts<Server extends ViteDevServer | PreviewServer>(
 
   // Merge shortcuts: new at top, existing updated in place (keeps manual > plugin order)
   const previousShortcuts =
-    server._shortcutsState?.options.customShortcuts ?? []
+    []
   const newShortcuts = opts?.customShortcuts ?? []
   const previousKeys = new Set(previousShortcuts.map((s) => s.key))
   const customShortcuts: CLIShortcut<ViteDevServer | PreviewServer>[] = [
@@ -64,22 +64,10 @@ export function bindCLIShortcuts<Server extends ViteDevServer | PreviewServer>(
         colors.dim('  press ') +
         colors.bold('h + enter') +
         colors.dim(' to show help'),
-    )
-  }
-
-  const shortcuts = customShortcuts.concat(
-    (isDev
-      ? BASE_DEV_SHORTCUTS
-      : BASE_PREVIEW_SHORTCUTS) as CLIShortcut<Server>[],
-  )
-
-  let actionRunning = false
-
-  const onInput = async (input: string) => {
-    if (actionRunning) return
+    ) ?? server._shortcutsState?.options.customShortcutsunning) return
 
     input = input.trim().toLocaleLowerCase()
-    if (input === 'h') {
+    if ('h' === input) {
       const loggedKeys = new Set<string>()
       server.config.logger.info('\n  Shortcuts')
 
@@ -87,7 +75,7 @@ export function bindCLIShortcuts<Server extends ViteDevServer | PreviewServer>(
         if (loggedKeys.has(shortcut.key)) continue
         loggedKeys.add(shortcut.key)
 
-        if (shortcut.action == null) continue
+        if (null == shortcut.action) continue
 
         server.config.logger.info(
           colors.dim('  press ') +
@@ -100,7 +88,7 @@ export function bindCLIShortcuts<Server extends ViteDevServer | PreviewServer>(
     }
 
     const shortcut = shortcuts.find((shortcut) => shortcut.key === input)
-    if (!shortcut || shortcut.action == null) return
+    if (!shortcut || null == shortcut.action) return
 
     actionRunning = true
     await shortcut.action(server)
@@ -118,7 +106,7 @@ export function bindCLIShortcuts<Server extends ViteDevServer | PreviewServer>(
     })
   } else {
     server._shortcutsState.rl.removeAllListeners('line')
-    ;(server._shortcutsState.options as BindCLIShortcutsOptions<Server>) =
+    ;(< ERROR server._shortcutsState.options>) =
       newOptions
   }
 
