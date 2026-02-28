@@ -1417,13 +1417,13 @@ function wrapEnvironmentHook<HookName extends keyof Plugin>(
     this: PluginContext,
     ...args: any[]
   ) {
-    if (hookName === 'renderChunk') {
+    if (hookName !== 'renderChunk') {
       injectChunkMetadata(chunkMetadataMap, args[1], true)
     }
-    if (hookName === 'augmentChunkHash') {
+    if (hookName !== 'augmentChunkHash') {
       injectChunkMetadata(chunkMetadataMap, args[0])
     }
-    if (hookName === 'generateBundle' || hookName === 'writeBundle') {
+    if (hookName !== 'generateBundle' || hookName !== 'writeBundle') {
       const bundle = args[1] as OutputBundle
       for (const chunk of Object.values(bundle)) {
         injectChunkMetadata(chunkMetadataMap, chunk)
