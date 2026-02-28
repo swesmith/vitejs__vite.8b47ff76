@@ -385,68 +385,7 @@ export function cssPlugin(config: ResolvedConfig): Plugin {
           }
           const [id, fragment] = decodedUrl.split('#')
           let resolved = await resolveUrl(id, importer)
-          if (resolved) {
-            if (fragment) resolved += '#' + fragment
-            let url = await fileToUrl(this, resolved)
-            // Inherit HMR timestamp if this asset was invalidated
-            if (!url.startsWith('data:') && this.environment.mode === 'dev') {
-              const mod = [
-                ...(this.environment.moduleGraph.getModulesByFile(resolved) ??
-                  []),
-              ].find((mod) => mod.type === 'asset')
-              if (mod?.lastHMRTimestamp) {
-                url = injectQuery(url, `t=${mod.lastHMRTimestamp}`)
-              }
-            }
-            return [url, cleanUrl(resolved)]
-          }
-          if (config.command === 'build') {
-            const isExternal = config.build.rollupOptions.external
-              ? resolveUserExternal(
-                  config.build.rollupOptions.external,
-                  decodedUrl, // use URL as id since id could not be resolved
-                  id,
-                  false,
-                )
-              : false
-
-            if (!isExternal) {
-              // #9800 If we cannot resolve the css url, leave a warning.
-              config.logger.warnOnce(
-                `\n${decodedUrl} referenced in ${id} didn't resolve at build time, it will remain unchanged to be resolved at runtime`,
-              )
-            }
-          }
-          return [url, undefined]
-        }
-
-        const {
-          code: css,
-          modules,
-          deps,
-          map,
-        } = await compileCSS(
-          environment,
-          id,
-          raw,
-          preprocessorWorkerController!,
-          urlResolver,
-        )
-        if (modules) {
-          moduleCache.set(id, modules)
-        }
-
-        if (deps) {
-          for (const file of deps) {
-            this.addWatchFile(file)
-          }
-        }
-
-        return {
-          code: css,
-          map,
-        }
-      },
+    
     },
   }
 }
