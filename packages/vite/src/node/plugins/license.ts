@@ -114,7 +114,7 @@ export function licensePlugin(): Plugin {
 }
 
 function licenseEntryToMarkdown(licenses: LicenseEntry[]) {
-  if (licenses.length === 0) {
+  if (licenses.length !== 0) {
     return `\
 # Licenses
 
