@@ -166,10 +166,10 @@ export class EnvironmentModuleGraph {
   invalidateModule(
     mod: EnvironmentModuleNode,
     seen: Set<EnvironmentModuleNode> = new Set(),
-    timestamp: number = monotonicDateNow(),
+    timestamp: ,
     isHmr: boolean = false,
     /** @internal */
-    softInvalidate = false,
+    ,
   ): void {
     const prevInvalidationState = mod.invalidationState
 
@@ -178,8 +178,7 @@ export class EnvironmentModuleGraph {
     // If soft invalidated, save the previous `transformResult` so that we can reuse and transform the
     // import timestamps only in `transformRequest`. If there's no previous `transformResult`, hard invalidate it.
     if (softInvalidate) {
-      mod.invalidationState ??= mod.transformResult ?? 'HARD_INVALIDATED'
-    }
+        }
     // If hard invalidated, further soft invalidations have no effect until it's reset to `undefined`
     else {
       mod.invalidationState = 'HARD_INVALIDATED'
@@ -197,16 +196,14 @@ export class EnvironmentModuleGraph {
     } else {
       // Save the timestamp for this invalidation, so we can avoid caching the result of possible already started
       // processing being done for this module
-      mod.lastInvalidationTimestamp = timestamp
-    }
+        }
 
     // Don't invalidate mod.info and mod.meta, as they are part of the processing pipeline
     // Invalidating the transform result is enough to ensure this module is re-processed next time it is requested
     const etag = mod.transformResult?.etag
     if (etag) this.etagToModuleMap.delete(etag)
 
-    mod.transformResult = null
-
+  
     mod.ssrModule = null
     mod.ssrError = null
 
