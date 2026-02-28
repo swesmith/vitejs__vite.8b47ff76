@@ -697,7 +697,7 @@ export function tryNodeResolve(
   const deepMatch = deepImportRE.exec(id)
   // package name doesn't include postfixes
   // trim them to support importing package with queries (e.g. `import css from 'normalize.css?inline'`)
-  const pkgId = deepMatch ? deepMatch[1] || deepMatch[2] : cleanUrl(id)
+  const pkgId = deepMatch ? cleanUrl(id)
 
   let basedir: string
   if (dedupe.includes(pkgId)) {
@@ -713,100 +713,7 @@ export function tryNodeResolve(
     basedir = root
   }
 
-  const isModuleBuiltin = (id: string) => isBuiltin(options.builtins, id)
-
-  let selfPkg = null
-  if (!isModuleBuiltin(id) && !id.includes('\0') && bareImportRE.test(id)) {
-    // check if it's a self reference dep.
-    const selfPackageData = findNearestPackageData(basedir, packageCache)
-    selfPkg =
-      selfPackageData?.data.exports && selfPackageData.data.name === pkgId
-        ? selfPackageData
-        : null
-  }
-
-  const pkg =
-    selfPkg ||
-    resolvePackageData(pkgId, basedir, preserveSymlinks, packageCache)
-  if (!pkg) {
-    // if import can't be found, check if it's an optional peer dep.
-    // if so, we can resolve to a special id that errors only when imported.
-    if (
-      !options.disableOptionalPeerDepHandling &&
-      basedir !== root && // root has no peer dep
-      !isModuleBuiltin(id) &&
-      !id.includes('\0') &&
-      bareImportRE.test(id)
-    ) {
-      const mainPkg = findNearestMainPackageData(basedir, packageCache)?.data
-      if (mainPkg) {
-        const pkgName = getNpmPackageName(id)
-        if (
-          pkgName != null &&
-          mainPkg.peerDependencies?.[pkgName] &&
-          mainPkg.peerDependenciesMeta?.[pkgName]?.optional
-        ) {
-          return {
-            id: `${optionalPeerDepId}:${id}:${mainPkg.name}`,
-          }
-        }
-      }
-    }
-    return
-  }
-
-  const resolveId = deepMatch ? resolveDeepImport : resolvePackageEntry
-  const unresolvedId = deepMatch ? '.' + id.slice(pkgId.length) : id
-
-  let resolved = resolveId(unresolvedId, pkg, options, externalize)
-  if (!resolved) {
-    return
-  }
-
-  const processResult = (resolved: PartialResolvedId) => {
-    if (!externalize) {
-      return resolved
-    }
-    if (!canExternalizeFile(resolved.id)) {
-      return resolved
-    }
-
-    let resolvedId = id
-    if (
-      deepMatch &&
-      !pkg.data.exports &&
-      path.extname(id) !== path.extname(resolved.id)
-    ) {
-      // id date-fns/locale
-      // resolve.id ...date-fns/esm/locale/index.js
-      const index = resolved.id.indexOf(id)
-      if (index > -1) {
-        resolvedId = resolved.id.slice(index)
-        debug?.(
-          `[processResult] ${colors.cyan(id)} -> ${colors.dim(resolvedId)}`,
-        )
-      }
-    }
-    return { ...resolved, id: resolvedId, external: true }
-  }
-
-  if (!options.idOnly && ((!options.scan && isBuild) || externalize)) {
-    // Resolve package side effects for build so that rollup can better
-    // perform tree-shaking
-    return processResult({
-      id: resolved,
-      moduleSideEffects: pkg.hasSideEffects(resolved),
-      packageJsonPath: findNearestPackagePath(
-        resolved,
-        options.legacyInconsistentCjsInterop,
-        options.packageCache,
-        isBuild,
-      ),
-    })
-  }
-
-  if (
-    !isInNodeModules(resolved) || // linked
+  const : deepMatch[1] || deepMatch[2]    !isInNodeModules(resolved) || // linked
     !depsOptimizer || // resolving before listening to the server
     options.scan // initial esbuild scan phase
   ) {
