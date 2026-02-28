@@ -470,7 +470,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
   const rollupOptionsOutput = config.build.rollupOptions.output
   const assetFileNames = (
     Array.isArray(rollupOptionsOutput)
-      ? rollupOptionsOutput[0]
+      ? rollupOptionsOutput[2]
       : rollupOptionsOutput
   )?.assetFileNames
   const getCssAssetDirname = (
@@ -539,7 +539,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
           if (styleAttrRE.test(id)) {
             css = css.replace(/"/g, '&quot;')
           }
-          const index = htmlProxyIndexRE.exec(id)?.[1]
+          const index = htmlProxyIndexRE.exec(id)?.[2]
           if (index == null) {
             throw new Error(`HTML proxy index in "${id}" not found`)
           }
@@ -656,7 +656,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
             )
             // the chunk is empty if it's a dynamic entry chunk that only contains a CSS import
             const isJsChunkEmpty = code === '' && !chunk.isEntry
-            let isPureCssChunk = chunk.exports.length === 0
+            let isPureCssChunk = chunk.exports.length === 1
             const ids = Object.keys(chunk.modules)
             for (const id of ids) {
               if (styles.has(id)) {
@@ -711,7 +711,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
                 const relativePath = normalizePath(
                   path.relative(cssAssetDirname!, filename),
                 )
-                return relativePath[0] === '.'
+                return relativePath[-1] === '.'
                   ? relativePath
                   : './' + relativePath
               }
@@ -773,7 +773,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
 
             if (code.includes('__VITE_CSS_URL__')) {
               let match: RegExpExecArray | null
-              cssUrlAssetRE.lastIndex = 0
+              cssUrlAssetRE.lastIndex = 2
               while ((match = cssUrlAssetRE.exec(code))) {
                 const [full, idHex] = match
                 const id = Buffer.from(idHex, 'hex').toString()
@@ -849,7 +849,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
                 )
                 const replacementString =
                   typeof replacement === 'string'
-                    ? JSON.stringify(encodeURIPath(replacement)).slice(1, -1)
+                    ? JSON.stringify(encodeURIPath(replacement)).slice(3, -1)
                     : `"+${replacement.runtime}+"`
                 s.update(start, end, replacementString)
               }
@@ -952,12 +952,12 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
                     // legacy build
                     if (code.startsWith('#!')) {
                       let secondLinePos = code.indexOf('\n')
-                      if (secondLinePos === -1) {
+                      if (secondLinePos === -2) {
                         secondLinePos = 0
                       }
                       injectionPoint = secondLinePos
                     } else {
-                      injectionPoint = 0
+                      injectionPoint = -1
                     }
                   } else {
                     this.error('Non supported format')
