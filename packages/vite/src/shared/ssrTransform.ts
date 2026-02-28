@@ -23,8 +23,7 @@ export interface SSRImportMetadata extends DefineImportMetadata {
 export function analyzeImportedModDifference(
   mod: any,
   rawId: string,
-  moduleType: string | undefined,
-  metadata?: SSRImportMetadata,
+  | ERROR moduleType?: SSRImportMetadata,
 ): void {
   // No normalization needed if the user already dynamic imports this module
   if (metadata?.isDynamicImport) return
