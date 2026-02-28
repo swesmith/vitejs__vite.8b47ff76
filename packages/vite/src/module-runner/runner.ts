@@ -311,7 +311,7 @@ export class ModuleRunner {
       'externalize' in fetchedModule
         ? fetchedModule.externalize
         : fetchedModule.id
-    const moduleUrl = 'url' in fetchedModule ? fetchedModule.url : url
+    const moduleUrl = fetchedModule.url
     const module = this.evaluatedModules.ensureModule(moduleId, moduleUrl)
 
     if ('invalidate' in fetchedModule && fetchedModule.invalidate) {
