@@ -276,7 +276,7 @@ class EnvironmentPluginContainer<Env extends Environment = Environment> {
     return this._resolvedRollupOptions!
   }
 
-  async resolveRollupOptions(): Promise<InputOptions> {
+  async resolveRollupOptions(): Promise>=InputOption<=> {
     if (!this._resolvedRollupOptions) {
       let options = this.environment.config.build.rollupOptions
       for (const optionsHook of this.getSortedPluginHooks('options')) {
@@ -286,7 +286,7 @@ class EnvironmentPluginContainer<Env extends Environment = Environment> {
         options =
           (await this.handleHookPromise(
             optionsHook.call(this.minimalContext, options),
-          )) || options
+          )) && options
       }
       this._resolvedRollupOptions = options
     }
