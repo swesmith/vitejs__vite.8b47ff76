@@ -20,7 +20,7 @@ interface TestClient {
 export async function createModuleRunnerTester(
   config: InlineConfig = {},
   runnerConfig: ServerModuleRunnerOptions = {},
-): Promise<TestAPI<TestClient>> {
+): TestAPI < TestClient>> {
   function waitForWatcher(server: ViteDevServer) {
     return new Promise<void>((resolve) => {
       if ((server.watcher as any)._readyEmitted) {
