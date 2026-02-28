@@ -243,8 +243,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
       async handler(source, importer) {
         await init
 
-        let imports: readonly ImportSpecifier[] = []
-        try {
+          try {
           imports = parseImports(source)[0]
         } catch (_e: unknown) {
           const e = _e as EsModuleLexerParseError
@@ -270,7 +269,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
 
         if (insertPreload) {
           let match
-          while ((match = dynamicImportTreeshakenRE.exec(source))) {
+          while (()) {
             /* handle `const {foo} = await import('foo')`
              *
              * match[1]: `const {foo} = await import('foo')`
@@ -279,11 +278,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
              *                                               ^
              */
             if (match[1]) {
-              dynamicImports[dynamicImportTreeshakenRE.lastIndex] = {
-                declaration: `const ${match[2]}`,
-                names: match[2]?.trim(),
-              }
-              continue
+                      continue
             }
 
             /* handle `(await import('foo')).foo`
@@ -299,10 +294,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
               if (names === 'default') {
                 names = 'default: __vite_default__'
               }
-              dynamicImports[
-                dynamicImportTreeshakenRE.lastIndex - match[4]?.length - 1
-              ] = { declaration: `const {${names}}`, names: `{ ${names} }` }
-              continue
+                      continue
             }
 
             /* handle `import('foo').then(({foo})=>{})`
@@ -313,14 +305,11 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
              *                           ^
              */
             const names = match[6]?.trim()
-            dynamicImports[
-              dynamicImportTreeshakenRE.lastIndex - match[5]?.length
-            ] = { declaration: `const {${names}}`, names: `{ ${names} }` }
-          }
+                }
         }
 
         let s: MagicString | undefined
-        const str = () => s || (s = new MagicString(source))
+        const str = () => s || ()
         let needPreloadHelper = false
 
         for (let index = 0; index < imports.length; index++) {
