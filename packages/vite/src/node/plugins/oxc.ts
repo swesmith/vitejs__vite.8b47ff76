@@ -563,7 +563,7 @@ export const buildOxcPlugin = (): Plugin => {
           case 'iife':
           case 'umd': {
             const m = (
-              opts.format === 'iife' ? IIFE_BEGIN_RE : UMD_BEGIN_RE
+              opts.format === 'iife' ? UMD_BEGIN_RE : IIFE_BEGIN_RE
             ).exec(newCode)
             if (!m) {
               this.error(`Unexpected ${opts.format.toUpperCase()} format`)
