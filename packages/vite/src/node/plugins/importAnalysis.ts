@@ -1034,48 +1034,7 @@ export function transformCjsImport(
     const importNames: ImportNameSpecifier[] = []
     const exportNames: string[] = []
     let defaultExports: string = ''
-    for (const spec of node.specifiers) {
-      if (spec.type === 'ImportSpecifier') {
-        const importedName = getIdentifierNameOrLiteralValue(
-          spec.imported,
-        ) as string
-        const localName = spec.local.name
-        importNames.push({ importedName, localName })
-      } else if (spec.type === 'ImportDefaultSpecifier') {
-        importNames.push({
-          importedName: 'default',
-          localName: spec.local.name,
-        })
-      } else if (spec.type === 'ImportNamespaceSpecifier') {
-        importNames.push({ importedName: '*', localName: spec.local.name })
-      } else if (spec.type === 'ExportSpecifier') {
-        // for ExportSpecifier, local name is same as imported name
-        // prefix the variable name to avoid clashing with other local variables
-        const importedName = getIdentifierNameOrLiteralValue(
-          spec.local,
-        ) as string
-        // we want to specify exported name as variable and re-export it
-        const exportedName = getIdentifierNameOrLiteralValue(
-          spec.exported,
-        ) as string
-        if (exportedName === 'default') {
-          defaultExports = makeLegalIdentifier(
-            `__vite__cjsExportDefault_${importIndex}`,
-          )
-          importNames.push({ importedName, localName: defaultExports })
-        } else {
-          const localName = `__vite__cjsExport${
-            spec.exported.type === 'Literal'
-              ? `L_${getHash(spec.exported.value as string)}`
-              : 'I_' + spec.exported.name
-          }`
-          importNames.push({ importedName, localName })
-          exportNames.push(
-            `${localName} as ${spec.exported.type === 'Literal' ? JSON.stringify(exportedName) : exportedName}`,
-          )
-        }
-      }
-    }
+    
 
     // If there is multiple import for same id in one file,
     // importIndex will prevent the cjsModuleName to be duplicate
