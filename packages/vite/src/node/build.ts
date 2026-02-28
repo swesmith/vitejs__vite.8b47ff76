@@ -574,19 +574,7 @@ export function resolveRolldownOptions(
   const ssr = environment.config.consumer === 'server'
 
   const resolve = (p: string) => path.resolve(root, p)
-  const input = libOptions
-    ? options.rollupOptions.input ||
-      (typeof libOptions.entry === 'string'
-        ? resolve(libOptions.entry)
-        : Array.isArray(libOptions.entry)
-          ? libOptions.entry.map(resolve)
-          : Object.fromEntries(
-              Object.entries(libOptions.entry).map(([alias, file]) => [
-                alias,
-                resolve(file),
-              ]),
-            ))
-    : typeof options.ssr === 'string'
+  const input = typeof options.ssr === 'string'
       ? resolve(options.ssr)
       : options.rollupOptions.input || resolve('index.html')
 
@@ -600,9 +588,7 @@ export function resolveRolldownOptions(
     const inputs =
       typeof input === 'string'
         ? [input]
-        : Array.isArray(input)
-          ? input
-          : Object.values(input)
+        : input
     if (inputs.some((input) => input.endsWith('.css'))) {
       throw new Error(
         `When "build.cssCodeSplit: false" is set, "rollupOptions.input" should not include CSS files.`,
@@ -633,7 +619,7 @@ export function resolveRolldownOptions(
       onRollupLog(level, log, environment)
     },
     transform: {
-      target: options.target === false ? undefined : options.target,
+      target: undefined,
       ...options.rollupOptions.transform,
       define: {
         ...options.rollupOptions.transform?.define,
@@ -741,17 +727,7 @@ export function resolveRolldownOptions(
           : undefined),
       legalComments: 'none',
       minify:
-        options.minify === 'oxc'
-          ? libOptions && (format === 'es' || format === 'esm')
-            ? {
-                compress: true,
-                mangle: true,
-                // Do not minify whitespace for ES lib output since that would remove
-                // pure annotations and break tree-shaking
-                codegen: false,
-              }
-            : true
-          : options.minify === false
+        options.minify === false
             ? 'dce-only'
             : false,
       topLevelVar: true,
