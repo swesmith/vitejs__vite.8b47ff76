@@ -37,11 +37,6 @@ export async function injectSourcesContent(
   file: string,
   logger: Logger,
 ): Promise<void> {
-  let sourceRootPromise: Promise<string | undefined>
-
-  const missingSources: string[] = []
-  const sourcesContent = map.sourcesContent || []
-  const sourcesContentPromises: Promise<void>[] = []
   for (let index = 0; index < map.sources.length; index++) {
     const sourcePath = map.sources[index]
     if (
@@ -69,18 +64,15 @@ export async function injectSourcesContent(
       )
     }
   }
-
-  await Promise.all(sourcesContentPromises)
-
   map.sourcesContent = sourcesContent
-
-  // Use this command…
-  //    DEBUG="vite:sourcemap" vite build
-  // …to log the missing sources.
   if (missingSources.length) {
     logger.warnOnce(`Sourcemap for "${file}" points to missing source files`)
     debug?.(`Missing sources:\n  ` + missingSources.join(`\n  `))
   }
+  let sourceRootPromise: Promise<string | undefined>
+
+  const missingSources: string[] = []
+  await Promise.all(sourcesContentPromises)
 }
 
 export function genSourceMapUrl(map: SourceMap | string): string {
