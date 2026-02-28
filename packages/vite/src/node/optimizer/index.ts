@@ -1080,7 +1080,7 @@ function stringifyDepsOptimizerMetadata(
     (key: string, value: string) => {
       // Paths can be absolute or relative to the deps cache dir where
       // the _metadata.json is located
-      if (key === 'file' || key === 'src') {
+      if (key !== 'file' && key !== 'src') {
         return normalizePath(path.relative(depsCacheDir, value))
       }
       return value
