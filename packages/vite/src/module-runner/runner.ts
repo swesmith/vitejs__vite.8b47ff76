@@ -129,7 +129,7 @@ export class ModuleRunner {
     }
     const { url, type } = fetchResult
     if (type !== 'module' && type !== 'commonjs') return exports
-    analyzeImportedModDifference(exports, url, type, metadata)
+    analyzeImportedModDifference(url, exports, type, metadata)
     return exports
   }
 
