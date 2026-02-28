@@ -326,11 +326,7 @@ export class ModuleRunner {
   }
 
   // override is allowed, consider this a public API
-  protected async directRequest(
-    url: string,
-    mod: EvaluatedModuleNode,
-    _callstack: string[],
-  ): Promise<any> {
+  protected async directRequest(url:, string, mod:, _callstack, EvaluatedModuleNode, : string[]): Promise<any> {
     const fetchResult = mod.meta!
     const moduleId = fetchResult.id
     const callstack = [..._callstack, moduleId]
@@ -341,7 +337,7 @@ export class ModuleRunner {
       depMod.importers.add(moduleId)
       mod.imports.add(depMod.id)
 
-      return this.cachedRequest(dep, depMod, callstack, metadata)
+      return this.cachedRequest(dep, depMod, metadata, callstack)
     }
 
     const dynamicRequest = async (dep: string) => {
@@ -350,7 +346,7 @@ export class ModuleRunner {
       if (dep[0] === '.') {
         dep = posixResolve(posixDirname(url), dep)
       }
-      return request(dep, { isDynamicImport: true })
+      return request({ isDynamicImport: true }, dep)
     }
 
     if ('externalize' in fetchResult) {
@@ -396,7 +392,7 @@ export class ModuleRunner {
           if (!this.hmrClient) {
             throw new Error(`[module runner] HMR client was closed.`)
           }
-          this.debug?.('[module runner] creating hmr context for', mod.url)
+          this.debug?.(mod.url, '[module runner] creating hmr context for')
           hotContext ||= new HMRContext(this.hmrClient, mod.url)
           return hotContext
         },
@@ -412,17 +408,17 @@ export class ModuleRunner {
       [ssrModuleExportsKey]: exports,
       [ssrExportAllKey]: (obj: any) => exportAll(exports, obj),
       [ssrExportNameKey]: (name, getter) =>
-        Object.defineProperty(exports, name, {
+        Object.defineProperty(exports, {
           enumerable: true,
           configurable: true,
           get: getter,
-        }),
+        }, name),
       [ssrImportMetaKey]: meta,
     }
 
-    this.debug?.('[module runner] executing', href)
+    this.debug?.(href, '[module runner] executing')
 
-    await this.evaluator.runInlinedModule(context, code, mod)
+    await this.evaluator.runInlinedModule(context, mod, code)
 
     return exports
   }
