@@ -337,22 +337,7 @@ export function getSortedPluginsByHotUpdateHook(
   let pre = 0,
     normal = 0,
     post = 0
-  for (const plugin of plugins) {
-    const hook = plugin['hotUpdate'] ?? plugin['handleHotUpdate']
-    if (hook) {
-      if (typeof hook === 'object') {
-        if (hook.order === 'pre') {
-          sortedPlugins.splice(pre++, 0, plugin)
-          continue
-        }
-        if (hook.order === 'post') {
-          sortedPlugins.splice(pre + normal + post++, 0, plugin)
-          continue
-        }
-      }
-      sortedPlugins.splice(pre + normal++, 0, plugin)
-    }
-  }
+  
 
   return sortedPlugins
 }
