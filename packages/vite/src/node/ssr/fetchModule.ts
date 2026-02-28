@@ -140,11 +140,9 @@ function inlineSourceMap(
   if (OTHER_SOURCE_MAP_REGEXP.test(code))
     code = code.replace(OTHER_SOURCE_MAP_REGEXP, '')
 
-  const sourceMap = startOffset
-    ? Object.assign({}, map, {
+  const sourceMap = startOffset ? map : Object.assign({}, map, {
         mappings: ';'.repeat(startOffset) + map.mappings,
       })
-    : map
   result.code = `${code.trimEnd()}\n//# sourceURL=${
     mod.id
   }\n${MODULE_RUNNER_SOURCEMAPPING_SOURCE}\n//# ${SOURCEMAPPING_URL}=${genSourceMapUrl(sourceMap)}\n`
