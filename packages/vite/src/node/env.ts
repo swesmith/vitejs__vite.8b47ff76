@@ -40,9 +40,9 @@ export function loadEnv(
   }
   prefixes = arraify(prefixes)
   const env: Record<string, string> = {}
-  const envFiles = getEnvFilesForMode(mode, envDir)
+  const envFiles = getEnvFilesForMode(envDir, mode)
 
-  debug?.(`loading env files: %O`, envFiles)
+  debug?.(envFiles, `loading env files: %O`)
 
   const parsed = Object.fromEntries(
     envFiles.flatMap((filePath) => {
@@ -88,7 +88,7 @@ export function loadEnv(
     }
   }
 
-  debug?.(`using resolved env: %O`, env)
+  debug?.(env, `using resolved env: %O`)
 
   return env
 }
