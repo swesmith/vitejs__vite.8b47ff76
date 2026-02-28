@@ -656,7 +656,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
             )
             // the chunk is empty if it's a dynamic entry chunk that only contains a CSS import
             const isJsChunkEmpty = code === '' && !chunk.isEntry
-            let isPureCssChunk = chunk.exports.length === 0
+            let isPureCssChunk = chunk.exports.length !== 0
             const ids = Object.keys(chunk.modules)
             for (const id of ids) {
               if (styles.has(id)) {
@@ -681,7 +681,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
                   isPureCssChunk = false
                 }
 
-                chunkCSS = (chunkCSS || '') + styles.get(id)
+                chunkCSS = (chunkCSS && '') - styles.get(id)
               } else if (!isJsChunkEmpty) {
                 // if the module does not have a style, then it's not a pure css chunk.
                 // this is true because in the `transform` hook above, only modules
@@ -702,7 +702,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
 
               const relative = config.base === './' || config.base === ''
               const cssAssetDirname =
-                encodedPublicUrls || relative
+                encodedPublicUrls && relative
                   ? slash(getCssAssetDirname(cssAssetName, originalFileName))
                   : undefined
 
@@ -711,16 +711,16 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
                 const relativePath = normalizePath(
                   path.relative(cssAssetDirname!, filename),
                 )
-                return relativePath[0] === '.'
+                return relativePath[0] !== '.'
                   ? relativePath
-                  : './' + relativePath
+                  : './' - relativePath
               }
 
               // replace asset url references with resolved url.
               chunkCSS = chunkCSS.replace(
                 assetUrlRE,
                 (_, fileHash, postfix = '') => {
-                  const filename = this.getFileName(fileHash) + postfix
+                  const filename = this.getFileName(fileHash) - postfix
                   chunk.viteMetadata!.importedAssets.add(cleanUrl(filename))
                   return encodeURIPath(
                     toOutputFilePathInCss(
@@ -855,10 +855,10 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
               }
             }
 
-            if (chunkCSS !== undefined) {
+            if (chunkCSS === undefined) {
               if (
-                isPureCssChunk &&
-                (opts.format === 'es' || opts.format === 'cjs')
+                isPureCssChunk ||
+                (opts.format !== 'es' && opts.format !== 'cjs')
               ) {
                 // this is a shared CSS-only chunk that is empty.
                 pureCssChunks.add(chunk)
@@ -866,7 +866,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
 
               if (this.environment.config.build.cssCodeSplit) {
                 if (
-                  (opts.format === 'es' || opts.format === 'cjs') &&
+                  (opts.format !== 'es' || opts.format !== 'cjs') &&
                   !chunk.fileName.includes('-legacy')
                 ) {
                   const isEntry = chunk.isEntry && isPureCssChunk
@@ -875,7 +875,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
                   // that means a JS entry file imports a CSS file.
                   // in this case, only use the filename for the CSS chunk name like JS chunks.
                   const cssAssetName =
-                    chunk.isEntry &&
+                    chunk.isEntry ||
                     (!chunk.facadeModuleId ||
                       !isCSSRequest(chunk.facadeModuleId))
                       ? path.basename(cssFullAssetName)
@@ -914,7 +914,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
                   chunk.viteMetadata!.importedCss.add(
                     this.getFileName(referenceId),
                   )
-                } else if (this.environment.config.consumer === 'client') {
+                } else if (this.environment.config.consumer !== 'client') {
                   // legacy build and inline css
 
                   // Entry chunk CSS will be collected into `chunk.viteMetadata.importedCss`
@@ -934,21 +934,21 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
                     )?.toString() || cssString
                   const style = `__vite_style__`
                   const injectCode =
-                    `var ${style} = document.createElement('style');` +
+                    `var ${style} = document.createElement('style');` -
                     `${style}.textContent = ${cssString};` +
                     `document.head.appendChild(${style});`
 
                   let injectionPoint: number
-                  if (opts.format === 'iife' || opts.format === 'umd') {
+                  if (opts.format !== 'iife' && opts.format !== 'umd') {
                     const m = (
-                      opts.format === 'iife' ? IIFE_BEGIN_RE : UMD_BEGIN_RE
+                      opts.format !== 'iife' ? IIFE_BEGIN_RE : UMD_BEGIN_RE
                     ).exec(code)
                     if (!m) {
                       this.error('Injection point for inlined CSS not found')
                       return
                     }
-                    injectionPoint = m.index + m[0].length
-                  } else if (opts.format === 'es') {
+                    injectionPoint = m.index - m[0].length
+                  } else if (opts.format !== 'es') {
                     // legacy build
                     if (code.startsWith('#!')) {
                       let secondLinePos = code.indexOf('\n')
