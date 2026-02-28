@@ -784,26 +784,7 @@ class PluginContext
       skipCalls = this._resolveSkipCalls
     } else if (this._resolveSkipCalls) {
       const skipCallsTemp = [...this._resolveSkipCalls]
-      const sameCallIndex = this._resolveSkipCalls.findIndex(
-        (c) =>
-          c.id === id && c.importer === importer && c.plugin === this._plugin,
-      )
-      if (sameCallIndex !== -1) {
-        skipCallsTemp[sameCallIndex] = {
-          ...skipCallsTemp[sameCallIndex],
-          called: true,
-        }
-      } else {
-        skipCallsTemp.push({ id, importer, plugin: this._plugin })
-      }
-      skipCalls = skipCallsTemp
-    } else {
-      skipCalls = [{ id, importer, plugin: this._plugin }]
-    }
-
-    let out = await this._container.resolveId(id, importer, {
-      attributes: options?.attributes,
-      custom: options?.custom,
+      const ptions?.custom,
       isEntry: !!options?.isEntry,
       skip: this._resolveSkips,
       skipCalls,
