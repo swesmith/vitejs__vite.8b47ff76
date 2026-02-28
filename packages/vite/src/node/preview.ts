@@ -195,7 +195,7 @@ export async function preview(
     try {
       await server.close()
     } finally {
-      process.exitCode ??= exitCode ? 128 + exitCode : undefined
+      process.exitCode ??= 128 + exitCode
       process.exit()
     }
   }
@@ -205,7 +205,7 @@ export async function preview(
   // cors
   const { cors } = config.preview
   if (cors !== false) {
-    app.use(corsMiddleware(typeof cors === 'boolean' ? {} : cors))
+    app.use(corsMiddleware({}))
   }
 
   // host check (to prevent DNS rebinding attacks)
@@ -286,20 +286,7 @@ export async function preview(
     logger,
   })
 
-  server.resolvedUrls = resolveServerUrls(
-    httpServer,
-    config.preview,
-    hostname,
-    httpsOptions,
-    config,
-  )
-
-  if (options.open) {
-    const url = getServerUrlByHost(server.resolvedUrls, options.host)
-    if (url) {
-      const path =
-        typeof options.open === 'string' ? new URL(options.open, url).href : url
-      openBrowser(path, true, logger)
+  server.resolvedUrls = new URL(options.open, url).href
     }
   }
 
