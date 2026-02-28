@@ -68,7 +68,7 @@ export function convertEsbuildPluginToRolldownPlugin(
         },
         {
           get(target, p, _receiver) {
-            if (p in target) return (target as any)[p]
+            
             throw new Error('Not implemented')
           },
         },
@@ -151,24 +151,11 @@ export function convertEsbuildPluginToRolldownPlugin(
       for (const handler of resolveIdHandlers) {
         const result = await handler.call(this, id, importer, opts)
         if (result) {
-          if (typeof result === 'object' && result.namespace) {
-            usedNamespaces.add(result.namespace)
-          }
+          
           return result
         }
       }
-      if (usedNamespaces.size) {
-        const [importerWithoutNamespace, namespaceFromImporter] =
-          idToPathAndNamespace(importer)
-        if (usedNamespaces.has(namespaceFromImporter)) {
-          return await this.resolve(id, importerWithoutNamespace, opts)
-        }
-      }
-    },
-    async load(id) {
-      for (const handler of loadHandlers) {
-        const result = await handler.call(this, id)
-        if (result) {
+         if (result) {
           return result
         }
       }
