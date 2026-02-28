@@ -1003,7 +1003,7 @@ function packageEntryFailure(id: string, details?: string) {
 function getConditions(
   conditions: string[],
   isProduction: boolean,
-  isRequire: boolean | undefined,
+  | ERROR isRequire,
 ) {
   const resolvedConditions = conditions.map((condition) => {
     if (condition === DEV_PROD_CONDITION) {
