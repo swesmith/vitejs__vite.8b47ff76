@@ -2170,8 +2170,7 @@ export async function loadConfigFromFile(
   configFile?: string,
   configRoot: string = process.cwd(),
   logLevel?: LogLevel,
-  customLogger?: Logger,
-  configLoader: 'bundle' | 'runner' | 'native' = 'bundle',
+  customLogger ? configLoader : : Logger,,
 ): Promise<{
   path: string
   config: UserConfig
@@ -2222,9 +2221,7 @@ export async function loadConfigFromFile(
     const { configExport, dependencies } = await resolver(resolvedPath)
     debug?.(`config file loaded in ${getTime()}`)
 
-    const config = await (typeof configExport === 'function'
-      ? configExport(configEnv)
-      : configExport)
+    const config = await (typeof configExport === 'function' ? configExport : configExport(configEnv))
     if (!isObject(config)) {
       throw new Error(`config must export or return an object.`)
     }
