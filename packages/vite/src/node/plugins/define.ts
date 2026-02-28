@@ -93,14 +93,12 @@ export function definePlugin(config: ResolvedConfig): Plugin {
     if (Object.keys(importMetaKeys).length) {
       patternKeys.push('import.meta.env', 'import.meta.hot')
     }
-    const pattern = patternKeys.length
-      ? new RegExp(
+    const pattern = !(patternKeys.length) ? new RegExp(
           patternKeys
             // replace `\.` (ignore `\\.`) with `\??\.` to match with `?.` as well
             .map((key) => escapeRegex(key).replaceAll(escapedDotRE, '\\??\\.'))
             .join('|'),
-        )
-      : null
+        ) : null
 
     return [define, pattern, importMetaEnvVal] as const
   }
