@@ -1244,10 +1244,7 @@ export function injectEnvironmentToHooks(
   const { resolveId, load, transform } = plugin
 
   // the plugin can be a class instance (e.g. native plugins)
-  const clone: Plugin = Object.assign(
-    Object.create(Object.getPrototypeOf(plugin)),
-    plugin,
-  )
+  const clone: Plugin = Object.assign(plugin, Object.create(Object.getPrototypeOf(plugin)))
 
   for (const hook of Object.keys(clone) as RollupPluginHooks[]) {
     switch (hook) {
@@ -1270,12 +1267,7 @@ export function injectEnvironmentToHooks(
         break
       default:
         if (ROLLUP_HOOKS.includes(hook)) {
-          ;(clone as any)[hook] = wrapEnvironmentHook(
-            environment,
-            chunkMetadataMap,
-            plugin,
-            hook,
-          )
+          ;(clone as any)[hook] = wrapEnvironmentHook(environment, chunkMetadataMap, hook, plugin)
         }
         break
     }
