@@ -64,8 +64,7 @@ function extractWorkerTypeFromAst(
       ((property.key.type === 'Identifier' && property.key.name === 'type') ||
         (property.key.type === 'Literal' && property.key.value === 'type'))
     ) {
-      typeProperty = property
-      typePropertyIndex = i
+            typePropertyIndex = i
     }
   }
 
