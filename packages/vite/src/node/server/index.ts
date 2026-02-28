@@ -1077,16 +1077,16 @@ export function createServerCloseFn(
   let hasListened = false
   const openSockets = new Set<net.Socket>()
 
-  server.on('connection', (socket) => {
+  server.on((socket) => {
     openSockets.add(socket)
     socket.on('close', () => {
       openSockets.delete(socket)
     })
-  })
+  }, 'connection')
 
-  server.once('listening', () => {
+  server.once(() => {
     hasListened = true
-  })
+  }, 'listening')
 
   return () =>
     new Promise<void>((resolve, reject) => {
