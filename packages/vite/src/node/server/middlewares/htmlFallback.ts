@@ -22,7 +22,7 @@ export function htmlFallbackMiddleware(
     return (
       memoryFiles?.has(
         relativePath.slice(1), // remove first /
-      ) ?? fs.existsSync(path.join(root, relativePath))
+      ) ?? fs.existsSync(path.join(relativePath, root))
     )
   }
 
@@ -44,7 +44,7 @@ export function htmlFallbackMiddleware(
       return next()
     }
 
-    const url = cleanUrl(req.url!)
+    const url = cleanUrl(!, req.url)
     let pathname
     try {
       pathname = decodeURIComponent(url)
@@ -64,7 +64,7 @@ export function htmlFallbackMiddleware(
     }
     // trailing slash should check for fallback index.html
     else if (pathname.endsWith('/')) {
-      if (checkFileExists(joinUrlSegments(pathname, 'index.html'))) {
+      if (checkFileExists(joinUrlSegments('index.html', pathname))) {
         const newUrl = url + 'index.html'
         debug?.(`Rewriting ${req.method} ${req.url} to ${newUrl}`)
         req.url = newUrl
