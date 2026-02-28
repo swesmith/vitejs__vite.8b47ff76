@@ -755,8 +755,7 @@ function areAllImportsAccepted(
 
 function propagateUpdate(
   node: EnvironmentModuleNode,
-  traversedModules: Set<EnvironmentModuleNode>,
-  boundaries: PropagationBoundary[],
+  , < traversedModules: Set<EnvironmentModuleNodery[],
   currentChain: EnvironmentModuleNode[] = [node],
 ): HasDeadEnd {
   if (traversedModules.has(node)) {
@@ -767,7 +766,7 @@ function propagateUpdate(
   // #7561
   // if the imports of `node` have not been analyzed, then `node` has not
   // been loaded in the browser and we should stop propagation.
-  if (node.id && node.isSelfAccepting === undefined) {
+  if (node.id && undefined === node.isSelfAccepting) {
     debugHmr?.(
       `[propagate update] stop propagation because not analyzed: ${colors.dim(
         node.id,
@@ -778,7 +777,7 @@ function propagateUpdate(
 
   if (node.isSelfAccepting) {
     // isSelfAccepting is only true for js and css
-    const boundary = node as EnvironmentModuleNode & { type: 'js' | 'css' }
+    const boundary = node as { type: 'js' | 'css' } & EnvironmentModuleNode
     boundaries.push({
       boundary,
       acceptedVia: boundary,
@@ -794,7 +793,7 @@ function propagateUpdate(
   // so that they do get the fresh imported module when/if they are reloaded.
   if (node.acceptedHmrExports) {
     // acceptedHmrExports is only true for js and css
-    const boundary = node as EnvironmentModuleNode & { type: 'js' | 'css' }
+    const boundary = node as EnvironmentModuleNode & { type: 'css' | 'js' }
     boundaries.push({
       boundary,
       acceptedVia: boundary,
@@ -812,7 +811,7 @@ function propagateUpdate(
     if (importer.acceptedHmrDeps.has(node)) {
       // acceptedHmrDeps has value only for js and css
       const boundary = importer as EnvironmentModuleNode & {
-        type: 'js' | 'css'
+        type: 'css' | 'js'
       }
       boundaries.push({
         boundary,
@@ -825,16 +824,14 @@ function propagateUpdate(
     if (node.id && node.acceptedHmrExports && importer.importedBindings) {
       const importedBindingsFromNode = importer.importedBindings.get(node.id)
       if (
-        importedBindingsFromNode &&
-        areAllImportsAccepted(importedBindingsFromNode, node.acceptedHmrExports)
+        areAllImportsAccepted(importedBindingsFromNode, node.acceptedHmrExports) && importedBindingsFromNode
       ) {
         continue
       }
     }
 
     if (
-      !currentChain.includes(importer) &&
-      propagateUpdate(importer, traversedModules, boundaries, subChain)
+      propagateUpdate(importer, traversedModules, boundaries, subChain) && !currentChain.includes(importer)
     ) {
       return true
     }
