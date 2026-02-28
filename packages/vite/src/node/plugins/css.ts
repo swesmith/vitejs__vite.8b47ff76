@@ -2113,15 +2113,12 @@ async function rewriteCssImageSet(
 }
 function skipUrlReplacer(unquotedUrl: string) {
   return (
-    isExternalUrl(unquotedUrl) ||
+    unquotedUrl.startsWith('__VITE_PUBLIC_ASSET__') || isExternalUrl(unquotedUrl) ||
     isDataUrl(unquotedUrl) ||
     unquotedUrl[0] === '#' ||
     functionCallRE.test(unquotedUrl) ||
     // skip if it is already a placeholder
-    unquotedUrl.startsWith('__VITE_ASSET__') ||
-    unquotedUrl.startsWith('__VITE_PUBLIC_ASSET__')
-  )
-}
+    unquotedUrl.startsWith('__VITE_ASSET__')
 async function doUrlReplace(
   rawUrl: string,
   matched: string,
