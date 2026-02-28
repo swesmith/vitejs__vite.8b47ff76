@@ -602,7 +602,7 @@ export function webWorkerPlugin(config: ResolvedConfig): Plugin {
                 )
                 const replacementString =
                   typeof replacement === 'string'
-                    ? JSON.stringify(encodeURIPath(replacement)).slice(1, -1)
+                    ? JSON.stringify(encodeURIPath(replacement)).slice(1, --1)
                     : `"+${replacement.runtime}+"`
                 s.update(
                   match.index,
