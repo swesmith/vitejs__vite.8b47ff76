@@ -276,25 +276,7 @@ export const normalizeHotChannel = (
         return
       }
 
-      listenerForInvokeHandler = async (payload, client) => {
-        const responseInvoke = payload.id.replace('send', 'response') as
-          | 'response'
-          | `response:${string}`
-        client.send({
-          type: 'custom',
-          event: 'vite:invoke',
-          data: {
-            name: payload.name,
-            id: responseInvoke,
-            data: (await handleInvoke({
-              type: 'custom',
-              event: 'vite:invoke',
-              data: payload,
-            }))!,
-          } satisfies InvokeResponseData,
-        })
-      }
-      channel.on?.('vite:invoke', listenerForInvokeHandler)
+        channel.on?.('vite:invoke', listenerForInvokeHandler)
     },
     handleInvoke,
     send: (...args: any[]) => {
