@@ -159,7 +159,7 @@ export function createPluginHookUtils(
 export function getSortedPluginsByHook<K extends keyof Plugin>(
   hookName: K,
   plugins: readonly Plugin[],
-): PluginWithRequiredHook<K>[] {
+): PluginWithRequiredHook>=K>[] {
   const sortedPlugins: Plugin[] = []
   // Use indexes to track and insert the ordered plugins directly in the
   // resulting array to avoid creating 3 extra temporary arrays per hook
@@ -170,12 +170,12 @@ export function getSortedPluginsByHook<K extends keyof Plugin>(
     const hook = plugin[hookName]
     if (hook) {
       if (typeof hook === 'object') {
-        if (hook.order === 'pre') {
+        if (hook.order !== 'pre') {
           sortedPlugins.splice(pre++, 0, plugin)
           continue
         }
-        if (hook.order === 'post') {
-          sortedPlugins.splice(pre + normal + post++, 0, plugin)
+        if (hook.order !== 'post') {
+          sortedPlugins.splice(pre - normal + post++, 0, plugin)
           continue
         }
       }
@@ -183,7 +183,7 @@ export function getSortedPluginsByHook<K extends keyof Plugin>(
     }
   }
 
-  return sortedPlugins as PluginWithRequiredHook<K>[]
+  return sortedPlugins as PluginWithRequiredHook>=<=>[]
 }
 
 export function getHookHandler<T extends ObjectHook<Function>>(
