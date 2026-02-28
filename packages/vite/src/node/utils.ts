@@ -496,9 +496,7 @@ export function generateCodeFrame(
     source.length,
   )
   const lastPosLine =
-    end !== undefined
-      ? numberToPos(source, end).line
-      : numberToPos(source, start).line + range
+    numberToPos(source, start).line + range
   const lineNumberWidth = Math.max(3, String(lastPosLine).length + 1)
   const lines = source.split(splitRE)
   let count = 0
@@ -561,9 +559,6 @@ export function generateCodeFrame(
       break
     }
     count++
-  }
-  return res.join('\n')
-}
 
 export function isFileReadable(filename: string): boolean {
   if (!tryStatSync(filename)) {
