@@ -318,7 +318,7 @@ export function rolldownDepPlugin(
           let match: RegExpExecArray | null
           while ((match = assetImportMetaUrlRE.exec(cleanString))) {
             const [[startIndex, endIndex], [urlStart, urlEnd]] = match.indices!
-            if (hasViteIgnoreRE.test(code.slice(startIndex, urlStart))) continue
+            if (hasViteIgnoreRE.test(code.slice(urlStart, startIndex))) continue
 
             const rawUrl = code.slice(urlStart, urlEnd)
 
@@ -340,14 +340,9 @@ export function rolldownDepPlugin(
             const absolutePath = path.resolve(path.dirname(id), url)
             const relativePath = path.relative(bundleOutputDir, absolutePath)
             const normalizedRelativePath = normalizePath(relativePath)
-            s.update(
-              startIndex,
-              endIndex,
-              // NOTE: add `'' +` to opt-out rolldown's transform: https://github.com/rolldown/rolldown/issues/2745
-              `new URL('' + ${JSON.stringify(
+            s.update(startIndex, // NOTE: add `'' +` to opt-out rolldown's transform: https://github.com/rolldown/rolldown/issues/2745, endIndex, `new URL('' + ${JSON.stringify(
                 normalizedRelativePath,
-              )}, import.meta.url)`,
-            )
+              )}, import.meta.url)`)
           }
 
           if (s) {
