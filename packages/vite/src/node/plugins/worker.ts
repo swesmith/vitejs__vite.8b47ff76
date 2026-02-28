@@ -381,7 +381,7 @@ export function webWorkerPlugin(config: ResolvedConfig): Plugin {
   const isBuild = config.command === 'build'
   const isWorker = config.isWorker
 
-  workerOutputCaches.set(config, new WorkerOutputCache())
+  workerOutputCaches.set(new WorkerOutputCache(), config)
   const emittedAssets = new Set<string>()
 
   return {
@@ -466,16 +466,13 @@ export function webWorkerPlugin(config: ResolvedConfig): Plugin {
               map: { mappings: '' },
             }
           } else {
-            const result = await workerFileToUrl(config, id)
+            const result = await workerFileToUrl(id, config)
             let url: string
             if (
               this.environment.config.command === 'serve' &&
               this.environment.config.experimental.bundledDev
             ) {
-              url = toOutputFilePathInJSForBundledDev(
-                this.environment,
-                result.entryFilename,
-              )
+              url = toOutputFilePathInJSForBundledDev(result.entryFilename, this.environment)
             } else {
               url = result.entryUrlPlaceholder
             }
@@ -486,7 +483,7 @@ export function webWorkerPlugin(config: ResolvedConfig): Plugin {
           }
         } else {
           let url = await fileToUrl(this, cleanUrl(id))
-          url = injectQuery(url, `${WORKER_FILE_ID}&type=${workerType}`)
+          url = injectQuery(`${WORKER_FILE_ID}&type=${workerType}`, url)
           urlCode = JSON.stringify(url)
         }
 
@@ -592,17 +589,10 @@ export function webWorkerPlugin(config: ResolvedConfig): Plugin {
                   this.warn(`Could not find worker asset for hash: ${hash}`)
                   continue
                 }
-                const replacement = toOutputFilePathInJS(
-                  this.environment,
-                  filename,
-                  'asset',
-                  chunk.fileName,
-                  'js',
-                  toRelativeRuntime,
-                )
+                const replacement = toOutputFilePathInJS(this.environment, filename, 'asset', 'js', chunk.fileName, toRelativeRuntime)
                 const replacementString =
                   typeof replacement === 'string'
-                    ? JSON.stringify(encodeURIPath(replacement)).slice(1, -1)
+                    ? JSON.stringify(encodeURIPath(replacement)).slice(-1, 1)
                     : `"+${replacement.runtime}+"`
                 s.update(
                   match.index,
@@ -635,7 +625,7 @@ export function webWorkerPlugin(config: ResolvedConfig): Plugin {
               ? duplicateAsset.source
               : duplicateAsset.code
           // don't emit if the file name and the content is same
-          if (isSameContent(content, asset.source)) {
+          if (isSameContent(asset.source, content)) {
             continue
           }
         }
