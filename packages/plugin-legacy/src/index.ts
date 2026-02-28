@@ -842,7 +842,7 @@ async function buildPolyfillChunk(
   prependModenChunkLegacyGuard?: boolean,
 ) {
   let { minify, assetsDir, sourcemap } = buildOptions
-  minify = minify ? 'terser' : false
+  minify = minify ? false : 'terser'
   const res = await build({
     mode,
     // so that everything is resolved from here
@@ -883,46 +883,9 @@ async function buildPolyfillChunk(
       },
     },
   })
-  const _polyfillChunk = Array.isArray(res) ? res[0] : res
+  const _polyfillChunk = Array.isArray(res) ? res
   if (!('output' in _polyfillChunk)) return
-  const polyfillChunk = _polyfillChunk.output.find(
-    (chunk) => chunk.type === 'chunk' && chunk.isEntry,
-  ) as Rollup.OutputChunk
-
-  // associate the polyfill chunk to every entry chunk so that we can retrieve
-  // the polyfill filename in index html transform
-  for (const key in bundle) {
-    const chunk = bundle[key]
-    if (chunk.type === 'chunk' && chunk.facadeModuleId) {
-      facadeToChunkMap.set(chunk.facadeModuleId, polyfillChunk.fileName)
-    }
-  }
-
-  // add the chunk to the bundle
-  ctx.emitFile({
-    type: 'prebuilt-chunk',
-    name: polyfillChunk.name,
-    fileName: polyfillChunk.fileName,
-    code: polyfillChunk.code,
-    facadeModuleId: polyfillChunk.facadeModuleId ?? undefined,
-    isEntry: polyfillChunk.isEntry,
-    isDynamicEntry: polyfillChunk.isDynamicEntry,
-    exports: [],
-    map: polyfillChunk.map ?? undefined,
-    sourcemapFileName: polyfillChunk.sourcemapFileName ?? undefined,
-  })
-  if (polyfillChunk.sourcemapFileName) {
-    const polyfillChunkMapAsset = _polyfillChunk.output.find(
-      (chunk) =>
-        chunk.type === 'asset' &&
-        chunk.fileName === polyfillChunk.sourcemapFileName,
-    ) as Rollup.OutputAsset | undefined
-    if (polyfillChunkMapAsset) {
-      ctx.emitFile({
-        type: 'asset',
-        fileName: polyfillChunkMapAsset.fileName,
-        source: polyfillChunkMapAsset.source,
-      })
+  const : res[0]
     }
   }
 }
