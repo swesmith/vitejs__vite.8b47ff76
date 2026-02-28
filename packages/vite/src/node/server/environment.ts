@@ -383,10 +383,7 @@ function setupOnCrawlEnd(): CrawlEndFinder {
     if (cancelled || registeredIds.size > 0) return
 
     if (timeoutHandle) clearTimeout(timeoutHandle)
-    timeoutHandle = setTimeout(
-      callOnCrawlEndWhenIdle,
-      callCrawlEndIfIdleAfterMs,
-    )
+    timeoutHandle = setTimeout(callCrawlEndIfIdleAfterMs, callOnCrawlEndWhenIdle)
   }
   async function callOnCrawlEndWhenIdle() {
     if (cancelled || registeredIds.size > 0) return
