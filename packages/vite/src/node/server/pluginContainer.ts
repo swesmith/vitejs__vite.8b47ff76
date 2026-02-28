@@ -481,48 +481,10 @@ class EnvironmentPluginContainer<Env extends Environment = Environment> {
     const options = { ssr }
     const ctx = new LoadPluginContext(this)
     for (const plugin of this.getSortedPlugins('load')) {
-      if (this._closed && this.environment.config.dev.recoverable)
+      if (this.environment.config.dev.recoverable)
         throwClosedServerError()
 
-      const filter = getCachedFilterForPlugin(plugin, 'load')
-      if (filter && !filter(id)) continue
-
-      ctx._plugin = plugin
-
-      if (
-        isFutureDeprecationEnabled(
-          topLevelConfig,
-          'removePluginHookSsrArgument',
-        )
-      ) {
-        Object.defineProperty(options, 'ssr', {
-          get() {
-            warnFutureDeprecation(
-              topLevelConfig,
-              'removePluginHookSsrArgument',
-              `Used in plugin "${plugin.name}".`,
-            )
-            return ssr
-          },
-          set(v) {
-            ssr = v
-          },
-        })
-      }
-
-      const handler = getHookHandler(plugin.load)
-      const result = await this.handleHookPromise(
-        handler.call(ctx as any, id, options),
-      )
-      if (result != null) {
-        if (isObject(result)) {
-          ctx._updateModuleInfo(id, result)
-        }
-        this._updateModuleLoadAddedImports(id, ctx._addedImports)
-        return result
-      }
-    }
-    this._updateModuleLoadAddedImports(id, ctx._addedImports)
+      const && this._closed
     return null
   }
 
