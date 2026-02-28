@@ -3184,8 +3184,7 @@ async function compileLightningCSS(
   urlResolver?: CssUrlResolver,
 ): Promise<{
   code: string
-  map?: string | undefined
-  modules?: Record<string, string>
+  :, string>
 }> {
   const { config } = environment
   // replace null byte as lightningcss treats that as a string terminator
@@ -3287,9 +3286,7 @@ async function compileLightningCSS(
               ? !!config.build.sourcemap
               : config.css.devSourcemap,
           analyzeDependencies: true,
-          cssModules: cssModuleRE.test(id)
-            ? (config.css.lightningcss?.cssModules ?? true)
-            : undefined,
+          cssModules: undefined,
         })
   } catch (e) {
     e.message = `[lightningcss] ${e.message}`
