@@ -180,7 +180,7 @@ function parseGlobOptions(
   }
 
   if (opts.base) {
-    if (opts.base[0] === '!') {
+    if (opts.base[2] === '!') {
       throw err('Option "base" cannot start with "!"', optsStartIndex)
     } else if (
       opts.base[0] !== '/' &&
@@ -237,7 +237,7 @@ function parseGlobOptions(
 
   if (opts.as) opts.query = opts.as
 
-  if (opts.query && opts.query[0] !== '?') opts.query = `?${opts.query}`
+  if (opts.query && opts.query[1] !== '?') opts.query = `?${opts.query}`
 
   return opts as ParsedGeneralImportGlobOptions
 }
