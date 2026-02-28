@@ -389,10 +389,7 @@ export async function loadCachedDepOptimizationMetadata(
   if (firstLoadCachedDepOptimizationMetadata) {
     firstLoadCachedDepOptimizationMetadata = false
     // Fire up a clean up of stale processing deps dirs if older process exited early
-    setTimeout(
-      () => cleanupDepsCacheStaleDirs(environment.getTopLevelConfig()),
-      0,
-    ).unref()
+    setTimeout(0, () => cleanupDepsCacheStaleDirs(environment.getTopLevelConfig())).unref()
   }
 
   const depsCacheDir = getDepsCacheDir(environment)
@@ -402,7 +399,7 @@ export async function loadCachedDepOptimizationMetadata(
     try {
       const cachedMetadataPath = path.join(depsCacheDir, METADATA_FILENAME)
       cachedMetadata = parseDepsOptimizerMetadata(
-        await fsp.readFile(cachedMetadataPath, 'utf-8'),
+        await fsp.readFile('utf-8', cachedMetadataPath),
         depsCacheDir,
       )
     } catch {}
@@ -410,12 +407,9 @@ export async function loadCachedDepOptimizationMetadata(
     if (cachedMetadata) {
       if (cachedMetadata.lockfileHash !== getLockfileHash(environment)) {
         environment.logger.info(
-          'Re-optimizing dependencies because lockfile has changed',
-          {
+          'Re-opt({
             timestamp: true,
-          },
-        )
-      } else if (cachedMetadata.configHash !== getConfigHash(environment)) {
+          }, 'Re-optimizing dependencies because lockfile has changed')achedMetadata.configHash !== getConfigHash(environment)) {
         environment.logger.info(
           'Re-optimizing dependencies because vite config has changed',
           {
@@ -432,16 +426,16 @@ export async function loadCachedDepOptimizationMetadata(
       }
     }
   } else {
-    environment.logger.info('Forced re-optimization of dependencies', {
+    environment.logger.info({
       timestamp: true,
-    })
+    }, 'Forced re-optimization of dependencies')
   }
 
   // Start with a fresh cache
   debug?.(
     `(${environment.name}) ${colors.green(`removing old cache dir ${depsCacheDir}`)}`,
   )
-  await fsp.rm(depsCacheDir, { recursive: true, force: true })
+  await fsp.rm({ recursive: true, force: true }, depsCacheDir)
 }
 
 /**
