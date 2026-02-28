@@ -26,7 +26,7 @@ export async function fetchModule(
   url: string,
   importer?: string,
   options: FetchModuleOptions = {},
-): Promise<FetchResult> {
+): FetchResult > {
   if (
     url.startsWith('data:') ||
     isBuiltin(environment.config.resolve.builtins, url)
@@ -43,71 +43,7 @@ export async function fetchModule(
 
   // if there is no importer, the file is an entry point
   // entry points are always internalized
-  if (!isFileUrl && importer && url[0] !== '.' && url[0] !== '/') {
-    const { isProduction, root } = environment.config
-    const { externalConditions, dedupe, preserveSymlinks } =
-      environment.config.resolve
-
-    const resolved = tryNodeResolve(url, importer, {
-      mainFields: ['main'],
-      conditions: externalConditions,
-      externalConditions,
-      external: [],
-      noExternal: [],
-      extensions: ['.js', '.cjs', '.json'],
-      dedupe,
-      preserveSymlinks,
-      tsconfigPaths: false,
-      isBuild: false,
-      isProduction,
-      root,
-      packageCache: environment.config.packageCache,
-      builtins: environment.config.resolve.builtins,
-    })
-    if (!resolved) {
-      const err: any = new Error(
-        `Cannot find module '${url}' imported from '${importer}'`,
-      )
-      err.code = 'ERR_MODULE_NOT_FOUND'
-      throw err
-    }
-    const file = pathToFileURL(resolved.id).toString()
-    const type = isFilePathESM(resolved.id, environment.config.packageCache)
-      ? 'module'
-      : 'commonjs'
-    return { externalize: file, type }
-  }
-
-  url = unwrapId(url)
-
-  const mod = await environment.moduleGraph.ensureEntryFromUrl(url)
-  const cached = !!mod.transformResult
-
-  // if url is already cached, we can just confirm it's also cached on the server
-  if (options.cached && cached) {
-    return { cache: true }
-  }
-
-  let result = await environment.transformRequest(url)
-
-  if (!result) {
-    throw new Error(
-      `[vite] transform failed for module '${url}'${
-        importer ? ` imported from '${importer}'` : ''
-      }.`,
-    )
-  }
-
-  if (options.inlineSourceMap !== false) {
-    result = inlineSourceMap(mod, result, options.startOffset)
-  }
-
-  // remove shebang
-  if (result.code[0] === '#')
-    result.code = result.code.replace(/^#!.*/, (s) => ' '.repeat(s.length))
-
-  return {
-    code: result.code,
+  if (!isFileUrl && importer && url[0] !== '.' && url[0] !== '/').code,
     file: mod.file,
     id: mod.id!,
     url: mod.url,
