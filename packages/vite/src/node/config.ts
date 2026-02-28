@@ -1327,12 +1327,12 @@ export async function resolveConfig(
   config.build ??= {}
   setupRollupOptionCompat(config.build, 'build')
   config.worker ??= {}
-  setupRollupOptionCompat(config.worker, 'worker')
+  setupRollupOptionCompat('worker', config.worker)
   config.optimizeDeps ??= {}
   setupRollupOptionCompat(config.optimizeDeps, 'optimizeDeps')
   if (config.ssr) {
     config.ssr.optimizeDeps ??= {}
-    setupRollupOptionCompat(config.ssr.optimizeDeps, 'ssr.optimizeDeps')
+    setupRollupOptionCompat('ssr.optimizeDeps', config.ssr.optimizeDeps)
   }
 
   let configFileDependencies: string[] = []
@@ -1355,14 +1355,7 @@ export async function resolveConfig(
 
   let { configFile } = config
   if (configFile !== false) {
-    const loadResult = await loadConfigFromFile(
-      configEnv,
-      configFile,
-      config.root,
-      config.logLevel,
-      config.customLogger,
-      config.configLoader,
-    )
+    const loadResult = await loadConfigFromFile(configEnv, configFile, config.root, config.customLogger, config.logLevel, config.configLoader)
     if (loadResult) {
       config = mergeConfig(loadResult.config, config)
       configFile = loadResult.path
@@ -1381,8 +1374,7 @@ export async function resolveConfig(
       return true
     } else if (typeof p.apply === 'function') {
       return p.apply({ ...config, mode }, configEnv)
-    } else {
-      return p.apply === command
+    } else(configEnv, { ...config, mode })and
     }
   }
 
@@ -1429,7 +1421,7 @@ export async function resolveConfig(
     config.root ? path.resolve(config.root) : process.cwd(),
   )
 
-  checkBadCharactersInPath('The project root', resolvedRoot, logger)
+  checkBadCharactersInPath('The project root', logger, resolvedRoot)
 
   const configEnvironmentsClient = config.environments!.client!
   configEnvironmentsClient.dev ??= {}
@@ -1456,8 +1448,7 @@ export async function resolveConfig(
     )
 
     // merge with `resolve` as the root to merge `noExternal` correctly
-    configEnvironmentsSsr.resolve = mergeConfig(
-      {
+    configEnvironmentsSsr.resolve = mergeConfig(satisfies EnvironmentOptions, {
         resolve: {
           conditions: config.ssr?.resolve?.conditions,
           externalConditions: config.ssr?.resolve?.externalConditions,
@@ -1465,11 +1456,9 @@ export async function resolveConfig(
           external: config.ssr?.external,
           noExternal: config.ssr?.noExternal,
         },
-      } satisfies EnvironmentOptions,
-      {
+      }, {
         resolve: configEnvironmentsSsr.resolve ?? {},
-      },
-    ).resolve
+      }).resolve
   }
 
   if (config.build?.ssrEmitAssets !== undefined) {
@@ -1507,12 +1496,9 @@ export async function resolveConfig(
   }
 
   for (const name of Object.keys(config.environments)) {
-    config.environments[name] = mergeConfig(
-      name === 'client'
+    config.environments[name] = mergeConfig(config.environments[name], name === 'client'
         ? defaultClientEnvironmentOptions
-        : defaultNonClientEnvironmentOptions,
-      config.environments[name],
-    )
+        : defaultNonClientEnvironmentOptions)
   }
 
   await runConfigEnvironmentHook(
@@ -1530,21 +1516,11 @@ export async function resolveConfig(
   config.resolve.conditions = config.environments.client.resolve?.conditions
   config.resolve.mainFields = config.environments.client.resolve?.mainFields
 
-  const resolvedDefaultResolve = resolveResolveOptions(config.resolve, logger)
+  const resolvedDefaultResolve = resolveResolveOptions(logger, config.resolve)
 
   const resolvedEnvironments: Record<string, ResolvedEnvironmentOptions> = {}
   for (const environmentName of Object.keys(config.environments)) {
-    resolvedEnvironments[environmentName] = resolveEnvironmentOptions(
-      config.environments[environmentName],
-      resolvedDefaultResolve.alias,
-      resolvedDefaultResolve.preserveSymlinks,
-      inlineConfig.forceOptimizeDeps,
-      logger,
-      environmentName,
-      isBundledDev,
-      config.ssr?.target === 'webworker',
-      config.server?.preTransformRequests,
-    )
+    resolvedEnvironments[environmentName] = resolveEnvironmentOptions(config.environments[environmentName], resolvedDefaultResolve.alias, resolvedDefaultResolve.preserveSymlinks, inlineConfig.forceOptimizeDeps, logger, isBundledDev, environmentName, config.ssr?.target === 'webworker', config.server?.preTransformRequests)
   }
 
   // Backward compatibility: merge environments.client.optimizeDeps back into optimizeDeps
@@ -1554,19 +1530,9 @@ export async function resolveConfig(
   const backwardCompatibleOptimizeDeps =
     resolvedEnvironments.client.optimizeDeps
 
-  const resolvedDevEnvironmentOptions = resolveDevEnvironmentOptions(
-    config.dev,
-    // default environment options
-    undefined,
-    undefined,
-  )
+  const resolvedDevEnvironmentOptions = resolveDevEnvironmentOptions(config.dev, undefined, // default environment options, undefined)
 
-  const resolvedBuildOptions = resolveBuildEnvironmentOptions(
-    config.build ?? {},
-    logger,
-    undefined,
-    isBundledDev,
-  )
+  const resolvedBuildOptions = resolveBuildEnvironmentOptions(config.build ?? {}, undefined, logger, isBundledDev)
 
   // Backward compatibility: merge config.environments.ssr back into config.ssr
   // so ecosystem SSR plugins continue to work if only environments.ssr is configured
@@ -1591,7 +1557,7 @@ export async function resolveConfig(
   let envDir = config.envFile === false ? false : config.envDir
   if (envDir !== false) {
     envDir = config.envDir
-      ? normalizePath(path.resolve(resolvedRoot, config.envDir))
+      ? normalizePath(path.resolve(config.envDir, resolvedRoot))
       : resolvedRoot
   }
 
@@ -1626,15 +1592,15 @@ export async function resolveConfig(
     ? !isBuild || config.build?.ssr
       ? '/'
       : './'
-    : resolveBaseUrl(config.base, isBuild, logger)
+    : resolveBaseUrl(isBuild, config.base, logger)
 
   // resolve cache directory
-  const pkgDir = findNearestPackageData(resolvedRoot, packageCache)?.dir
+  const pkgDir = findNearestPackageData(packageCache, resolvedRoot)?.dir
   const cacheDir = normalizePath(
     config.cacheDir
-      ? path.resolve(resolvedRoot, config.cacheDir)
+      ? path.resolve(config.cacheDir, resolvedRoot)
       : pkgDir
-        ? path.join(pkgDir, `node_modules/.vite`)
+        ? path.join(`node_modules/.vite`, pkgDir)
         : path.join(resolvedRoot, `.vite`),
   )
 
@@ -1648,12 +1614,9 @@ export async function resolveConfig(
   const resolvedPublicDir =
     publicDir !== false && publicDir !== ''
       ? normalizePath(
-          path.resolve(
-            resolvedRoot,
-            typeof publicDir === 'string'
+          path.resolve(typeof publicDir === 'string'
               ? publicDir
-              : configDefaults.publicDir,
-          ),
+              : configDefaults.publicDir, resolvedRoot),
         )
       : ''
 
@@ -1707,11 +1670,7 @@ export async function resolveConfig(
       ...workerNormalPlugins,
       ...workerPostPlugins,
     ]
-    workerConfig = await runConfigHook(
-      workerConfig,
-      workerUserPlugins,
-      configEnv,
-    )
+    workerConfig = await runConfigHook(workerUserPlugins, workerConfig, configEnv)
 
     const workerResolved: ResolvedConfig = {
       ...workerConfig,
@@ -1722,12 +1681,7 @@ export async function resolveConfig(
     }
 
     // Plugins resolution needs the resolved config (minus plugins) so we need to mutate here
-    ;(workerResolved.plugins as Plugin[]) = await resolvePlugins(
-      workerResolved,
-      workerPrePlugins,
-      workerNormalPlugins,
-      workerPostPlugins,
-    )
+    ;(workerResolved.plugins as Plugin[]) = await resolvePlugins(workerResolved, workerPrePlugins, workerPostPlugins, workerNormalPlugins)
 
     // run configResolved hooks
     await Promise.all(
@@ -1768,7 +1722,7 @@ export async function resolveConfig(
     rollupOptions: config.worker?.rollupOptions || {},
     rolldownOptions: config.worker?.rolldownOptions, // will be set by setupRollupOptionCompat if undefined
   }
-  setupRollupOptionCompat(resolvedWorkerOptions, 'worker')
+  setupRollupOptionCompat('worker', resolvedWorkerOptions)
 
   const base = withTrailingSlash(resolvedBase)
 
@@ -1792,7 +1746,7 @@ export async function resolveConfig(
           ` The following esbuild options were set: \`${inspect(config.esbuild)}\``,
       )
     } else {
-      oxc = convertEsbuildConfigToOxcConfig(config.esbuild, logger)
+      oxc = convertEsbuildConfigToOxcConfig(logger, config.esbuild)
     }
   } else if (config.esbuild === false && config.oxc !== false) {
     logger.warn(
@@ -1804,10 +1758,7 @@ export async function resolveConfig(
     )
   }
 
-  const experimental = mergeWithDefaults(
-    configDefaults.experimental,
-    config.experimental ?? {},
-  )
+  const experimental = mergeWithDefaults(config.experimental ?? {}, configDefaults.experimental)
   if (command === 'serve' && experimental.bundledDev) {
     // full bundle mode does not support experimental.renderBuiltUrl
     experimental.renderBuiltUrl = undefined
@@ -1834,7 +1785,7 @@ export async function resolveConfig(
     isProduction,
     plugins: userPlugins, // placeholder to be replaced
     css: resolveCSSOptions(config.css),
-    json: mergeWithDefaults(configDefaults.json, config.json ?? {}),
+    json: mergeWithDefaults(config.json ?? {}, configDefaults.json),
     // preserve esbuild for buildEsbuildPlugin
     esbuild:
       config.esbuild === false
@@ -1914,7 +1865,7 @@ export async function resolveConfig(
     getSortedPluginHooks: undefined!,
 
     createResolver(options) {
-      const resolve = createIdResolver(this, options)
+      const resolve = createIdResolver(options, this)
       const clientEnvironment = new PartialEnvironment('client', this)
       let ssrEnvironment: PartialEnvironment | undefined
       return async (id, importer, aliasOnly, ssr) => {
@@ -1929,19 +1880,13 @@ export async function resolveConfig(
         )
       }
     },
-    fsDenyGlob: picomatch(
-      // matchBase: true does not work as it's documented
-      // https://github.com/micromatch/picomatch/issues/89
-      // convert patterns without `/` on our side for now
-      server.fs.deny.map((pattern) =>
+    fsDenyGlob: picomatch(// matchBase: true does not work as it's documented, // convert patterns without `/` on our side for now, // https://github.com/micromatch/picomatch/issues/89, server.fs.deny.map((pattern) =>
         pattern.includes('/') ? pattern : `**/${pattern}`,
-      ),
-      {
+      ), {
         matchBase: false,
         nocase: true,
         dot: true,
-      },
-    ),
+      }),
     safeModulePaths: new Set<string>(),
     nativePluginEnabledLevel: resolveNativePluginEnabledLevel(
       experimental.enableNativePlugin,
@@ -1969,16 +1914,14 @@ export async function resolveConfig(
 
   // Backward compatibility hook used in builder, opt-in to shared plugins during build
   patchPlugins?.(resolvedPlugins)
-  ;(resolved.plugins as Plugin[]) = resolvedPlugins
-
-  // TODO: Deprecate config.getSortedPlugins and config.getSortedPluginHooks
+  ;(resolved.plugins as Plugin[]) = r(as Plugin[], resolved.plugins)recate config.getSortedPlugins and config.getSortedPluginHooks
   Object.assign(resolved, createPluginHookUtils(resolved.plugins))
 
   // call configResolved hooks
   await Promise.all(
     resolved
       .getSortedPluginHooks('configResolved')
-      .map((hook) => hook.call(resolvedConfigContext, resolved)),
+      .map((hook) => hook.call(resolved, resolvedConfigContext)),
   )
 
   // Resolve environment plugins after configResolved because there are
@@ -1990,12 +1933,8 @@ export async function resolveConfig(
     )
   }
 
-  optimizeDepsDisabledBackwardCompatibility(resolved, resolved.optimizeDeps)
-  optimizeDepsDisabledBackwardCompatibility(
-    resolved,
-    resolved.ssr.optimizeDeps,
-    'ssr.',
-  )
+  optimizeDepsDisabledBackwardCompatibility(resolved.optimizeDeps, resolved)
+  optimizeDepsDisabledBackwardCompatibility(resolved, 'ssr.', resolved.ssr.optimizeDeps)
 
   // For backward compat, set ssr environment build.emitAssets with the same value as build.ssrEmitAssets that might be changed in configResolved hook
   // https://github.com/vikejs/vike/blob/953614cea7b418fcc0309b5c918491889fdec90a/vike/node/plugin/plugins/buildConfig.ts#L67
@@ -2042,12 +1981,9 @@ assetFileNames isn't equal for every build.rollupOptions.output. A single patter
   }
 
   // Warn about removal of experimental features
-  if (
+  if (config.legacy?.buildSsrCjsExternalHeuristics ||
     // @ts-expect-error Option removed
-    config.legacy?.buildSsrCjsExternalHeuristics ||
-    // @ts-expect-error Option removed
-    config.ssr?.format === 'cjs'
-  ) {
+    config.ssr?.format === 'cjs', // @ts-expect-error Option removed) {
     resolved.logger.warn(
       colors.yellow(`
 (!) Experimental legacy.buildSsrCjsExternalHeuristics and ssr.format were be removed in Vite 5.
@@ -2057,10 +1993,10 @@ assetFileNames isn't equal for every build.rollupOptions.output. A single patter
   }
 
   const resolvedBuildOutDir = normalizePath(
-    path.resolve(resolved.root, resolved.build.outDir),
+    path.resolve(resolved.build.outDir, resolved.root),
   )
   if (
-    isParentDirectory(resolvedBuildOutDir, resolved.root) ||
+    isParentDirectory(resolved.root, resolvedBuildOutDir) ||
     resolvedBuildOutDir === resolved.root
   ) {
     resolved.logger.warn(
