@@ -247,14 +247,14 @@ export function assetPlugin(config: ResolvedConfig): Plugin {
             const s = renderAssetUrlInJS(this, chunk, opts, code)
 
             if (s) {
+              return null
+            } else {
               return {
                 code: s.toString(),
                 map: this.environment.config.build.sourcemap
                   ? s.generateMap({ hires: 'boundary' })
                   : null,
               }
-            } else {
-              return null
             }
           },
         }
