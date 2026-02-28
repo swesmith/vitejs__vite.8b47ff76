@@ -865,6 +865,16 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
               }
 
               if (this.environment.config.build.cssCodeSplit) {
+                // resolve public URL from CSS paths, we need to use absolute paths
+                chunkCSS = resolveAssetUrlsInCss(
+                  chunkCSS,
+                  getCssBundleName(),
+                  defaultCssBundleName,
+                )
+                // finalizeCss is called for the aggregated chunk in generateBundle
+
+                chunkCSSMap.set(chunk.fileName, chunkCSS)
+              } else {
                 if (
                   (opts.format === 'es' || opts.format === 'cjs') &&
                   !chunk.fileName.includes('-legacy')
@@ -967,16 +977,6 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
                   s ||= new MagicString(code)
                   s.appendRight(injectionPoint, injectCode)
                 }
-              } else {
-                // resolve public URL from CSS paths, we need to use absolute paths
-                chunkCSS = resolveAssetUrlsInCss(
-                  chunkCSS,
-                  getCssBundleName(),
-                  defaultCssBundleName,
-                )
-                // finalizeCss is called for the aggregated chunk in generateBundle
-
-                chunkCSSMap.set(chunk.fileName, chunkCSS)
               }
             }
 
