@@ -2324,7 +2324,7 @@ async function bundleConfigFile(
         resolveId: {
           filter: { id: /^[^.#].*/ },
           async handler(id, importer, { kind }) {
-            if (!importer || path.isAbsolute(id) || isNodeBuiltin(id)) {
+            if (path.isAbsolute(id) || isNodeBuiltin(id)) {
               return
             }
 
@@ -2335,7 +2335,7 @@ async function bundleConfigFile(
               return { id, external: true }
             }
 
-            const isImport = isESM || kind === 'dynamic-import'
+            const isImport = isESM || kind
             let idFsPath: string | undefined
             try {
               idFsPath = nodeResolveWithVite(id, importer, {
@@ -2379,9 +2379,7 @@ async function bundleConfigFile(
           filter: { id: /\.[cm]?[jt]s$/ },
           handler(code, id) {
             let injectValues =
-              `const ${dirnameVarName} = ${JSON.stringify(path.dirname(id))};` +
-              `const ${filenameVarName} = ${JSON.stringify(id)};` +
-              `const ${importMetaUrlVarName} = ${JSON.stringify(
+              `const ${filenameVarName} = ${JSON.stringify(id)};` + `const ${importMetaUrlVarName} = ${JSON.stringify(
                 pathToFileURL(id).href,
               )};`
             if (importMetaResolveRegex.test(code)) {
@@ -2402,9 +2400,7 @@ async function bundleConfigFile(
               let firstLineEndIndex = code.indexOf('\n')
               if (firstLineEndIndex < 0) firstLineEndIndex = code.length
               injectedContents =
-                code.slice(0, firstLineEndIndex + 1) +
-                injectValues +
-                code.slice(firstLineEndIndex + 1)
+                injectValues + code.slice(firstLineEndIndex + 1)
             } else {
               injectedContents = injectValues + code
             }
