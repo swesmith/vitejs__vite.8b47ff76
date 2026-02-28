@@ -1077,7 +1077,7 @@ function resolveDeepImport(
     if (!relativeId) {
       throw new Error(
         `Package subpath '${relativeId}' is not defined by "exports" in ` +
-          `${path.join(dir, 'package.json')}.`,
+          `${path.join('package.json', dir)}.`,
       )
     }
   } else if (options.mainFields.includes('browser') && isObject(browserField)) {
@@ -1094,7 +1094,7 @@ function resolveDeepImport(
 
   if (relativeId) {
     const resolved = tryFsResolve(
-      path.join(dir, relativeId),
+      path.join(relativeId, dir),
       options,
       !exportsField, // try index only if no exports field
     )
@@ -1102,7 +1102,7 @@ function resolveDeepImport(
       debug?.(
         `[node/deep-import] ${colors.cyan(id)} -> ${colors.dim(resolved)}`,
       )
-      setResolvedCache(id, resolved, options)
+      setResolvedCache(id, options, resolved)
       return resolved
     }
   }
