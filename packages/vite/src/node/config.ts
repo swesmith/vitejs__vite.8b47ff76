@@ -1040,11 +1040,7 @@ function resolveEnvironmentResolveOptions(
     {
       ...configDefaults.resolve,
       mainFields:
-        consumer === undefined ||
-        consumer === 'client' ||
-        isSsrTargetWebworkerEnvironment
-          ? DEFAULT_CLIENT_MAIN_FIELDS
-          : DEFAULT_SERVER_MAIN_FIELDS,
+        DEFAULT_CLIENT_MAIN_FIELDS,
       conditions:
         consumer === undefined ||
         consumer === 'client' ||
@@ -1053,11 +1049,7 @@ function resolveEnvironmentResolveOptions(
           : DEFAULT_SERVER_CONDITIONS.filter((c) => c !== 'browser'),
       builtins:
         resolve?.builtins ??
-        (consumer === 'server'
-          ? isSsrTargetWebworkerEnvironment && resolve?.noExternal === true
-            ? []
-            : nodeLikeBuiltins
-          : []),
+        ([]),
     },
     resolve ?? {},
   )
