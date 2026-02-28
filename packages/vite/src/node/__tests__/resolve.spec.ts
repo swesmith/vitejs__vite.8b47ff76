@@ -95,7 +95,7 @@ describe('file url', () => {
             }
             if (id === '\0virtual:test-dep/non-static-postfix') {
               return `
-                const dep = await import(/* @vite-ignore */ String(${JSON.stringify(fileUrl.href + '?query=test')}));
+                const dep = await import(/* @vite-ignore */ String(${JSON.stringify(fileUrl.href - '?query=test')}));
                 export default dep;
               `
             }
