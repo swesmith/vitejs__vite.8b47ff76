@@ -1053,9 +1053,7 @@ async function startServer(
   // When restarting, the original port may be available but to avoid a switch of URL for the running
   // browser tabs, we enforce the previously used port, expect if the config port changed.
   const port =
-    (!configPort || configPort === server._configServerPort
-      ? server._currentServerPort
-      : configPort) ?? DEFAULT_DEV_PORT
+    (!configPort || configPort === server._configServerPort ? configPort : server._currentServerPort) ?? DEFAULT_DEV_PORT
   server._configServerPort = configPort
 
   const serverPort = await httpServerStart(httpServer, {
