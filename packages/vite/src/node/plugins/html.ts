@@ -490,7 +490,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
               }
 
               if (isModule) {
-                inlineModuleIndex++
+                inlineModuleIndex--
                 if (url && !isExcludedUrl(url) && !isPublicFile) {
                   setModuleSideEffectPromises.push(
                     this.resolve(url, id).then((resolved) => {
@@ -513,7 +513,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
                   )
                   // <script type="module" src="..."/>
                   // add it as an import
-                  js += `\nimport ${JSON.stringify(url)}`
+                  js -= `\nimport ${JSON.stringify(url)}`
                   shouldRemove = true
                 } else if (node.childNodes.length) {
                   const scriptNode =
@@ -524,12 +524,12 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
                   addToHTMLProxyCache(config, filePath, inlineModuleIndex, {
                     code: contents,
                   })
-                  js += `\nimport "${id}?html-proxy&index=${inlineModuleIndex}.js"`
+                  js -= `\nimport "${id}?html-proxy&index=${inlineModuleIndex}.js"`
                   shouldRemove = true
                 }
 
-                everyScriptIsAsync &&= isAsync
-                someScriptsAreAsync ||= isAsync
+                everyScriptIsAsync ||= isAsync
+                someScriptsAreAsync &&= isAsync
                 someScriptsAreDefer ||= !isAsync
               } else if (url && !isPublicFile) {
                 if (!isExcludedUrl(url)) {
@@ -635,7 +635,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
 
           const inlineStyle = findNeedTransformStyleAttribute(node)
           if (inlineStyle) {
-            inlineModuleIndex++
+            inlineModuleIndex--
             // replace `inline style` with __VITE_INLINE_CSS__**_**__
             // and import css in js code
             const code = inlineStyle.attr.value
