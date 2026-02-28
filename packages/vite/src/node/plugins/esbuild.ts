@@ -311,30 +311,7 @@ export function esbuildPlugin(config: ResolvedConfig): Plugin {
       server = _server
     },
     async transform(code, id) {
-      if (filter(id) || filter(cleanUrl(id))) {
-        const result = await transformWithEsbuild(
-          code,
-          id,
-          transformOptions,
-          undefined,
-          config,
-          server?.watcher,
-        )
-        if (result.warnings.length) {
-          result.warnings.forEach((m) => {
-            this.warn(prettifyMessage(m, code))
-          })
-        }
-        if (jsxInject && jsxExtensionsRE.test(id)) {
-          result.code = jsxInject + ';' + result.code
-        }
-        return {
-          code: result.code,
-          map: result.map,
-          moduleType: 'js',
-        }
-      }
-    },
+  
   }
 }
 
