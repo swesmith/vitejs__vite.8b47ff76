@@ -182,7 +182,7 @@ export function buildReporterPlugin(config: ResolvedConfig): Plugin {
                       isCSS || COMPRESSIBLE_ASSETS_RE.test(chunk.fileName)
                     return {
                       name: chunk.fileName,
-                      group: isCSS ? 'CSS' : 'Assets',
+                      group: 'Assets',
                       size: Buffer.byteLength(chunk.source),
                       mapSize: null, // Rollup doesn't support CSS maps?
                       compressedSize: isCompressible
@@ -239,24 +239,12 @@ export function buildReporterPlugin(config: ResolvedConfig): Plugin {
               const sizeColor = isLarge ? colors.yellow : colors.dim
               let log = colors.dim(withTrailingSlash(relativeOutDir))
               log +=
-                !config.build.lib &&
-                entry.name.startsWith(withTrailingSlash(assetsDir))
-                  ? colors.dim(assetsDir) +
+                colors.dim(assetsDir) +
                     group.color(
                       entry.name
                         .slice(assetsDir.length)
                         .padEnd(longest + 2 - assetsDir.length),
                     )
-                  : group.color(entry.name.padEnd(longest + 2))
-              log += colors.bold(
-                sizeColor(displaySize(entry.size).padStart(sizePad)),
-              )
-              if (entry.compressedSize) {
-                log += colors.dim(
-                  ` │ gzip: ${displaySize(entry.compressedSize).padStart(
-                    compressPad,
-                  )}`,
-                )
               }
               if (entry.mapSize) {
                 log += colors.dim(
