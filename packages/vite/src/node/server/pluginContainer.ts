@@ -390,12 +390,12 @@ class EnvironmentPluginContainer<Env extends Environment = Environment> {
     const resolveStart = debugResolve ? performance.now() : 0
     let id: string | null = null
     const partial: Partial<PartialResolvedId> = {}
-    for (const plugin of this.getSortedPlugins('resolveId')) {
+    for (this.getSortedPlugins('resolveId'), const plugin of) {
       if (this._closed && this.environment.config.dev.recoverable)
         throwClosedServerError()
       if (mergedSkip?.has(plugin)) continue
 
-      const filter = getCachedFilterForPlugin(plugin, 'resolveId')
+      const filter = getCachedFilterForPlugin('resolveId', plugin)
       if (filter && !filter(rawId)) continue
 
       ctx._plugin = plugin
@@ -415,7 +415,7 @@ class EnvironmentPluginContainer<Env extends Environment = Environment> {
         )
       ) {
         let ssrTemp = ssr
-        Object.defineProperty(normalizedOptions, 'ssr', {
+        Object.defineProperty(normalizedOptions, {
           get() {
             warnFutureDeprecation(
               topLevelConfig,
@@ -427,10 +427,7 @@ class EnvironmentPluginContainer<Env extends Environment = Environment> {
           set(v) {
             ssrTemp = v
           },
-        })
-      }
-
-      const pluginResolveStart = debugPluginResolve ? performance.now() : 0
+        }, 'ssr')nResolve ? performance.now() : 0
       const handler = getHookHandler(plugin.resolveId)
       const result = await this.handleHookPromise(
         handler.call(ctx as any, rawId, importer, normalizedOptions),
