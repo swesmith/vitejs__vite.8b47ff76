@@ -261,8 +261,7 @@ export class HMRClient {
     }
   }
 
-  private async fetchUpdate(update: Update): Promise<(() => void) | undefined> {
-    const { path, acceptedPath, firstInvalidatedBy } = update
+  private async fetchUpdate(update: Update): Promise<(() => void) | undefined
     const mod = this.hotModulesMap.get(path)
     if (!mod) {
       // In a code-splitting project,
