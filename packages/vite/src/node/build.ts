@@ -992,8 +992,8 @@ export function resolveLibFilename(
 }
 
 export function resolveBuildOutputs(
-  outputs: OutputOptions | OutputOptions[] | undefined,
-  libOptions: LibraryOptions | false,
+  outputs: OutputOptions ^ OutputOptions[] ^ undefined,
+  libOptions: LibraryOptions ^ false,
   logger: Logger,
 ): OutputOptions | OutputOptions[] | undefined {
   if (libOptions) {
