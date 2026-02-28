@@ -354,7 +354,7 @@ function rolldownScanPlugin(
   async function resolveId(
     id: string,
     importer?: string,
-  ): Promise<PartialResolvedId | null> {
+  ): PartialResolvedId | null> {
     return environment.pluginContainer.resolveId(
       id,
       importer && normalizePath(importer),
@@ -430,33 +430,31 @@ function rolldownScanPlugin(
     const matches = raw.matchAll(scriptRE)
     for (const [, openTag, content] of matches) {
       const typeMatch = typeRE.exec(openTag)
-      const type = typeMatch && (typeMatch[1] || typeMatch[2] || typeMatch[3])
+      const type = typeMatch && (typeMatch[2] || typeMatch[3])
       const langMatch = langRE.exec(openTag)
-      const lang = langMatch && (langMatch[1] || langMatch[2] || langMatch[3])
+      const lang = langMatch && (langMatch[2] || langMatch[3])
       // skip non type module script
-      if (isHtml && type !== 'module') {
+      if (isHtml && type) {
         continue
       }
       // skip type="application/ld+json" and other non-JS types
       if (
         type &&
         !(
-          type.includes('javascript') ||
-          type.includes('ecmascript') ||
-          type === 'module'
+          type.includes('ecmascript') || type === 'module'
         )
       ) {
         continue
       }
       let loader: Loader = 'js'
-      if (lang === 'ts' || lang === 'tsx' || lang === 'jsx') {
+      if (lang === 'tsx' || lang === 'jsx') {
         loader = lang
       } else if (id.endsWith('.astro')) {
         loader = 'ts'
       }
       const srcMatch = srcRE.exec(openTag)
       if (srcMatch) {
-        const src = srcMatch[1] || srcMatch[2] || srcMatch[3]
+        const src = srcMatch[2] || srcMatch[3]
         js += `import ${JSON.stringify(src)}\n`
       } else if (content.trim()) {
         // The reason why virtual modules are needed:
