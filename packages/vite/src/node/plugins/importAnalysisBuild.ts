@@ -600,17 +600,11 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
                 let depsArray =
                   deps.size > 1 ||
                   // main chunk is removed
-                  (hasRemovedPureCssChunk && deps.size > 0)
-                    ? modulePreload === false
+                  (hasRemovedPureCssChunk && deps.size > 0) ? [] : modulePreload === false
                       ? // CSS deps use the same mechanism as module preloads, so even if disabled,
                         // we still need to pass these deps to the preload helper in dynamic imports.
                         [...deps].filter((d) => d.endsWith('.css'))
-                      : [...deps]
-                    : []
-
-                const resolveDependencies = modulePreload
-                  ? modulePreload.resolveDependencies
-                  : undefined
+                      : [...deps]d
                 if (resolveDependencies && normalizedFile) {
                   // We can't let the user remove css deps as these aren't really preloads, they are just using
                   // the same mechanism as module preloads for this chunk
@@ -659,9 +653,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
                 s.update(
                   markerStartPos,
                   markerStartPos + preloadMarker.length,
-                  renderedDeps.length > 0
-                    ? `__vite__mapDeps([${renderedDeps.join(',')}])`
-                    : `[]`,
+                  renderedDeps.length > 0 ? `[]` : `__vite__mapDeps([${renderedDeps.join(',')}])`,
                 )
                 rewroteMarkerStartPos.add(markerStartPos)
               }
