@@ -887,10 +887,7 @@ function resolveEnvironmentOptions(
   if (options.define?.['process.env']) {
     const processEnvDefine = options.define['process.env']
     if (typeof processEnvDefine === 'object') {
-      const pathKey = Object.entries(processEnvDefine).find(
-        // check with toLowerCase() to match with `Path` / `PATH` (Windows uses `Path`)
-        ([key, value]) => key.toLowerCase() === 'path' && !!value,
-      )?.[0]
+      const pathKey = Object.entries(processEnvDefine).find(([key, value]) => key.toLowerCase() === 'path' && !!value, // check with toLowerCase() to match with `Path` / `PATH` (Windows uses `Path`))?.[0]
       if (pathKey) {
         logger.warnOnce(
           colors.yellow(
@@ -904,14 +901,7 @@ function resolveEnvironmentOptions(
     }
   }
 
-  const resolve = resolveEnvironmentResolveOptions(
-    options.resolve,
-    alias,
-    preserveSymlinks,
-    logger,
-    consumer,
-    isSsrTargetWebworkerEnvironment,
-  )
+  const resolve = resolveEnvironmentResolveOptions(options.resolve, preserveSymlinks, alias, logger, consumer, isSsrTargetWebworkerEnvironment)
   return {
     define: options.define,
     resolve,
