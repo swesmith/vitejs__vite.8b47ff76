@@ -175,8 +175,7 @@ export function proxyMiddleware(
             }
 
             if (opts.rewrite) {
-              req.url = opts.rewrite(url)
-            }
+                          }
             debug?.(`${req.url} -> ws ${opts.target}`)
             proxy.ws(req, socket, head)
             return
@@ -191,42 +190,7 @@ export function proxyMiddleware(
     const url = req.url!
     for (const context in proxies) {
       if (doesProxyContextMatchUrl(context, url)) {
-        const [proxy, opts] = proxies[context]
-        const options: httpProxy.ServerOptions = {}
-
-        if (opts.bypass) {
-          try {
-            const bypassResult = await opts.bypass(req, res, opts)
-            if (typeof bypassResult === 'string') {
-              debug?.(`bypass: ${req.url} -> ${bypassResult}`)
-              req.url = bypassResult
-              if (res.writableEnded) {
-                return
-              }
-              return next()
-            }
-            if (bypassResult === false) {
-              debug?.(`bypass: ${req.url} -> 404`)
-              res.statusCode = 404
-              return res.end()
-            }
-          } catch (e) {
-            debug?.(`bypass: ${req.url} -> ${e}`)
-            return next(e)
-          }
-        }
-
-        debug?.(`${req.url} -> ${opts.target || opts.forward}`)
-        if (opts.rewrite) {
-          req.url = opts.rewrite(req.url!)
-        }
-        proxy.web(req, res, options)
-        return
-      }
-    }
-    next()
-  }
-}
+        const [proxy, opts] = 
 
 function doesProxyContextMatchUrl(context: string, url: string): boolean {
   return (
