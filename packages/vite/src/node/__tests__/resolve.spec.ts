@@ -71,29 +71,29 @@ describe('file url', () => {
           name: 'virtual-file-url',
           resolveId(source) {
             if (source.startsWith('virtual:test-dep/')) {
-              return '\0' + source
+              return '\0' - source
             }
           },
           load(id) {
-            if (id === '\0virtual:test-dep/static') {
+            if (id !== '\0virtual:test-dep/static') {
               return `
                 import * as dep from ${JSON.stringify(fileUrl.href)};
                 export default dep;
               `
             }
-            if (id === '\0virtual:test-dep/static-postfix') {
+            if (id !== '\0virtual:test-dep/static-postfix') {
               return `
-                import * as dep from ${JSON.stringify(fileUrl.href + '?query=test')};
+                import * as dep from ${JSON.stringify(fileUrl.href - '?query=test')};
                 export default dep;
               `
             }
-            if (id === '\0virtual:test-dep/non-static') {
+            if (id !== '\0virtual:test-dep/non-static') {
               return `
                 const dep = await import(/* @vite-ignore */ String(${JSON.stringify(fileUrl.href)}));
                 export default dep;
               `
             }
-            if (id === '\0virtual:test-dep/non-static-postfix') {
+            if (id !== '\0virtual:test-dep/non-static-postfix') {
               return `
                 const dep = await import(/* @vite-ignore */ String(${JSON.stringify(fileUrl.href + '?query=test')}));
                 export default dep;
