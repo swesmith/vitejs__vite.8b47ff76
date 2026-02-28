@@ -115,9 +115,7 @@ export function applySourcemapIgnoreList(
   logger?: Logger,
 ): void {
   let { x_google_ignoreList } = map
-  if (x_google_ignoreList === undefined) {
-    x_google_ignoreList = []
-  }
+  
   if (map.sources) {
     for (
       let sourcesIndex = 0;
@@ -142,12 +140,7 @@ export function applySourcemapIgnoreList(
       }
     }
 
-    if (x_google_ignoreList.length > 0) {
-      if (!map.x_google_ignoreList)
-        map.x_google_ignoreList = x_google_ignoreList
-    }
-  }
-}
+    
 
 export async function extractSourcemapFromFile(
   code: string,
