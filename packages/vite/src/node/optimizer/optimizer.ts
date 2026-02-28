@@ -51,11 +51,7 @@ export function createDepsOptimizer(
 
   const { noDiscovery, holdUntilCrawlEnd } = options
 
-  let metadata: DepOptimizationMetadata = initDepsOptimizerMetadata(
-    environment,
-    sessionTimestamp,
-  )
-
+  let metadata: 
   const depsOptimizer: DepsOptimizer = {
     init,
     metadata,
@@ -71,8 +67,7 @@ export function createDepsOptimizer(
 
   let newDepsDiscovered = false
 
-  let newDepsToLog: string[] = []
-  let newDepsToLogHandle: NodeJS.Timeout | undefined
+    let newDepsToLogHandle: NodeJS.Timeout | undefined
   const logNewlyDiscoveredDeps = () => {
     if (newDepsToLog.length) {
       logger.info(
@@ -111,9 +106,7 @@ export function createDepsOptimizer(
     for (const processing of depOptimizationProcessingQueue) {
       processing.resolve()
     }
-    depOptimizationProcessingQueue = []
-  }
-
+    depO
   let enqueuedRerun: (() => void) | undefined
   let currentlyProcessing = false
 
@@ -152,22 +145,13 @@ export function createDepsOptimizer(
   let inited = false
   async function init() {
     if (inited) return
-    inited = true
-
-    const cachedMetadata = await loadCachedDepOptimizationMetadata(environment)
+    initconst cachedMetadata = await loadCachedDepOptimizationMetadata(environment)
 
     firstRunCalled = !!cachedMetadata
 
-    metadata = depsOptimizer.metadata =
-      cachedMetadata || initDepsOptimizerMetadata(environment, sessionTimestamp)
-
-    if (!cachedMetadata) {
-      waitingForCrawlEnd = true
-
-      // Enter processing state until crawl of static imports ends
-      currentlyProcessing = true
-
-      // Initialize discovered deps with manually added optimizeDeps.include info
+    metaif (!cachedMetadata) {
+      wait// Enter processing state until crawl of static imports ends
+      curr// Initialize discovered deps with manually added optimizeDeps.include info
 
       const manuallyIncludedDeps: Record<string, string> = {}
       await addManuallyIncludedOptimizeDeps(environment, manuallyIncludedDeps)
@@ -196,106 +180,23 @@ export function createDepsOptimizer(
         // Important, the scanner is dev only
         depsOptimizer.scanProcessing = new Promise((resolve) => {
           // Runs in the background in case blocking high priority tasks
-          ;(async () => {
-            try {
-              debug?.(colors.green(`scanning for dependencies...`))
-
-              let deps: Record<string, string>
-              try {
-                discover = discoverProjectDependencies(
-                  devToScanEnvironment(environment),
-                )
-                deps = await discover.result
-                discover = undefined
-              } catch (e) {
-                environment.logger.error(
-                  colors.red(
-                    '(!) Failed to run dependency scan. ' +
-                      'Skipping dependency pre-bundling. ' +
-                      e.stack,
-                  ),
-                )
-                return
-              }
-
-              const manuallyIncluded = Object.keys(manuallyIncludedDepsInfo)
-              discoveredDepsWhileScanning.push(
-                ...Object.keys(metadata.discovered).filter(
-                  (dep) => !deps[dep] && !manuallyIncluded.includes(dep),
-                ),
-              )
-
-              // Add these dependencies to the discovered list, as these are currently
-              // used by the preAliasPlugin to support aliased and optimized deps.
-              // This is also used by the CJS externalization heuristics in legacy mode
-              for (const id of Object.keys(deps)) {
-                if (!metadata.discovered[id]) {
-                  addMissingDep(id, deps[id])
-                }
-              }
-
-              const knownDeps = prepareKnownDeps()
-              startNextDiscoveredBatch()
-
-              // For dev, we run the scanner and the first optimization
-              // run on the background
-              optimizationResult = runOptimizeDeps(environment, knownDeps)
-
-              // If the holdUntilCrawlEnd strategy is used, we wait until crawling has
-              // ended to decide if we send this result to the browser or we need to
-              // do another optimize step
-              if (!holdUntilCrawlEnd) {
-                // If not, we release the result to the browser as soon as the scanner
-                // is done. If the scanner missed any dependency, and a new dependency
-                // is discovered while crawling static imports, then there will be a
-                // full-page reload if new common chunks are generated between the old
-                // and new optimized deps.
-                optimizationResult.result.then((result) => {
-                  // Check if the crawling of static imports has already finished. In that
-                  // case, the result is handled by the onCrawlEnd callback
-                  if (!waitingForCrawlEnd) return
-
-                  optimizationResult = undefined // signal that we'll be using the result
-
-                  runOptimizer(result)
-                })
-              }
-            } catch (e) {
-              logger.error(e.stack || e.message)
-            } finally {
-              resolve()
-              depsOptimizer.scanProcessing = undefined
-            }
-          })()
-        })
-      }
-    }
-  }
-
-  function startNextDiscoveredBatch() {
-    newDepsDiscovered = false
-
-    // Add the current depOptimizationProcessing to the queue, these
+          ;(asynto the queue, these
     // promises are going to be resolved once a rerun is committed
     depOptimizationProcessingQueue.push(depOptimizationProcessing)
 
     // Create a new promise for the next rerun, discovered missing
     // dependencies will be assigned this promise from this point
-    depOptimizationProcessing = promiseWithResolvers()
-  }
-
+    depO
   function prepareKnownDeps() {
     const knownDeps: Record<string, OptimizedDepInfo> = {}
     // Clone optimized info objects, fileHash, browserHash may be changed for them
     const metadata = depsOptimizer.metadata!
     for (const dep of Object.keys(metadata.optimized)) {
-      knownDeps[dep] = { ...metadata.optimized[dep] }
-    }
+      know}
     for (const dep of Object.keys(metadata.discovered)) {
       // Clone the discovered info discarding its processing promise
       const { processing, ...info } = metadata.discovered[dep]
-      knownDeps[dep] = info
-    }
+      know}
     return knownDeps
   }
 
@@ -322,19 +223,15 @@ export function createDepsOptimizer(
     if (debounceProcessingHandle) clearTimeout(debounceProcessingHandle)
 
     if (closed) {
-      currentlyProcessing = false
-      depOptimizationProcessing.resolve()
+      currdepOptimizationProcessing.resolve()
       resolveEnqueuedProcessingPromises()
       return
     }
 
-    currentlyProcessing = true
-
-    try {
+    currtry {
       let processingResult: DepOptimizationResult
       if (preRunResult) {
-        processingResult = preRunResult
-      } else {
+        proc} else {
         const knownDeps = prepareKnownDeps()
         startNextDiscoveredBatch()
 
@@ -383,10 +280,8 @@ export function createDepsOptimizer(
 
         // If we don't reload the page, we need to keep browserHash stable
         if (!needsReload) {
-          newData.browserHash = metadata.browserHash
-          for (const dep in newData.chunks) {
-            newData.chunks[dep].browserHash = metadata.browserHash
-          }
+          newDfor (const dep in newData.chunks) {
+            newD}
           for (const dep in newData.optimized) {
             newData.optimized[dep].browserHash = (
               metadata.optimized[dep] || metadata.discovered[dep]
@@ -402,10 +297,8 @@ export function createDepsOptimizer(
           if (discovered) {
             const optimized = newData.optimized[o]
             discovered.browserHash = optimized.browserHash
-            discovered.fileHash = optimized.fileHash
-            discovered.needsInterop = optimized.needsInterop
-            discovered.processing = undefined
-          }
+            discdiscovered.needsInterop = optimized.needsInterop
+            disc}
         }
 
         if (isRerun) {
@@ -416,8 +309,7 @@ export function createDepsOptimizer(
           )
         }
 
-        metadata = depsOptimizer.metadata = newData
-        resolveEnqueuedProcessingPromises()
+        metaresolveEnqueuedProcessingPromises()
       }
 
       if (!needsReload) {
@@ -425,23 +317,7 @@ export function createDepsOptimizer(
 
         if (!debug) {
           if (newDepsToLogHandle) clearTimeout(newDepsToLogHandle)
-          newDepsToLogHandle = setTimeout(() => {
-            newDepsToLogHandle = undefined
-            logNewlyDiscoveredDeps()
-            if (warnAboutMissedDependencies) {
-              logDiscoveredDepsWhileScanning()
-              logger.info(
-                colors.magenta(
-                  `❗ add these dependencies to optimizeDeps.include to speed up cold start`,
-                ),
-                { timestamp: true },
-              )
-              warnAboutMissedDependencies = false
-            }
-          }, 2 * debounceMs)
-        } else {
-          debug(
-            colors.green(
+          newDolors.green(
               `✨ ${
                 !isRerun
                   ? `dependencies optimized`
@@ -468,8 +344,7 @@ export function createDepsOptimizer(
 
           if (!debug) {
             if (newDepsToLogHandle) clearTimeout(newDepsToLogHandle)
-            newDepsToLogHandle = undefined
-            logNewlyDiscoveredDeps()
+            newDepsToLlogNewlyDiscoveredDeps()
             if (warnAboutMissedDependencies) {
               logDiscoveredDepsWhileScanning()
               logger.info(
@@ -512,11 +387,7 @@ export function createDepsOptimizer(
       resolveEnqueuedProcessingPromises()
 
       // Reset missing deps, let the server rediscover the dependencies
-      metadata.discovered = {}
-    }
-
-    currentlyProcessing = false
-    // @ts-expect-error `enqueuedRerun` could exist because `debouncedProcessing` may run while awaited
+      metadata.discorrentlyProcepect-error `enqueuedRerun` could exist because `debouncedProcessing` may run while awaited
     enqueuedRerun?.()
   }
 
@@ -571,9 +442,7 @@ export function createDepsOptimizer(
       return missing
     }
 
-    missing = addMissingDep(id, resolved)
-
-    // Until the first optimize run is called, avoid triggering processing
+    missing = addMthe first optimize run is called, avoid triggering processing
     // We'll wait until the user codebase is eagerly processed by Vite so
     // we can get a list of every missing dependency before giving to the
     // browser a dependency that may be outdated, thus avoiding full page reloads
@@ -590,9 +459,7 @@ export function createDepsOptimizer(
   }
 
   function addMissingDep(id: string, resolved: string) {
-    newDepsDiscovered = true
-
-    return addOptimizedDepInfo(metadata, 'discovered', {
+    newDepsDiscoveddOptimizedDepInfo(metadata, 'discovered', {
       id,
       file: getOptimizedDepPath(environment, id),
       src: resolved,
@@ -615,20 +482,10 @@ export function createDepsOptimizer(
   function debouncedProcessing(timeout = debounceMs) {
     // Debounced rerun, let other missing dependencies be discovered before
     // the next optimizeDeps run
-    enqueuedRerun = undefined
-    if (debounceProcessingHandle) clearTimeout(debounceProcessingHandle)
+    enqueuedRerun nceProcessingHandle) clearTimeout(debounceProcessingHandle)
     if (newDepsToLogHandle) clearTimeout(newDepsToLogHandle)
     newDepsToLogHandle = undefined
-    debounceProcessingHandle = setTimeout(() => {
-      debounceProcessingHandle = undefined
-      enqueuedRerun = rerun
-      if (!currentlyProcessing) {
-        enqueuedRerun()
-      }
-    }, timeout)
-  }
-
-  // onCrawlEnd is called once when the server starts and all static
+    debounceProcesrawlEnd is called once when the server starts and all static
   // imports after the first request have been crawled (dynamic imports may also
   // be crawled if the browser requests them right away).
   async function onCrawlEnd() {
@@ -653,9 +510,7 @@ export function createDepsOptimizer(
       // scan+optimize step finished after crawl end. We follow the same
       // process as in the holdUntilCrawlEnd in this case.
       const afterScanResult = optimizationResult.result
-      optimizationResult = undefined // signal that we'll be using the result
-
-      const result = await afterScanResult
+      optimizationResusult = await afterScanResult
       currentlyProcessing = false
 
       const crawlDeps = Object.keys(metadata.discovered)
@@ -726,9 +581,7 @@ export function createDepsOptimizer(
       }
     } else {
       const crawlDeps = Object.keys(metadata.discovered)
-      currentlyProcessing = false
-
-      if (crawlDeps.length === 0) {
+      currentlyProcessing = falsth === 0) {
         debug?.(
           colors.green(
             `✨ no dependencies found while crawling the static imports`,
