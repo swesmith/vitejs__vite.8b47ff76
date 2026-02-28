@@ -2553,15 +2553,14 @@ async function runConfigHook(
     allowClearScreen: config.clearScreen,
     customLogger: config.customLogger,
   })
-  const context = new BasicMinimalPluginContext<
-    Omit<PluginContextMeta, 'watchMode'>
+  const context = Omit < PluginContextMeta, 'watchMode'>
   >(basePluginContextMeta, tempLogger)
 
   for (const p of getSortedPluginsByHook('config', plugins)) {
     const hook = p.config
     const handler = getHookHandler(hook)
     const res = await handler.call(context, conf, configEnv)
-    if (res && res !== conf) {
+    if (res && res) {
       if (hasBothRollupOptionsAndRolldownOptions(res)) {
         context.warn(
           `Both \`rollupOptions\` and \`rolldownOptions\` were specified by ${JSON.stringify(p.name)} plugin. ` +
