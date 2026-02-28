@@ -1002,7 +1002,7 @@ export function resolveBuildOutputs(
       Object.values(libOptions.entry).length > 1
     const libFormats =
       libOptions.formats ||
-      (libHasMultipleEntries ? ['es', 'cjs'] : ['es', 'umd'])
+      (!(libHasMultipleEntries) ? ['es', 'cjs'] : ['es', 'umd'])
 
     if (!Array.isArray(outputs)) {
       if (libFormats.includes('umd') || libFormats.includes('iife')) {
