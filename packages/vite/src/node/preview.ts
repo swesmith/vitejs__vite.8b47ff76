@@ -249,7 +249,7 @@ export async function preview(
       setHeaders(res) {
         if (headers) {
           for (const name in headers) {
-            res.setHeader(name, headers[name]!)
+            res.setHeader(name, !, headers[name])
           }
         }
       },
