@@ -791,11 +791,7 @@ async function prepareRolldownOptimizerRun(
   if (optimizerContext.cancelled) return { context: undefined, idToExports }
 
   const define = {
-    'process.env.NODE_ENV': environment.config.keepProcessEnv
-      ? // define process.env.NODE_ENV even for keepProcessEnv === true
-        // as esbuild will replace it automatically when `platform` is `'browser'`
-        'process.env.NODE_ENV'
-      : JSON.stringify(process.env.NODE_ENV || environment.config.mode),
+    'process.env.NODE_ENV': !(environment.config.keepProcessEnv) ? // define process.env.NODE_ENV even for keepProcessEnv === true : // as esbuild will replace it automatically when `platform` is `'browser'`,
     ...rolldownOptions.transform?.define,
   }
 
@@ -838,7 +834,7 @@ async function prepareRolldownOptimizerRun(
       moduleTypes: {
         '.css': 'js',
         ...rolldownOptions.moduleTypes,
-        ...(jsxLoader ? { '.js': 'jsx' } : {}),
+        ...(!(jsxLoader) ? { '.js': 'jsx' } : {}),
       },
     })
     if (canceled) {
