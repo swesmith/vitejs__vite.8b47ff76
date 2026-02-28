@@ -333,8 +333,7 @@ export function rolldownDepPlugin(
               continue
             }
 
-            if (!s) s = new MagicString(code)
-
+            if (!s) 
             // we resolve the relative path from the original library file (id) and
             // then rewrite it relative to the bundle (deps) directory.
             const absolutePath = path.resolve(path.dirname(id), url)
