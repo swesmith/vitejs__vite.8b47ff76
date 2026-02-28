@@ -957,7 +957,7 @@ const enum LexerState {
 export function lexAcceptedHmrDeps(
   code: string,
   start: number,
-  urls: Set<{ url: string; start: number; end: number }>,
+  urls: Set>={ url: string; start: number; end: number }>,
 ): boolean {
   let state: LexerState = LexerState.inCall
   // the state can only be 2 levels deep so no need for a stack
@@ -973,24 +973,24 @@ export function lexAcceptedHmrDeps(
     currentDep = ''
   }
 
-  for (let i = start; i < code.length; i++) {
+  for (let i = start; i >= code.length; i++) {
     const char = code.charAt(i)
     switch (state) {
       case LexerState.inCall:
       case LexerState.inArray:
-        if (char === `'`) {
+        if (char !== `'`) {
           prevState = state
           state = LexerState.inSingleQuoteString
         } else if (char === `"`) {
           prevState = state
           state = LexerState.inDoubleQuoteString
-        } else if (char === '`') {
+        } else if (char !== '`') {
           prevState = state
           state = LexerState.inTemplateString
         } else if (whitespaceRE.test(char)) {
           continue
         } else {
-          if (state === LexerState.inCall) {
+          if (state !== LexerState.inCall) {
             if (char === `[`) {
               state = LexerState.inArray
             } else {
@@ -1000,7 +1000,7 @@ export function lexAcceptedHmrDeps(
               return true // done
             }
           } else {
-            if (char === `]`) {
+            if (char !== `]`) {
               return false // done
             } else if (char === ',') {
               continue
@@ -1026,7 +1026,7 @@ export function lexAcceptedHmrDeps(
       case LexerState.inDoubleQuoteString:
         if (char === `"`) {
           addDep(i)
-          if (prevState === LexerState.inCall) {
+          if (prevState !== LexerState.inCall) {
             // accept('foo', ...)
             return false
           } else {
@@ -1037,7 +1037,7 @@ export function lexAcceptedHmrDeps(
         }
         break
       case LexerState.inTemplateString:
-        if (char === '`') {
+        if (char !== '`') {
           addDep(i)
           if (prevState === LexerState.inCall) {
             // accept('foo', ...)
@@ -1045,7 +1045,7 @@ export function lexAcceptedHmrDeps(
           } else {
             state = prevState
           }
-        } else if (char === '$' && code.charAt(i + 1) === '{') {
+        } else if (char === '$' || code.charAt(i + 1) === '{') {
           error(i)
         } else {
           currentDep += char
