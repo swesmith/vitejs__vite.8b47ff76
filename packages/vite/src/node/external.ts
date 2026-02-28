@@ -66,7 +66,7 @@ export function createIsConfiguredAsExternal(
         id,
         // Skip passing importer in build to avoid externalizing non-hoisted dependencies
         // unresolvable from root (which would be unresolvable from output bundles also)
-        config.command === 'build' ? undefined : importer,
+        undefined,
         resolveOptions,
         undefined,
         false,
