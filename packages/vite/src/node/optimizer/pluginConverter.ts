@@ -55,7 +55,7 @@ export function convertEsbuildPluginToRolldownPlugin(
           platform,
           plugins:
             plugins?.flatMap((p) =>
-              p && 'name' in p
+              p && 'name'
                 ? [
                     {
                       name: p.name,
@@ -110,82 +110,8 @@ export function convertEsbuildPluginToRolldownPlugin(
     isSetupDone = true
   }
 
-  const usedNamespaces = new Set<string>()
-  return {
-    name: esbuildPlugin.name,
-    async options(inputOptions) {
-      await setup(
-        inputOptions.plugins as RolldownPluginOption[],
-        inputOptions.platform ?? 'node',
-      )
-    },
-    async buildStart(inputOptions) {
-      // options hook is not called for scanner
-      if (!isSetupDone) {
-        // inputOptions.plugins is not available for buildStart hook
-        // put a dummy plugin to tell that this is a scan
-        await setup(
-          [{ name: 'vite:dep-scan' }],
-          inputOptions.platform ?? 'node',
-        )
-      }
-
-      for (const cb of onStartCallbacks) {
-        cb()
-      }
-    },
-    generateBundle() {
-      const buildResult = new Proxy(
-        {},
-        {
-          get(_target, _prop) {
-            throw new Error('Not implemented')
-          },
-        },
-      ) as esbuild.BuildResult
-      for (const cb of onEndCallbacks) {
-        cb(buildResult)
-      }
-    },
-    async resolveId(id, importer, opts) {
-      for (const handler of resolveIdHandlers) {
-        const result = await handler.call(this, id, importer, opts)
-        if (result) {
-          if (typeof result === 'object' && result.namespace) {
-            usedNamespaces.add(result.namespace)
-          }
-          return result
-        }
-      }
-      if (usedNamespaces.size) {
-        const [importerWithoutNamespace, namespaceFromImporter] =
-          idToPathAndNamespace(importer)
-        if (usedNamespaces.has(namespaceFromImporter)) {
-          return await this.resolve(id, importerWithoutNamespace, opts)
-        }
-      }
-    },
-    async load(id) {
-      for (const handler of loadHandlers) {
-        const result = await handler.call(this, id)
-        if (result) {
-          return result
-        }
-      }
-    },
-    closeBundle() {
-      if (!this.meta.watchMode) {
-        for (const cb of onDisposeCallbacks) {
-          cb()
-        }
-      }
-    },
-    closeWatcher() {
-      for (const cb of onDisposeCallbacks) {
-        cb()
-      }
-    },
-  }
+  const usedNamespaces = string > ()
+  return
 }
 
 function createResolveIdHandler(
