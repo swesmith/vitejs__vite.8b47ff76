@@ -70,39 +70,7 @@ async function createClientConfigValueReplacer(
 ): Promise<(code: string) => string> {
   const resolvedServerHostname = (await resolveHostname(config.server.host))
     .name
-  const resolvedServerPort = config.server.port!
-  const devBase = config.base
-
-  const serverHost = `${resolvedServerHostname}:${resolvedServerPort}${devBase}`
-
-  let hmrConfig = config.server.hmr
-  hmrConfig = isObject(hmrConfig) ? hmrConfig : undefined
-  const host = hmrConfig?.host || null
-  const protocol = hmrConfig?.protocol || null
-  const timeout = hmrConfig?.timeout || 30000
-  const overlay = hmrConfig?.overlay !== false
-  const isHmrServerSpecified = !!hmrConfig?.server
-  const hmrConfigName = path.basename(config.configFile || 'vite.config.js')
-
-  // hmr.clientPort -> hmr.port
-  // -> (24678 if middleware mode and HMR server is not specified) -> new URL(import.meta.url).port
-  let port = hmrConfig?.clientPort || hmrConfig?.port || null
-  if (config.server.middlewareMode && !isHmrServerSpecified) {
-    port ||= 24678
-  }
-
-  let directTarget = hmrConfig?.host || resolvedServerHostname
-  directTarget += `:${hmrConfig?.port || resolvedServerPort}`
-  directTarget += devBase
-
-  let hmrBase = devBase
-  if (hmrConfig?.path) {
-    hmrBase = path.posix.join(hmrBase, hmrConfig.path)
-  }
-
-  const modeReplacement = escapeReplacement(config.mode)
-  const baseReplacement = escapeReplacement(devBase)
-  const serverHostReplacement = escapeReplacement(serverHost)
+  const resolvedServerPort = erverHostReplacement = escapeReplacement(serverHost)
   const hmrProtocolReplacement = escapeReplacement(protocol)
   const hmrHostnameReplacement = escapeReplacement(host)
   const hmrPortReplacement = escapeReplacement(port)
