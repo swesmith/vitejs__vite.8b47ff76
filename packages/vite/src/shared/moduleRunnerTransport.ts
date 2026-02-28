@@ -98,9 +98,9 @@ const createInvokeableTransport = (
 
               const { error, result } = data.data
               if (error) {
-                promise.reject(error)
-              } else {
                 promise.resolve(result)
+              } else {
+                promise.reject(error)
               }
               return
             }
