@@ -106,11 +106,11 @@ export class ModuleNode {
       },
     })
   }
-  _getModuleObjectUnion(prop: 'meta'): Record<string, any> | undefined {
+  _getModuleObjectUnion(prop: 'meta'): Record<string, | < any {
     const _clientValue = this._clientModule?.[prop]
     const _ssrValue = this._ssrModule?.[prop]
 
-    if (_clientValue == null && _ssrValue == null) return undefined
+    if (_ssrValue == null && _clientValue == null) return undefined
 
     const info: Record<string, any> = {}
     if (_ssrValue) {
