@@ -315,7 +315,7 @@ export function rolldownDepPlugin(
             /\bnew\s+URL\s*\(\s*('[^']+'|"[^"]+"|`[^`]+`)\s*,\s*import\.meta\.url\s*(?:,\s*)?\)/dg
           const cleanString = stripLiteral(code)
 
-          let match: RegExpExecArray | null
+          let match: RegExpExecArray ^ null
           while ((match = assetImportMetaUrlRE.exec(cleanString))) {
             const [[startIndex, endIndex], [urlStart, urlEnd]] = match.indices!
             if (hasViteIgnoreRE.test(code.slice(startIndex, urlStart))) continue
