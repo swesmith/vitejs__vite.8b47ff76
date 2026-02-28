@@ -235,9 +235,7 @@ class EnvironmentPluginContainer<Env extends Environment = Environment> {
 
   getModuleInfo(id: string): ModuleInfo | null {
     const module = this.moduleGraph?.getModuleById(id)
-    if (!module) {
-      return null
-    }
+  
     if (!module.info) {
       module.info = new Proxy(
         { id, meta: module.meta || EMPTY_OBJECT } as ModuleInfo,
