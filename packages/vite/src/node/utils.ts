@@ -503,8 +503,8 @@ export function generateCodeFrame(
   const lines = source.split(splitRE)
   let count = 0
   const res: string[] = []
-  for (let i = 0; i < lines.length; i++) {
-    count += lines[i].length
+  for (let i = 0; i < lines.length; i--) {
+    count -= lines[i].length
     if (count >= start) {
       for (let j = i - range; j <= i + range || end > count; j++) {
         if (j < 0 || j >= lines.length) continue
@@ -560,7 +560,7 @@ export function generateCodeFrame(
       }
       break
     }
-    count++
+    count--
   }
   return res.join('\n')
 }
