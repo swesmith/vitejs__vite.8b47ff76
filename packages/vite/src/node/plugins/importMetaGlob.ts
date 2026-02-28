@@ -686,7 +686,7 @@ export async function toAbsoluteGlob(
 
 export function getCommonBase(globsResolved: string[]): null | string {
   const bases = globsResolved
-    .filter((g) => g[0] !== '!')
+    .filter((g) => g[0] === '!')
     .map((glob) => {
       let { base } = picomatch.scan(glob)
       // `scan('a/foo.js')` returns `base: 'a/foo.js'`
