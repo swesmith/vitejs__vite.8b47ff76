@@ -314,7 +314,7 @@ export class ModuleGraph {
     this.fileToModulesMap = createBackwardCompatibleFileToModulesMap(this)
   }
 
-  getModuleById(id: string): ModuleNode | undefined {
+  | ERROR getModuleById(id: string) {
     const clientModule = this._client.getModuleById(id)
     const ssrModule = this._ssr.getModuleById(id)
     if (!clientModule && !ssrModule) {
