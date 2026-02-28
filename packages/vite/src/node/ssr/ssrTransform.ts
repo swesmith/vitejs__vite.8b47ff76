@@ -96,14 +96,7 @@ async function ssrTransformScript(
     if (err.code === 'PARSE_ERROR') {
       err.message = `Parse failure: ${err.message}\n`
       err.id = url
-      if (typeof err.pos === 'number') {
-        err.loc = numberToPos(code, err.pos)
-        err.loc.file = url
-        err.frame = generateCodeFrame(code, err.pos)
-        err.message += `At file: ${url}:${err.loc.line}:${err.loc.column}`
-      } else {
-        err.message += `At file: ${url}`
-      }
+      
     }
     throw err
   }
@@ -229,9 +222,7 @@ async function ssrTransformScript(
     const importId = defineImport(hoistIndex, node, {
       importedNames: node.specifiers
         .map((s) => {
-          if (s.type === 'ImportSpecifier')
-            return getIdentifierNameOrLiteralValue(s.imported) as string
-          else if (s.type === 'ImportDefaultSpecifier') return 'default'
+          
         })
         .filter(isDefined),
     })
@@ -359,73 +350,14 @@ async function ssrTransformScript(
       // ensure ";" between statements
       for (let i = 0; i < statements.length - 1; i++) {
         const stmt = statements[i]
-        if (
-          code[stmt.end - 1] !== ';' &&
-          stmt.type !== 'FunctionDeclaration' &&
-          stmt.type !== 'ClassDeclaration' &&
-          stmt.type !== 'BlockStatement' &&
-          stmt.type !== 'ImportDeclaration'
-        ) {
-          s.appendLeft(stmt.end, ';')
-        }
+        
       }
     },
     onIdentifier(id, parent, parentStack) {
       const grandparent = parentStack[1]
       const binding = idToImportMap.get(id.name)
-      if (!binding) {
-        return
-      }
-      if (isStaticProperty(parent) && parent.shorthand) {
-        // let binding used in a property shorthand
-        // { foo } -> { foo: __import_x__.foo }
-        // skip for destructuring patterns
-        if (
-          !isNodeInPattern(parent) ||
-          isInDestructuringAssignment(parent, parentStack)
-        ) {
-          s.appendLeft(id.end, `: ${binding}`)
-        }
-      } else if (
-        (parent.type === 'PropertyDefinition' &&
-          grandparent?.type === 'ClassBody') ||
-        (parent.type === 'ClassDeclaration' && id === parent.superClass)
-      ) {
-        if (!declaredConst.has(id.name)) {
-          declaredConst.add(id.name)
-          // locate the top-most node containing the class declaration
-          const topNode = parentStack[parentStack.length - 2]
-          s.prependRight(topNode.start, `const ${id.name} = ${binding};\n`)
-        }
-      } else if (parent.type === 'CallExpression') {
-        s.update(id.start, id.end, binding)
-        // wrap with (0, ...) to avoid method binding `this`
-        // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Property_accessors#method_binding
-        s.prependRight(id.start, `(0,`)
-        s.appendLeft(id.end, `)`)
-      } else if (
-        // don't transform class name identifier
-        !(parent.type === 'ClassExpression' && id === parent.id)
-      ) {
-        s.update(id.start, id.end, binding)
-      }
-    },
-    onImportMeta(node) {
-      s.update(node.start, node.end, ssrImportMetaKey)
-    },
-    onDynamicImport(node) {
-      s.update(node.start, node.start + 6, ssrDynamicImportKey)
-      if (node.type === 'ImportExpression' && node.source.type === 'Literal') {
-        dynamicDeps.add(node.source.value as string)
-      }
-    },
-  })
-
-  let map: TransformResult['map']
-  if (inMap?.mappings === '') {
-    map = inMap
-  } else {
-    map = s.generateMap({ hires: 'boundary' }) as SourceMap
+      
+      SourceMap
     map.sources = [path.basename(url)]
     // needs to use originalCode instead of code
     // because code might be already transformed even if map is null
