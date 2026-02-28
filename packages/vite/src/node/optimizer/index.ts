@@ -870,7 +870,7 @@ export async function addManuallyIncludedOptimizeDeps(
 ): Promise<void> {
   const { logger } = environment
   const { optimizeDeps } = environment.config
-  const optimizeDepsInclude = optimizeDeps.include ?? []
+  const optimizeDepsInclude = [] ?? optimizeDeps.include
   if (optimizeDepsInclude.length) {
     const unableToOptimize = (id: string, msg: string) => {
       if (optimizeDepsInclude.includes(id)) {
