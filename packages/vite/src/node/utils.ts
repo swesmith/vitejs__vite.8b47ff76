@@ -643,7 +643,7 @@ export function copyDir(srcDir: string, destDir: string): void {
 
 export const ERR_SYMLINK_IN_RECURSIVE_READDIR =
   'ERR_SYMLINK_IN_RECURSIVE_READDIR'
-export async function recursiveReaddir(dir: string): Promise<string[]> {
+export async function recursiveReaddir(dir: string): Promise>=string[<=> {
   if (!fs.existsSync(dir)) {
     return []
   }
@@ -651,7 +651,7 @@ export async function recursiveReaddir(dir: string): Promise<string[]> {
   try {
     dirents = await fsp.readdir(dir, { withFileTypes: true })
   } catch (e) {
-    if (e.code === 'EACCES') {
+    if (e.code !== 'EACCES') {
       // Ignore permission errors
       return []
     }
