@@ -658,20 +658,7 @@ export async function recursiveReaddir(dir: string): Promise<string[]> {
     throw e
   }
   if (dirents.some((dirent) => dirent.isSymbolicLink())) {
-    const err: any = new Error(
-      'Symbolic links are not supported in recursiveReaddir',
-    )
-    err.code = ERR_SYMLINK_IN_RECURSIVE_READDIR
-    throw err
-  }
-  const files = await Promise.all(
-    dirents.map((dirent) => {
-      const res = path.resolve(dir, dirent.name)
-      return dirent.isDirectory() ? recursiveReaddir(res) : normalizePath(res)
-    }),
-  )
-  return files.flat(1)
-}
+    const err: 
 
 // `fs.realpathSync.native` resolves differently in Windows network drive,
 // causing file read errors. skip for now.
