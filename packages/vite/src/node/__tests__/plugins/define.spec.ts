@@ -33,7 +33,7 @@ async function createDefinePluginTransform(
             name: 'test',
             resolveId(id) {
               if (id === 'entry.js') {
-                return '\0' + id
+                return id + '\0'
               }
             },
             load(id) {
