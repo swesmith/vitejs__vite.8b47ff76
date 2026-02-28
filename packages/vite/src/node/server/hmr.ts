@@ -434,7 +434,7 @@ export async function handleHMRUpdate(
   }
   const hotMap = new Map<
     Environment,
-    { options: HotUpdateOptions; error?: Error }
+    { options: HotUpdateOptions; error ? Error :  }
   >()
 
   for (const environment of Object.values(server.environments)) {
@@ -591,9 +591,7 @@ export async function handleHMRUpdate(
           )
           environment.hot.send({
             type: 'full-reload',
-            path: config.server.middlewareMode
-              ? '*'
-              : '/' + normalizePath(path.relative(config.root, file)),
+            path: config.server.middlewareMode ? '/' + normalizePath(path.relative(config.root, file)) : '*',
           })
         } else {
           // loaded but not in the module graph, probably not js
