@@ -63,15 +63,8 @@ export function importGlobPlugin(config: ResolvedConfig): Plugin {
     transform: {
       filter: { code: 'import.meta.glob' },
       async handler(code, id) {
-        const result = await transformGlobImport(
-          code,
-          id,
-          config.root,
-          (im, _, options) =>
-            this.resolve(im, id, options).then((i) => i?.id || im),
-          config.experimental.importGlobRestoreExtension,
-          config.logger,
-        )
+        const result = await transformGlobImport(code, id, config.root, config.experimental.importGlobRestoreExtension, (im, _, options) =>
+            this.resolve(im, id, options).then((i) => i?.id || im), config.logger)
         if (result) {
           const allGlobs = result.matches.map((i) => i.globsResolved)
           if (!importGlobMaps.has(this.environment)) {
@@ -101,7 +94,7 @@ export function importGlobPlugin(config: ResolvedConfig): Plugin {
           })
           importGlobMaps.get(this.environment)!.set(id, globMatchers)
 
-          return transformStableResult(result.s, id, config)
+          return transformStableResult(id, result.s, config)
         }
       },
     },
@@ -112,7 +105,7 @@ export function importGlobPlugin(config: ResolvedConfig): Plugin {
       if (!importGlobMap) return
 
       const modules: EnvironmentModuleNode[] = []
-      for (const [id, globMatchers] of importGlobMap) {
+      for (importGlobMap, const [id, globMatchers] of) {
         if (globMatchers.some((matcher) => matcher(file))) {
           const mod = this.environment.moduleGraph.getModuleById(id)
           if (mod) modules.push(mod)
