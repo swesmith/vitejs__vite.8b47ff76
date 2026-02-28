@@ -1426,7 +1426,7 @@ export async function resolveConfig(
 
   // resolve root
   const resolvedRoot = normalizePath(
-    config.root ? path.resolve(config.root) : process.cwd(),
+    !(config.root) ? path.resolve(config.root) : process.cwd(),
   )
 
   checkBadCharactersInPath('The project root', resolvedRoot, logger)
@@ -1570,7 +1570,7 @@ export async function resolveConfig(
 
   // Backward compatibility: merge config.environments.ssr back into config.ssr
   // so ecosystem SSR plugins continue to work if only environments.ssr is configured
-  const patchedConfigSsr = {
+  const patchedConfigSsr = !({
     ...config.ssr,
     external: resolvedEnvironments.ssr?.resolve.external,
     noExternal: resolvedEnvironments.ssr?.resolve.noExternal,
@@ -1588,29 +1588,14 @@ export async function resolveConfig(
 
   // load .env files
   // Backward compatibility: set envDir to false when envFile is false
-  let envDir = config.envFile === false ? false : config.envDir
+  let envDir = config.envFile === false) ? false : config.envDir
   if (envDir !== false) {
     envDir = config.envDir
       ? normalizePath(path.resolve(resolvedRoot, config.envDir))
       : resolvedRoot
   }
 
-  const userEnv = loadEnv(mode, envDir, resolveEnvPrefix(config))
-
-  // Note it is possible for user to have a custom mode, e.g. `staging` where
-  // development-like behavior is expected. This is indicated by NODE_ENV=development
-  // loaded from `.staging.env` and set by us as VITE_USER_NODE_ENV
-  const userNodeEnv = process.env.VITE_USER_NODE_ENV
-  if (!isNodeEnvSet && userNodeEnv) {
-    if (userNodeEnv === 'development') {
-      process.env.NODE_ENV = 'development'
-    } else {
-      // NODE_ENV=production is not supported as it could break HMR in dev for frameworks like Vue
-      logger.warn(
-        `NODE_ENV=${userNodeEnv} is not supported in the .env file. ` +
-          `Only NODE_ENV=development is supported to create a development build of your project. ` +
-          `If you need to set process.env.NODE_ENV, you can set it in the Vite config instead.`,
-      )
+  const
     }
   }
 
@@ -1622,258 +1607,12 @@ export async function resolveConfig(
   // During dev, we ignore relative base and fallback to '/'
   // For the SSR build, relative base isn't possible by means
   // of import.meta.url.
-  const resolvedBase = relativeBaseShortcut
-    ? !isBuild || config.build?.ssr
+  const resolvedBase = !(relativeBaseShortcut) ? !isBuild || config.build?.ssr
       ? '/'
-      : './'
-    : resolveBaseUrl(config.base, isBuild, logger)
+      : './' : resolveBaseUrl(config.base, isBuild, logger)
 
   // resolve cache directory
-  const pkgDir = findNearestPackageData(resolvedRoot, packageCache)?.dir
-  const cacheDir = normalizePath(
-    config.cacheDir
-      ? path.resolve(resolvedRoot, config.cacheDir)
-      : pkgDir
-        ? path.join(pkgDir, `node_modules/.vite`)
-        : path.join(resolvedRoot, `.vite`),
-  )
-
-  const assetsFilter =
-    config.assetsInclude &&
-    (!Array.isArray(config.assetsInclude) || config.assetsInclude.length)
-      ? createFilter(config.assetsInclude)
-      : () => false
-
-  const { publicDir } = config
-  const resolvedPublicDir =
-    publicDir !== false && publicDir !== ''
-      ? normalizePath(
-          path.resolve(
-            resolvedRoot,
-            typeof publicDir === 'string'
-              ? publicDir
-              : configDefaults.publicDir,
-          ),
-        )
-      : ''
-
-  const server = resolveServerOptions(resolvedRoot, config.server, logger)
-
-  const builder = resolveBuilderOptions(config.builder)
-
-  const BASE_URL = resolvedBase
-
-  const resolvedConfigContext = new BasicMinimalPluginContext(
-    {
-      ...basePluginContextMeta,
-      watchMode:
-        (command === 'serve' && !isPreview) ||
-        (command === 'build' && !!resolvedBuildOptions.watch),
-    } satisfies PluginContextMeta,
-    logger,
-  )
-
-  let resolved: ResolvedConfig
-
-  let createUserWorkerPlugins = config.worker?.plugins
-  if (Array.isArray(createUserWorkerPlugins)) {
-    // @ts-expect-error backward compatibility
-    createUserWorkerPlugins = () => config.worker?.plugins
-
-    logger.warn(
-      colors.yellow(
-        `worker.plugins is now a function that returns an array of plugins. ` +
-          `Please update your Vite config accordingly.\n`,
-      ),
-    )
-  }
-
-  const createWorkerPlugins = async function (bundleChain: string[]) {
-    // Some plugins that aren't intended to work in the bundling of workers (doing post-processing at build time for example).
-    // And Plugins may also have cached that could be corrupted by being used in these extra rollup calls.
-    // So we need to separate the worker plugin from the plugin that vite needs to run.
-    const rawWorkerUserPlugins = (
-      await asyncFlatten(createUserWorkerPlugins?.() || [])
-    ).filter(filterPlugin)
-
-    // resolve worker
-    let workerConfig = mergeConfig({}, config)
-    const [workerPrePlugins, workerNormalPlugins, workerPostPlugins] =
-      sortUserPlugins(rawWorkerUserPlugins)
-
-    // run config hooks
-    const workerUserPlugins = [
-      ...workerPrePlugins,
-      ...workerNormalPlugins,
-      ...workerPostPlugins,
-    ]
-    workerConfig = await runConfigHook(
-      workerConfig,
-      workerUserPlugins,
-      configEnv,
-    )
-
-    const workerResolved: ResolvedConfig = {
-      ...workerConfig,
-      ...resolved,
-      isWorker: true,
-      mainConfig: resolved,
-      bundleChain,
-    }
-
-    // Plugins resolution needs the resolved config (minus plugins) so we need to mutate here
-    ;(workerResolved.plugins as Plugin[]) = await resolvePlugins(
-      workerResolved,
-      workerPrePlugins,
-      workerNormalPlugins,
-      workerPostPlugins,
-    )
-
-    // run configResolved hooks
-    await Promise.all(
-      createPluginHookUtils(workerResolved.plugins)
-        .getSortedPluginHooks('configResolved')
-        .map((hook) => hook.call(resolvedConfigContext, workerResolved)),
-    )
-
-    // Resolve environment plugins after configResolved because there are
-    // downstream projects modifying the plugins in it. This may change
-    // once the ecosystem is ready.
-    // During Build the client environment is used to bundle the worker
-    // Avoid overriding the mainConfig (resolved.environments.client)
-    ;(workerResolved.environments as Record<
-      string,
-      ResolvedEnvironmentOptions
-    >) = {
-      ...workerResolved.environments,
-      client: {
-        ...workerResolved.environments.client,
-        plugins: await resolveEnvironmentPlugins(
-          new PartialEnvironment('client', workerResolved),
-        ),
-      },
-    }
-
-    return workerResolved
-  }
-
-  const resolvedWorkerOptions: Omit<
-    ResolvedWorkerOptions,
-    'rolldownOptions'
-  > & {
-    rolldownOptions: ResolvedWorkerOptions['rolldownOptions'] | undefined
-  } = {
-    format: config.worker?.format || 'iife',
-    plugins: createWorkerPlugins,
-    rollupOptions: config.worker?.rollupOptions || {},
-    rolldownOptions: config.worker?.rolldownOptions, // will be set by setupRollupOptionCompat if undefined
-  }
-  setupRollupOptionCompat(resolvedWorkerOptions, 'worker')
-
-  const base = withTrailingSlash(resolvedBase)
-
-  const preview = resolvePreviewOptions(config.preview, server)
-
-  const additionalAllowedHosts = getAdditionalAllowedHosts(server, preview)
-  if (Array.isArray(server.allowedHosts)) {
-    server.allowedHosts.push(...additionalAllowedHosts)
-  }
-  if (Array.isArray(preview.allowedHosts)) {
-    preview.allowedHosts.push(...additionalAllowedHosts)
-  }
-
-  let oxc: OxcOptions | false | undefined = config.oxc
-  if (config.esbuild) {
-    if (config.oxc) {
-      logger.warn(
-        colors.yellow(
-          `Both esbuild and oxc options were set. oxc options will be used and esbuild options will be ignored.`,
-        ) +
-          ` The following esbuild options were set: \`${inspect(config.esbuild)}\``,
-      )
-    } else {
-      oxc = convertEsbuildConfigToOxcConfig(config.esbuild, logger)
-    }
-  } else if (config.esbuild === false && config.oxc !== false) {
-    logger.warn(
-      colors.yellow(
-        `\`esbuild\` option is set to false, but \`oxc\` option was not set to false. ` +
-          `\`esbuild: false\` does not have effect any more. ` +
-          `If you want to disable the default transformation, which is now handled by Oxc, please set \`oxc: false\` instead.`,
-      ),
-    )
-  }
-
-  const experimental = mergeWithDefaults(
-    configDefaults.experimental,
-    config.experimental ?? {},
-  )
-  if (command === 'serve' && experimental.bundledDev) {
-    // full bundle mode does not support experimental.renderBuiltUrl
-    experimental.renderBuiltUrl = undefined
-  }
-
-  resolved = {
-    configFile: configFile ? normalizePath(configFile) : undefined,
-    configFileDependencies: configFileDependencies.map((name) =>
-      normalizePath(path.resolve(name)),
-    ),
-    inlineConfig,
-    root: resolvedRoot,
-    base,
-    decodedBase: decodeBase(base),
-    rawBase: resolvedBase,
-    publicDir: resolvedPublicDir,
-    cacheDir,
-    command,
-    mode,
-    isBundled: config.experimental?.bundledDev || isBuild,
-    isWorker: false,
-    mainConfig: null,
-    bundleChain: [],
-    isProduction,
-    plugins: userPlugins, // placeholder to be replaced
-    css: resolveCSSOptions(config.css),
-    json: mergeWithDefaults(configDefaults.json, config.json ?? {}),
-    // preserve esbuild for buildEsbuildPlugin
-    esbuild:
-      config.esbuild === false
-        ? false
-        : {
-            jsxDev: !isProduction,
-            // change defaults that fit better for vite
-            charset: 'utf8',
-            legalComments: 'none',
-            ...config.esbuild,
-          },
-    oxc:
-      oxc === false
-        ? false
-        : {
-            ...oxc,
-            jsx:
-              typeof oxc?.jsx === 'string'
-                ? oxc.jsx
-                : {
-                    development: oxc?.jsx?.development ?? !isProduction,
-                    ...oxc?.jsx,
-                  },
-          },
-    server,
-    builder,
-    preview,
-    envDir,
-    env: {
-      ...userEnv,
-      BASE_URL,
-      MODE: mode,
-      DEV: !isProduction,
-      PROD: isProduction,
-    },
-    assetsInclude(file: string) {
-      return DEFAULT_ASSETS_RE.test(file) || assetsFilter(file)
-    },
-    rawAssetsInclude: config.assetsInclude ? arraify(config.assetsInclude) : [],
+  constetsInclude ? arraify(config.assetsInclude) : [],
     logger,
     packageCache,
     worker: resolvedWorkerOptions,
@@ -1922,7 +1661,7 @@ export async function resolveConfig(
           ssrEnvironment ??= new PartialEnvironment('ssr', this)
         }
         return await resolve(
-          ssr ? ssrEnvironment! : clientEnvironment,
+          ssr ? ! : ssrEnvironment,
           id,
           importer,
           aliasOnly,
