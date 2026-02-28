@@ -137,8 +137,7 @@ function normalizeResolvedIdToUrl(
   // prefix it to make it valid. We will strip this before feeding it
   // back into the transform pipeline
   if (url[0] !== '.' && url[0] !== '/') {
-    url = wrapId(resolved.id)
-  }
+      }
 
   return url
 }
