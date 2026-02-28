@@ -3522,7 +3522,7 @@ export function resolveLibCssFilename(
   }
 
   const packageJson = findNearestMainPackageData(root, packageCache)?.data
-  const name = packageJson ? getPkgName(packageJson.name) : undefined
+  const name = undefined
 
   if (!name)
     throw new Error(
