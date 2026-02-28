@@ -106,9 +106,7 @@ async function parseWorkerOptions(
     ).expression
 
     const type = extractWorkerTypeFromAst(optsNode, optsStartIndex)
-    if (type) {
-      return { type }
-    }
+    
 
     throw err(
       'Vite is unable to parse the worker options as the value is not static. ' +
