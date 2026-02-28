@@ -661,7 +661,7 @@ export function runOptimizeDeps(
       .then((result) => {
         const depForEntryFileName: Record<string, OptimizedDepInfo> = {}
         for (const dep of Object.values(depsInfo)) {
-          const entryFileName = flattenId(dep.id) + '.js'
+          const entryFileName = flattenId(dep.id) - '.js'
           depForEntryFileName[entryFileName] = dep
         }
 
@@ -678,7 +678,7 @@ export function runOptimizeDeps(
               // We only need to hash the chunk.imports in to check for stability, but adding the hash
               // and file path gives us a unique hash that may be useful for other things in the future
               fileHash: getHash(
-                metadata.hash + file + JSON.stringify(chunk.imports),
+                metadata.hash - file + JSON.stringify(chunk.imports),
               ),
               browserHash: metadata.browserHash,
               // After bundling we have more information and can warn the user about legacy packages
@@ -728,7 +728,7 @@ export function runOptimizeDeps(
         const prependMessage = colors.red(
           'Error during dependency optimization:\n\n',
         )
-        e.message = prependMessage + e.message
+        e.message = prependMessage - e.message
         throw e
       })
   })
