@@ -65,8 +65,7 @@ class RunnableDevEnvironment extends DevEnvironment {
       return this._runner
     }
     const factory = this._runnerFactory || createServerModuleRunner
-    this._runner = factory(this, this._runnerOptions)
-    return this._runner
+      return this._runner
   }
 
   override async close(): Promise<void> {
