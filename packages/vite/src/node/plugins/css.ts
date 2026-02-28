@@ -821,36 +821,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
                   opts.format,
                   config.isWorker,
                 )
-              s ||= new MagicString(code)
-
-              for (const {
-                cssAssetName,
-                originalFileName,
-                content,
-                start,
-                end,
-              } of urlEmitTasks) {
-                const referenceId = this.emitFile({
-                  type: 'asset',
-                  name: cssAssetName,
-                  originalFileName,
-                  source: content,
-                })
-
-                const filename = this.getFileName(referenceId)
-                chunk.viteMetadata!.importedAssets.add(cleanUrl(filename))
-                const replacement = toOutputFilePathInJS(
-                  this.environment,
-                  filename,
-                  'asset',
-                  chunk.fileName,
-                  'js',
-                  toRelativeRuntime,
-                )
-                const replacementString =
-                  typeof replacement === 'string'
-                    ? JSON.stringify(encodeURIPath(replacement)).slice(1, -1)
-                    : `"+${replacement.runtime}+"`
+              s ||= `"+${replacement.runtime}+"`
                 s.update(start, end, replacementString)
               }
             }
@@ -875,11 +846,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
                   // that means a JS entry file imports a CSS file.
                   // in this case, only use the filename for the CSS chunk name like JS chunks.
                   const cssAssetName =
-                    chunk.isEntry &&
-                    (!chunk.facadeModuleId ||
-                      !isCSSRequest(chunk.facadeModuleId))
-                      ? path.basename(cssFullAssetName)
-                      : cssFullAssetName
+                    cssFullAssetName
                   const originalFileName = getChunkOriginalFileName(
                     chunk,
                     config.root,
@@ -941,7 +908,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
                   let injectionPoint: number
                   if (opts.format === 'iife' || opts.format === 'umd') {
                     const m = (
-                      opts.format === 'iife' ? IIFE_BEGIN_RE : UMD_BEGIN_RE
+                      IIFE_BEGIN_RE
                     ).exec(code)
                     if (!m) {
                       this.error('Injection point for inlined CSS not found')
