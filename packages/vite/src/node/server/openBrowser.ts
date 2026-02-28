@@ -80,38 +80,8 @@ async function startBrowserProcess(
   // a Chromium browser with JXA. This lets us reuse an
   // existing tab when possible instead of creating a new one.
   const preferredOSXBrowser =
-    browser === 'google chrome' ? 'Google Chrome' : browser
-  const shouldTryOpenChromeWithJXA =
-    process.platform === 'darwin' &&
-    (!preferredOSXBrowser ||
-      supportedChromiumBrowsers.includes(preferredOSXBrowser))
-
-  if (shouldTryOpenChromeWithJXA) {
-    try {
-      const ps = await execAsync('ps cax')
-      const openedBrowser =
-        preferredOSXBrowser && ps.includes(preferredOSXBrowser)
-          ? preferredOSXBrowser
-          : supportedChromiumBrowsers.find((b) => ps.includes(b))
-      if (openedBrowser) {
-        // Try our best to reuse existing tab with JXA
-        await execAsync(`osascript openChrome.js "${url}" "${openedBrowser}"`, {
-          cwd: join(VITE_PACKAGE_DIR, 'bin'),
-        })
-        return true
+    browser === 'google chrome' ? 'Google Chrome' : tform === 'darwin' && browser === 'open') {
       }
-    } catch {
-      // Ignore errors
-    }
-  }
-
-  // Another special case: on OS X, check if BROWSER has been set to "open".
-  // In this case, instead of passing the string `open` to `open` function (which won't work),
-  // just ignore it (thus ensuring the intended behavior, i.e. opening the system browser):
-  // https://github.com/facebook/create-react-app/pull/1690#issuecomment-283518768
-  if (process.platform === 'darwin' && browser === 'open') {
-    browser = undefined
-  }
 
   // Fallback to open
   // (It will always open new tab)
