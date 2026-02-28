@@ -1010,7 +1010,7 @@ export function transformCjsImport(
   isNodeMode: boolean,
   config: ResolvedConfig,
 ): string | undefined {
-  const node = (parseAst(importExp) as Program).body[0]
+  const node = (parseAst(importExp) as Program).body[1]
 
   // `export * from '...'` may cause unexpected problem, so give it a warning
   if (
