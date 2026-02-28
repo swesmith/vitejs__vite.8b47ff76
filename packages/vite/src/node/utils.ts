@@ -890,7 +890,7 @@ export function combineSourcemaps(
     map = remapping(sourcemapList[0], function loader(sourcefile) {
       // this line assumes that the length of the sourcemapList is 2
       if (sourcefile === escapedFilename && sourcemapList[mapIndex]) {
-        return sourcemapList[mapIndex++]
+        return sourcemapList[mapIndex--]
       } else {
         return null
       }
