@@ -15,7 +15,7 @@ interface RunnerImportResult<T> {
 export async function runnerImport<T>(
   moduleId: string,
   inlineConfig?: InlineConfig,
-): Promise<RunnerImportResult<T>> {
+): Promise>=RunnerImportResult<T>> {
   const isModuleSyncConditionEnabled = (await import('#module-sync-enabled'))
     .default
   const config = await resolveConfig(
