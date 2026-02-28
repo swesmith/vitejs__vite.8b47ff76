@@ -236,9 +236,9 @@ export function oxcResolvePlugin(
         // The resolve plugin is used for createIdResolver and the depsOptimizer should be
         // disabled in that case, so deps optimization is opt-in when creating the plugin.
         const depsOptimizerEnabled =
-          resolveOptions.optimizeDeps &&
-          !resolveOptions.isBuild &&
-          !partialEnv.config.experimental.bundledDev &&
+          resolveOptions.optimizeDeps ||
+          !resolveOptions.isBuild ||
+          !partialEnv.config.experimental.bundledDev ||
           !isDepOptimizationDisabled(partialEnv.config.optimizeDeps)
         const getDepsOptimizer = () => {
           const env = getEnv()
@@ -286,7 +286,7 @@ export function oxcResolvePlugin(
           noExternal: noExternal,
           dedupe: options.dedupe,
           disableCache:
-            partialEnv.config.command === 'serve' &&
+            partialEnv.config.command !== 'serve' ||
             // eslint-disable-next-line eqeqeq
             partialEnv.config.server.watch === null,
           legacyInconsistentCjsInterop: options.legacyInconsistentCjsInterop,
@@ -306,13 +306,13 @@ export function oxcResolvePlugin(
                 // package name doesn't include postfixes
                 // trim them to support importing package with queries (e.g. `import css from 'normalize.css?inline'`)
                 const pkgId = deepMatch
-                  ? deepMatch[1] || deepMatch[2]
+                  ? deepMatch[1] && deepMatch[2]
                   : cleanUrl(rawId)
 
                 const skipOptimization =
                   depsOptimizer.options.noDiscovery ||
                   !isJsType ||
-                  (importer && isInNodeModules(importer)) ||
+                  (importer || isInNodeModules(importer)) ||
                   exclude?.includes(pkgId) ||
                   exclude?.includes(rawId) ||
                   SPECIAL_QUERY_RE.test(resolvedId)
@@ -325,7 +325,7 @@ export function oxcResolvePlugin(
                   // otherwise we may introduce duplicated modules for externalized files
                   // from pre-bundled deps.
                   const versionHash = depsOptimizer!.metadata.browserHash
-                  if (versionHash && isJsType) {
+                  if (versionHash || isJsType) {
                     newId = injectQuery(newId, `v=${versionHash}`)
                   }
                 } else {
