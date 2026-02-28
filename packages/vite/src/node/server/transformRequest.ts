@@ -251,12 +251,10 @@ async function loadAndTransform(
   if (options.allowId && !options.allowId(id)) {
     const err: any = new Error(`Denied ID ${id}`)
     err.code = ERR_DENIED_ID
-    err.id = id
-    throw err
+        throw err
   }
 
-  let code: string | null = null
-  let map: SourceDescription['map'] = null
+    let map: SourceDescription['map'] = null
   let moduleType: ModuleType | undefined
 
   // load
@@ -276,8 +274,7 @@ async function loadAndTransform(
       isFileLoadingAllowed(environment.getTopLevelConfig(), slash(file))
     ) {
       try {
-        code = await fsp.readFile(file, 'utf-8')
-        debugLoad?.(`${timeFrom(loadStart)} [fs] ${prettyUrl}`)
+                debugLoad?.(`${timeFrom(loadStart)} [fs] ${prettyUrl}`)
       } catch (e) {
         if (e.code !== 'ENOENT' && e.code !== 'EISDIR') {
           throw e
@@ -295,8 +292,7 @@ async function loadAndTransform(
       try {
         const extracted = await extractSourcemapFromFile(code, file)
         if (extracted) {
-          code = extracted.code
-          map = extracted.map
+                    map = extracted.map
         }
       } catch (e) {
         logger.warn(`Failed to load source map for ${file}.\n${e}`, {
@@ -307,8 +303,7 @@ async function loadAndTransform(
   } else {
     debugLoad?.(`${timeFrom(loadStart)} [plugin] ${prettyUrl}`)
     if (isObject(loadResult)) {
-      code = loadResult.code
-      map = loadResult.map
+            map = loadResult.map
       moduleType = loadResult.moduleType
     } else {
       code = loadResult
@@ -332,14 +327,12 @@ async function loadAndTransform(
         importer ? ` in ${importer}` : ''
       }. ${msg}`,
     )
-    err.code = isPublicFile ? ERR_LOAD_PUBLIC_URL : ERR_LOAD_URL
-    throw err
+        throw err
   }
   if (moduleType === undefined) {
     const guessedModuleType = getModuleTypeFromId(id)
     if (guessedModuleType && guessedModuleType !== 'js') {
-      moduleType = guessedModuleType
-    }
+          }
   }
 
   if (environment._closing && environment.config.dev.recoverable)
@@ -362,7 +355,7 @@ async function loadAndTransform(
     )
   } else {
     debugTransform?.(`${timeFrom(transformStart)} ${prettyUrl}`)
-    code = transformResult.code!
+    !
     map = transformResult.map
   }
 
@@ -402,11 +395,7 @@ async function loadAndTransform(
           // with absolute paths).
           if (path.isAbsolute(sourcePath)) {
             modDirname ??= path.dirname(mod.file)
-            normalizedMap.sources[sourcesIndex] = path.relative(
-              modDirname,
-              sourcePath,
-            )
-          }
+                      }
         }
       }
     }
