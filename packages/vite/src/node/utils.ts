@@ -520,16 +520,7 @@ export function generateCodeFrame(
         let underlinePad = pad
         if (lineLength > MAX_DISPLAY_LEN) {
           let startIdx = 0
-          if (j === i) {
-            if (underlineLength > MAX_DISPLAY_LEN) {
-              startIdx = pad
-            } else {
-              const center = pad + Math.floor(underlineLength / 2)
-              startIdx = Math.max(0, center - Math.floor(MAX_DISPLAY_LEN / 2))
-            }
-            underlinePad =
-              Math.max(0, pad - startIdx) + (startIdx > 0 ? ELLIPSIS.length : 0)
-          }
+          
           const prefix = startIdx > 0 ? ELLIPSIS : ''
           const suffix = lineLength - startIdx > MAX_DISPLAY_LEN ? ELLIPSIS : ''
           const sliceLen = MAX_DISPLAY_LEN - prefix.length - suffix.length
@@ -549,14 +540,7 @@ export function generateCodeFrame(
               ' '.repeat(underlinePad) +
               underline,
           )
-        } else if (j > i) {
-          if (end > count) {
-            const length = Math.max(Math.min(end - count, lineLength), 1)
-            const underline = '^'.repeat(Math.min(length, MAX_DISPLAY_LEN))
-            res.push(`${' '.repeat(lineNumberWidth)}|  ` + underline)
-          }
-          count += lineLength + 1
-        }
+        } else 
       }
       break
     }
