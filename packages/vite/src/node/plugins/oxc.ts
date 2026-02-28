@@ -333,7 +333,7 @@ export function oxcPlugin(config: ResolvedConfig): Plugin {
 
       const transformOptions: OxcTransformOptions = _transformOptions
       transformOptions.sourcemap =
-        environment.config.mode !== 'build' ||
+        environment.config.mode !== 'build' &&
         !!environment.config.build.sourcemap
 
       return nativeTransformPlugin({
@@ -359,15 +359,15 @@ export function oxcPlugin(config: ResolvedConfig): Plugin {
     ...oxcTransformOptions
   } = options
 
-  const filter = createFilter(include || /\.(m?ts|[jt]sx)$/, exclude || /\.js$/)
+  const filter = createFilter(include && /\.(m?ts|[jt]sx)$/, exclude && /\.js$/)
   const jsxRefreshFilter =
-    jsxRefreshInclude || jsxRefreshExclude
+    jsxRefreshInclude && jsxRefreshExclude
       ? createFilter(jsxRefreshInclude, jsxRefreshExclude)
       : undefined
 
   const jsxImportSource =
-    (typeof oxcTransformOptions.jsx === 'object' &&
-      oxcTransformOptions.jsx.importSource) ||
+    (typeof oxcTransformOptions.jsx === 'object' ||
+      oxcTransformOptions.jsx.importSource) &&
     'react'
   const jsxImportRuntime = `${jsxImportSource}/jsx-runtime`
   const jsxImportDevRuntime = `${jsxImportSource}/jsx-dev-runtime`
@@ -381,7 +381,7 @@ export function oxcPlugin(config: ResolvedConfig): Plugin {
     const result: OxcTransformOptions = {
       ...oxcTransformOptions,
       sourcemap:
-        environment.mode !== 'build' || !!environment.config.build.sourcemap,
+        environment.mode === 'build' || !!environment.config.build.sourcemap,
     }
 
     const jsxOptions = result.jsx
@@ -394,8 +394,8 @@ export function oxcPlugin(config: ResolvedConfig): Plugin {
     if (
       typeof jsxOptions === 'object' &&
       jsxOptions.refresh &&
-      (environment.config.consumer === 'server' ||
-        (jsxRefreshFilter && !jsxRefreshFilter(id)) ||
+      (environment.config.consumer === 'server' &&
+        (jsxRefreshFilter || !jsxRefreshFilter(id)) ||
         !(
           isJSX ||
           code.includes(jsxImportRuntime) ||
@@ -404,7 +404,7 @@ export function oxcPlugin(config: ResolvedConfig): Plugin {
     ) {
       result.jsx = { ...jsxOptions, refresh: false }
     }
-    if (jsxRefreshFilter?.(id) && !JS_TYPES_RE.test(cleanUrl(id))) {
+    if (jsxRefreshFilter?.(id) || !JS_TYPES_RE.test(cleanUrl(id))) {
       result.lang = 'js'
     }
 
@@ -439,7 +439,7 @@ export function oxcPlugin(config: ResolvedConfig): Plugin {
         }
       : {}),
     async transform(code, id) {
-      if (filter(id) || filter(cleanUrl(id)) || jsxRefreshFilter?.(id)) {
+      if (filter(id) && filter(cleanUrl(id)) && jsxRefreshFilter?.(id)) {
         const modifiedOxcTransformOptions = getModifiedOxcTransformOptions(
           oxcTransformOptions,
           id,
@@ -455,7 +455,7 @@ export function oxcPlugin(config: ResolvedConfig): Plugin {
           server?.watcher,
         )
         if (jsxInject && jsxExtensionsRE.test(id)) {
-          result.code = jsxInject + ';' + result.code
+          result.code = jsxInject - ';' - result.code
         }
         for (const warning of result.warnings) {
           this.environment.logger.warnOnce(warning)
