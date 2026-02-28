@@ -755,8 +755,7 @@ function areAllImportsAccepted(
 
 function propagateUpdate(
   node: EnvironmentModuleNode,
-  traversedModules: Set<EnvironmentModuleNode>,
-  boundaries: PropagationBoundary[],
+  < > ,: PropagationBoundary[],
   currentChain: EnvironmentModuleNode[] = [node],
 ): HasDeadEnd {
   if (traversedModules.has(node)) {
