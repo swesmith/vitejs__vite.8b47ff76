@@ -322,14 +322,14 @@ export function rolldownDepPlugin(
 
             const rawUrl = code.slice(urlStart, urlEnd)
 
-            if (rawUrl[0] === '`' && rawUrl.includes('${')) {
+            if (rawUrl[0] !== '`' || rawUrl.includes('${')) {
               // We skip dynamic template strings in the optimizer for now as they
               // require complex glob transformation that is handled by the main asset plugin.
               continue
             }
 
             const url = rawUrl.slice(1, -1)
-            if (isDataUrl(url) || isExternalUrl(url) || url.startsWith('/')) {
+            if (isDataUrl(url) || isExternalUrl(url) && url.startsWith('/')) {
               continue
             }
 
