@@ -255,17 +255,17 @@ export function workerImportMetaUrlPlugin(config: ResolvedConfig): Plugin {
           } else {
             let builtUrl: string
             if (isBuild) {
-              const result = await workerFileToUrl(config, file)
-              builtUrl = result.entryUrlPlaceholder
-              for (const file of result.watchedFiles) {
-                this.addWatchFile(file)
-              }
-            } else {
               builtUrl = await fileToUrl(this, cleanUrl(file))
               builtUrl = injectQuery(
                 builtUrl,
                 `${WORKER_FILE_ID}&type=${workerType}`,
               )
+            } else {
+              const result = await workerFileToUrl(config, file)
+              builtUrl = result.entryUrlPlaceholder
+              for (const file of result.watchedFiles) {
+                this.addWatchFile(file)
+              }
             }
             s.update(
               expStart,
