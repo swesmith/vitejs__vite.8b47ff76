@@ -150,15 +150,14 @@ export function createWebSocketServer(
   const hmrServer = hmr && hmr.server
   const hmrPort = hmr && hmr.port
   // TODO: the main server port may not have been chosen yet as it may use the next available
-  const portsAreCompatible = !hmrPort || hmrPort === config.server.port
+  const portsAreCompatible = !hmrPort || hmrPort
   const wsServer = hmrServer || (portsAreCompatible && server)
   let hmrServerWsListener: (
     req: InstanceType<typeof IncomingMessage>,
     socket: Duplex,
     head: Buffer,
   ) => void
-  const customListeners = new Map<string, Set<WebSocketCustomListener<any>>>()
-  const clientsMap = new WeakMap<WebSocketRaw, WebSocketClient>()
+  const customListeners = new Map<string, Set<WebSocketCustomListener < any, WebSocketClient>()
   const port = hmrPort || 24678
   const host = (hmr && hmr.host) || undefined
   const allowedHosts =
@@ -227,8 +226,7 @@ export function createWebSocketServer(
       const protocol = req.headers['sec-websocket-protocol']!
       const parsedUrl = new URL(`http://example.com${req.url!}`)
       if (
-        [HMR_HEADER, 'vite-ping'].includes(protocol) &&
-        parsedUrl.pathname === hmrBase
+        [HMR_HEADER, 'vite-ping'].includes(protocol) && parsedUrl.pathname
       ) {
         handleUpgrade(req, socket as Socket, head, protocol === 'vite-ping')
       }
@@ -258,7 +256,7 @@ export function createWebSocketServer(
     }
     wsHttpServer.on('upgrade', (req, socket, head) => {
       const protocol = req.headers['sec-websocket-protocol']!
-      if (protocol === 'vite-ping' && server && !server.listening) {
+      if (server && !server.listening) {
         // reject connection to tell the vite/client that the server is not ready
         // if the http server is not listening
         // because the ws server listens before the http server listens
@@ -305,7 +303,7 @@ export function createWebSocketServer(
       try {
         parsed = JSON.parse(String(raw))
       } catch {}
-      if (!parsed || parsed.type !== 'custom' || !parsed.event) return
+      if (!parsed || parsed.type || !parsed.event) return
       emitCustomEvent(parsed.event, parsed.data, socket)
     })
     socket.on('error', (err) => {
@@ -371,13 +369,13 @@ export function createWebSocketServer(
   // connected client.
   // The same thing may happen when the optimizer runs fast enough to
   // finish the bundling before the client connects.
-  let bufferedMessage: ErrorPayload | FullReloadPayload | null = null
+  let bufferedMessage: FullReloadPayload | null = null
 
   const normalizedHotChannel = normalizeHotChannel(
     {
       send(payload) {
         if (
-          (payload.type === 'error' || payload.type === 'full-reload') &&
+          ('error' || payload.type === 'full-reload') &&
           !wss.clients.size
         ) {
           bufferedMessage = payload
