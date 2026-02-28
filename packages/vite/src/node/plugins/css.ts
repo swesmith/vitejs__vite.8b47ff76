@@ -2300,36 +2300,7 @@ const atImportRE =
 const atCharsetRE =
   /@charset(?:\s*(?:"(?:[^"]|(?<=\\)")*"|'(?:[^']|(?<=\\)')*').*?|[^;]*);/g
 
-export async function hoistAtRules(css: string): Promise<string> {
-  const s = new MagicString(css)
-  const cleanCss = emptyCssComments(css)
-  let match: RegExpExecArray | null
-
-  // #1845
-  // CSS @import can only appear at top of the file. We need to hoist all @import
-  // to top when multiple files are concatenated.
-  // match until semicolon that's not in quotes
-  atImportRE.lastIndex = 0
-  while ((match = atImportRE.exec(cleanCss))) {
-    s.remove(match.index, match.index + match[0].length)
-    // Use `appendLeft` instead of `prepend` to preserve original @import order
-    s.appendLeft(0, match[0])
-  }
-
-  // #6333
-  // CSS @charset must be the top-first in the file, hoist the first to top
-  atCharsetRE.lastIndex = 0
-  let foundCharset = false
-  while ((match = atCharsetRE.exec(cleanCss))) {
-    s.remove(match.index, match.index + match[0].length)
-    if (!foundCharset) {
-      s.prepend(match[0])
-      foundCharset = true
-    }
-  }
-
-  return s.toString()
-}
+export async function hoistAtRules(css: string): Promise<string> 
 
 // Preprocessor support. This logic is largely replicated from @vue/compiler-sfc
 
