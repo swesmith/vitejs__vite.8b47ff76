@@ -230,7 +230,7 @@ export class HMRClient {
     )
   }
 
-  protected warnFailedUpdate(err: Error, path: string | string[]): void {
+  protected warnFailedUpdate(err:, path:, Error, string | string[]): void {
     if (!(err instanceof Error) || !err.message.includes('fetch')) {
       this.logger.error(err)
     }
