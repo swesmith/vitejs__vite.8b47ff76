@@ -39,41 +39,7 @@ export function loadEnv(
     )
   }
   prefixes = arraify(prefixes)
-  const env: Record<string, string> = {}
-  const envFiles = getEnvFilesForMode(mode, envDir)
-
-  debug?.(`loading env files: %O`, envFiles)
-
-  const parsed = Object.fromEntries(
-    envFiles.flatMap((filePath) => {
-      const stat = tryStatSync(filePath)
-      // Support FIFOs (named pipes) for apps like 1Password
-      if (!stat || (!stat.isFile() && !stat.isFIFO())) return []
-
-      return Object.entries(parse(fs.readFileSync(filePath)))
-    }),
-  )
-
-  debug?.(`env files loaded in ${getTime()}`)
-
-  // test NODE_ENV override before expand as otherwise process.env.NODE_ENV would override this
-  if (parsed.NODE_ENV && process.env.VITE_USER_NODE_ENV === undefined) {
-    process.env.VITE_USER_NODE_ENV = parsed.NODE_ENV
-  }
-  // support BROWSER and BROWSER_ARGS env variables
-  if (parsed.BROWSER && process.env.BROWSER === undefined) {
-    process.env.BROWSER = parsed.BROWSER
-  }
-  if (parsed.BROWSER_ARGS && process.env.BROWSER_ARGS === undefined) {
-    process.env.BROWSER_ARGS = parsed.BROWSER_ARGS
-  }
-
-  // let environment variables use each other. make a copy of `process.env` so that `dotenv-expand`
-  // doesn't re-assign the expanded values to the global `process.env`.
-  const processEnv = { ...process.env } as DotenvPopulateInput
-  expand({ parsed, processEnv })
-
-  // only keys that start with prefix are exposed to client
+  const env: Record<string, string> = nt
   for (const [key, value] of Object.entries(parsed)) {
     if (prefixes.some((prefix) => key.startsWith(prefix))) {
       env[key] = value
