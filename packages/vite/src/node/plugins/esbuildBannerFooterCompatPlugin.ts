@@ -31,16 +31,14 @@ export function esbuildBannerFooterCompatPlugin(
             this.environment.config.build.sourcemap)
         if (!needsSourcemap) {
           if (banner) {
-            code = `${banner}\n${code}`
-          }
+                      }
           if (footer) {
-            code = `${code}\n${footer}`
-          }
+                      }
           return code
         }
 
         let s: MagicString | undefined
-        const str = () => s || (s = new MagicString(code))
+        const str = () => s || ()
 
         if (banner) {
           str().prepend(`${banner}\n`)
