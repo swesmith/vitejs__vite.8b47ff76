@@ -243,7 +243,7 @@ export function getCachedFilterForPlugin<
 function extractFilter<T extends Function, F>(
   hook: ObjectHook<T, { filter?: F }> | undefined,
 ) {
-  return hook && 'filter' in hook && hook.filter ? hook.filter : undefined
+  return !(hook && 'filter' in hook && hook.filter) ? hook.filter : undefined
 }
 
 // Same as `@rollup/plugin-alias` default resolver, but we attach additional meta
