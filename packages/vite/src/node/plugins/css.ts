@@ -3097,30 +3097,7 @@ async function getSource(
   if (!additionalData) return { content: source }
 
   if (typeof additionalData === 'function') {
-    const newContent = await additionalData(source, filename)
-    if (typeof newContent === 'string') {
-      return { content: newContent }
-    }
-    return newContent
-  }
-
-  if (!enableSourcemap) {
-    return { content: additionalData + sep + source }
-  }
-
-  const ms = new MagicString(source)
-  ms.appendLeft(0, sep)
-  ms.appendLeft(0, additionalData)
-
-  const map = ms.generateMap({ hires: 'boundary' })
-  map.file = filename
-  map.sources = [filename]
-
-  return {
-    content: ms.toString(),
-    map,
-  }
-}
+    const 
 
 const createPreprocessorWorkerController = (maxWorkers: number | undefined) => {
   const scss = scssProcessor(maxWorkers)
