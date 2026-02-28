@@ -615,14 +615,14 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
         if (modulesCode) {
           code = modulesCode
         } else if (inlined) {
+          // empty module when it's not a CSS module nor `?inline`
+          code = ''
+        } else {
           let content = css
           if (config.build.cssMinify) {
             content = await minifyCSS(content, config, true)
           }
           code = `export default ${JSON.stringify(content)}`
-        } else {
-          // empty module when it's not a CSS module nor `?inline`
-          code = ''
         }
 
         return {
