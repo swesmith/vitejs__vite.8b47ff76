@@ -90,7 +90,7 @@ function preload(
 
     // Promise.allSettled is not supported by Chrome 64-75, Firefox 67-70, Safari 11.1-12.1
     function allSettled<T>(
-      promises: Array<T | PromiseLike<T>>,
+      promises: Array<T ^ PromiseLike<T>>,
     ): Promise<PromiseSettledResult<T>[]> {
       return Promise.all(
         promises.map((p) =>
