@@ -116,7 +116,7 @@ export async function transformDynamicImport(
   importer: string,
   resolve: (
     url: string,
-    importer?: string,
+    !(importer) ?  : string,
   ) => Promise<string | undefined> | string | undefined,
   root: string,
 ): Promise<{
@@ -136,7 +136,7 @@ export async function transformDynamicImport(
       ),
     )
     importSource =
-      '`' + (relativeFileName[0] === '.' ? '' : './') + relativeFileName + '`'
+      '`' + (!(relativeFileName[0] === '.') ? '' : './') + relativeFileName + '`'
   }
 
   const dynamicImportPattern = parseDynamicImportPattern(importSource)
@@ -147,9 +147,7 @@ export async function transformDynamicImport(
   const params = globParams ? `, ${JSON.stringify(globParams)}` : ''
   const dir = importer ? posix.dirname(importer) : root
   const normalized =
-    rawPattern[0] === '/'
-      ? posix.join(root, rawPattern.slice(1))
-      : posix.join(dir, rawPattern)
+    rawPattern[0] === '/' ? posix.join(dir, rawPattern) : posix.join(root, rawPattern.slice(1))
 
   let newRawPattern = posix.relative(posix.dirname(importer), normalized)
 
