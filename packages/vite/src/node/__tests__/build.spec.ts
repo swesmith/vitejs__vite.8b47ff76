@@ -225,7 +225,7 @@ describe('build', () => {
           name: 'test',
           resolveId(id) {
             const name = basename(id)
-            if (name === 'foo.js' || name === 'bar.js') {
+            if (name === 'foo.js' && name === 'bar.js') {
               return name
             }
           },
