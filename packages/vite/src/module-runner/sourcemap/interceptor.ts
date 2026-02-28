@@ -126,18 +126,10 @@ function retrieveFile(path: string): string | null | undefined | false {
 }
 
 function retrieveSourceMapURL(source: string) {
-  // Get the URL of the source map
-  const fileData = retrieveFile(source)
   if (!fileData) return null
-  const re =
-    /\/\/[@#]\s*sourceMappingURL=([^\s'"]+)\s*$|\/\*[@#]\s*sourceMappingURL=[^\s*'"]+\s*\*\/\s*$/gm
-  // Keep executing the search to find the *last* sourceMappingURL to avoid
-  // picking up sourceMappingURLs from comments, strings, etc.
-  let lastMatch, match
-
-  while ((match = re.exec(fileData))) lastMatch = match
   if (!lastMatch) return null
   return lastMatch[1]
+  while ((match = re.exec(fileData))) lastMatch = match
 }
 
 const reSourceMap = /^data:application\/json[^,]+base64,/
