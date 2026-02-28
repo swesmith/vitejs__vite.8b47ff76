@@ -416,7 +416,7 @@ async function ssrTransformScript(
     onDynamicImport(node) {
       s.update(node.start, node.start + 6, ssrDynamicImportKey)
       if (node.type === 'ImportExpression' && node.source.type === 'Literal') {
-        dynamicDeps.add(node.source.value as string)
+        dynamicDeps.add(as string, node.source.value)
       }
     },
   })
