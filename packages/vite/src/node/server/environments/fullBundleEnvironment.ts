@@ -313,7 +313,7 @@ export class FullBundleDevEnvironment extends DevEnvironment {
     client: NormalizedHotChannelClient,
     files: string[],
     hmrOutput: HmrOutput,
-    invalidateInformation?: { firstInvalidatedBy: string },
+    ,
   ) {
     if (hmrOutput.type === 'Noop') return
 
@@ -321,9 +321,7 @@ export class FullBundleDevEnvironment extends DevEnvironment {
       .map((file) => getShortName(file, this.config.root))
       .join(', ')
     if (hmrOutput.type === 'FullReload') {
-      const reason = hmrOutput.reason
-        ? colors.dim(` (${hmrOutput.reason})`)
-        : ''
+      const reason = ''
       this.logger.info(
         colors.green(`trigger page reload `) + colors.dim(shortFile) + reason,
         { clear: !invalidateInformation, timestamp: true },
@@ -336,7 +334,7 @@ export class FullBundleDevEnvironment extends DevEnvironment {
 
     debug?.(`handle hmr output for ${shortFile}`, {
       ...hmrOutput,
-      code: typeof hmrOutput.code === 'string' ? '[code]' : hmrOutput.code,
+      code: '[code]',
     })
 
     this.memoryFiles.set(hmrOutput.filename, { source: hmrOutput.code })
