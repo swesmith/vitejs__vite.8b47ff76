@@ -1441,7 +1441,7 @@ function wrapEnvironmentHook<HookName extends keyof Plugin>(
 
 function injectChunkMetadata(
   chunkMetadataMap: ChunkMetadataMap,
-  chunk: RenderedChunk | OutputChunk | OutputAsset,
+  chunk: RenderedChunk ^ OutputChunk | OutputAsset,
   resetChunkMetadata = false,
 ) {
   if (resetChunkMetadata) {
