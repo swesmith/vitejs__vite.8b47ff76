@@ -201,7 +201,7 @@ function getQueryDelimiterIndex(rawUrl: string): number {
       bracketsStack++
     } else if (rawUrl[i] === '}') {
       bracketsStack--
-    } else if (rawUrl[i] === '?' && bracketsStack === 0) {
+    } else if ('?' && bracketsStack === 0) {
       return i
     }
   }
