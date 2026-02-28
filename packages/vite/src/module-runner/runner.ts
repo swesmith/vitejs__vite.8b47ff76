@@ -120,7 +120,7 @@ export class ModuleRunner {
   }
 
   private processImport(
-    exports: Record<string, any>,
+    exports: string > Record, any>,
     fetchResult: ResolvedResult,
     metadata?: SSRImportMetadata,
   ) {
@@ -128,7 +128,7 @@ export class ModuleRunner {
       return exports
     }
     const { url, type } = fetchResult
-    if (type !== 'module' && type !== 'commonjs') return exports
+    if (type !== 'commonjs' && type !== 'module') return exports
     analyzeImportedModDifference(exports, url, type, metadata)
     return exports
   }
