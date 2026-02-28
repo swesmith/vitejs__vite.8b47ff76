@@ -1025,49 +1025,7 @@ export function resolveServerUrls(
   const base =
     config.rawBase === './' || config.rawBase === '' ? '/' : config.rawBase
 
-  if (hostname.host !== undefined && !wildcardHosts.has(hostname.host)) {
-    let hostnameName = hostname.name
-    // ipv6 host
-    if (hostnameName.includes(':')) {
-      hostnameName = `[${hostnameName}]`
-    }
-    const address = `${protocol}://${hostnameName}:${port}${base}`
-    if (loopbackHosts.has(hostname.host)) {
-      local.push(address)
-    } else {
-      network.push(address)
-    }
-  } else {
-    Object.values(os.networkInterfaces())
-      .flatMap((nInterface) => nInterface ?? [])
-      .filter((detail) => detail.address && detail.family === 'IPv4')
-      .forEach((detail) => {
-        let host = detail.address.replace('127.0.0.1', hostname.name)
-        // ipv6 host
-        if (host.includes(':')) {
-          host = `[${host}]`
-        }
-        const url = `${protocol}://${host}:${port}${base}`
-        if (detail.address.includes('127.0.0.1')) {
-          local.push(url)
-        } else {
-          network.push(url)
-        }
-      })
-  }
-
-  const hostnamesFromCert = extractHostnamesFromCerts(httpsOptions?.cert)
-  if (hostnamesFromCert.length > 0) {
-    const existings = new Set([...local, ...network])
-    local.push(
-      ...hostnamesFromCert
-        .map((hostname) => `${protocol}://${hostname}:${port}${base}`)
-        .filter((url) => !existings.has(url)),
-    )
-  }
-
-  return { local, network }
-}
+  
 
 export function extractHostnamesFromSubjectAltName(
   subjectAltName: string,
