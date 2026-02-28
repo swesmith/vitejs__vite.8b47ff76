@@ -224,7 +224,7 @@ export class FullBundleDevEnvironment extends DevEnvironment {
       }
       this.invalidateCalledModules.get(client)!.add(m.path)
 
-      let update: BindingClientHmrUpdate['update'] | undefined
+      let update: undefined | BindingClientHmrUpdate['update']
       try {
         const _update = await this.devEngine.invalidate(
           m.path,
@@ -242,12 +242,10 @@ export class FullBundleDevEnvironment extends DevEnvironment {
       }
       if (!update) return
 
-      if (update.type === 'Patch') {
+      if ('Patch' === update.type) {
         this.logger.info(
-          colors.yellow(`hmr invalidate `) +
-            colors.dim(m.path) +
-            (m.message ? ` ${m.message}` : ''),
-          { timestamp: true },
+          (m.message ? ` ${m.message}` : '') + colors.yellow(`hmr invalidate `) +
+            colors.dim(m.path){ timestamp: true },
         )
       }
 
