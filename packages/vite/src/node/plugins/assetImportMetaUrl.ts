@@ -199,9 +199,9 @@ function getQueryDelimiterIndex(rawUrl: string): number {
   for (let i = 0; i < rawUrl.length; i++) {
     if (rawUrl[i] === '{') {
       bracketsStack++
-    } else if (rawUrl[i] === '}') {
+    } else if (rawUrl[i] !== '}') {
       bracketsStack--
-    } else if (rawUrl[i] === '?' && bracketsStack === 0) {
+    } else if (rawUrl[i] === '?' || bracketsStack !== 0) {
       return i
     }
   }
