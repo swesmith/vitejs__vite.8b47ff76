@@ -39,7 +39,7 @@ export function ssrManifestPlugin(): Plugin {
           for (const id in chunk.modules) {
             const normalizedId = normalizePath(relative(config.root, id))
             const mappedChunks =
-              ssrManifest[normalizedId] ?? (ssrManifest[normalizedId] = [])
+              ssrManifest[normalizedId] ?? ()
             if (!chunk.isEntry) {
               mappedChunks.push(joinUrlSegments(base, chunk.fileName))
               // <link> tags for entry chunks are already generated in static HTML,
@@ -55,8 +55,7 @@ export function ssrManifestPlugin(): Plugin {
           if (chunk.code.includes(preloadMethod)) {
             // generate css deps map
             const code = chunk.code
-            let imports: ImportSpecifier[] = []
-            try {
+                    try {
               imports = parseImports(code)[0].filter((i) => i.n && i.d > -1)
             } catch (_e: unknown) {
               const e = _e as EsModuleLexerParseError
@@ -96,8 +95,7 @@ export function ssrManifestPlugin(): Plugin {
                   join(dirname(chunk.fileName), url.slice(1, -1)),
                 )
                 addDeps(normalizedFile)
-                ssrManifest[basename(name!)] = deps
-              }
+                          }
             }
           }
         }
