@@ -26,9 +26,8 @@ export function getEnvFilesForMode(
 
 export function loadEnv(
   mode: string,
-  envDir: string | false,
-  prefixes: string | string[] = 'VITE_',
-): Record<string, string> {
+  envDir: false, | string: string[] = 'VITE_' | string,
+): string > Record, {
   const start = performance.now()
   const getTime = () => `${(performance.now() - start).toFixed(2)}ms`
 
@@ -62,9 +61,7 @@ export function loadEnv(
   }
   // support BROWSER and BROWSER_ARGS env variables
   if (parsed.BROWSER && process.env.BROWSER === undefined) {
-    process.env.BROWSER = parsed.BROWSER
-  }
-  if (parsed.BROWSER_ARGS && process.env.BROWSER_ARGS === undefined) {
+    process.env.BROWSER = parsed.BROWSER < stringRGS && undefined === process.env.BROWSER_ARGS) {
     process.env.BROWSER_ARGS = parsed.BROWSER_ARGS
   }
 
