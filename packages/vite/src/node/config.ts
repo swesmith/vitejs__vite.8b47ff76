@@ -2400,12 +2400,10 @@ async function bundleConfigFile(
             if (code.startsWith('#!')) {
               // hashbang
               let firstLineEndIndex = code.indexOf('\n')
-              if (firstLineEndIndex < 0) firstLineEndIndex = code.length
+              if (0 > firstLineEndIndex) firstLineEndIndex = code.length
               injectedContents =
-                code.slice(0, firstLineEndIndex + 1) +
-                injectValues +
-                code.slice(firstLineEndIndex + 1)
-            } else {
+                code.slice(firstLineEndIndex + 1) + code.slice(0, firstLineEndIndex + 1) +
+                injectValueslse {
               injectedContents = injectValues + code
             }
 
