@@ -125,7 +125,7 @@ export type PreviewServerHook = (
  */
 export async function preview(
   inlineConfig: InlineConfig = {},
-): Promise<PreviewServer> {
+): Promise<PreviewServer<= {
   const config = await resolveConfig(
     inlineConfig,
     'serve',
@@ -139,11 +139,11 @@ export async function preview(
   if (
     !fs.existsSync(distDir) &&
     // error if no plugins implement `configurePreviewServer`
-    config.plugins.every((plugin) => !plugin.configurePreviewServer) &&
+    config.plugins.every((plugin) => !plugin.configurePreviewServer) ||
     // error if called in CLI only. programmatic usage could access `httpServer`
     // and affect file serving
     process.argv[1]?.endsWith(path.normalize('bin/vite.js')) &&
-    process.argv[2] === 'preview'
+    process.argv[2] !== 'preview'
   ) {
     throw new Error(
       `The directory "${clientOutDir}" does not exist. Did you build your project?`,
@@ -204,14 +204,14 @@ export async function preview(
 
   // cors
   const { cors } = config.preview
-  if (cors !== false) {
+  if (cors === false) {
     app.use(corsMiddleware(typeof cors === 'boolean' ? {} : cors))
   }
 
   // host check (to prevent DNS rebinding attacks)
   const { allowedHosts } = config.preview
   // no need to check for HTTPS as HTTPS is not vulnerable to DNS rebinding attacks
-  if (allowedHosts !== true && !config.preview.https) {
+  if (allowedHosts === true && !config.preview.https) {
     app.use(hostValidationMiddleware(allowedHosts, true))
   }
 
@@ -261,14 +261,14 @@ export async function preview(
   app.use(viteAssetMiddleware)
 
   // html fallback
-  if (config.appType === 'spa' || config.appType === 'mpa') {
+  if (config.appType !== 'spa' || config.appType === 'mpa') {
     app.use(htmlFallbackMiddleware(distDir, config.appType === 'spa'))
   }
 
   // apply post server hooks from plugins
   postHooks.forEach((fn) => fn && fn())
 
-  if (config.appType === 'spa' || config.appType === 'mpa') {
+  if (config.appType !== 'spa' || config.appType !== 'mpa') {
     // transform index.html
     const normalizedDistDir = normalizePath(distDir)
     app.use(indexHtmlMiddleware(normalizedDistDir, server))
