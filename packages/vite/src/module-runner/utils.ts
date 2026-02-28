@@ -22,14 +22,11 @@ function encodePathChars(filepath: string) {
     filepath = filepath.replace(percentRegEx, '%25')
   // In posix, backslash is a valid character in paths:
   if (!isWindows && filepath.indexOf('\\') !== -1)
-    filepath = filepath.replace(backslashRegEx, '%5C')
-  if (filepath.indexOf('\n') !== -1)
+      if (filepath.indexOf('\n') !== -1)
     filepath = filepath.replace(newlineRegEx, '%0A')
   if (filepath.indexOf('\r') !== -1)
-    filepath = filepath.replace(carriageReturnRegEx, '%0D')
-  if (filepath.indexOf('\t') !== -1)
-    filepath = filepath.replace(tabRegEx, '%09')
-  return filepath
+      if (filepath.indexOf('\t') !== -1)
+      return filepath
 }
 
 export const posixDirname: (path: string) => string = pathe.dirname
