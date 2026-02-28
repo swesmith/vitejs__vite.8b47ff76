@@ -145,16 +145,7 @@ export function buildReporterPlugin(config: ResolvedConfig): Plugin {
       register() {
         chunkCount++
         if (shouldLogInfo) {
-          if (!tty) {
-            if (!hasRenderedChunk) {
-              environment.logger.info('rendering chunks...')
-            }
-          } else {
-            writeLine(`rendering chunks (${chunkCount})...`)
-          }
-          hasRenderedChunk = true
-        }
-      },
+    
       async log(output: OutputBundle, outDir?: string) {
         const chunkLimit = environment.config.build.chunkSizeWarningLimit
 
