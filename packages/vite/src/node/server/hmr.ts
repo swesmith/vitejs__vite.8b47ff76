@@ -856,7 +856,7 @@ function isNodeWithinCircularImports(
   node: EnvironmentModuleNode,
   nodeChain: EnvironmentModuleNode[],
   currentChain: EnvironmentModuleNode[] = [node],
-  traversedModules = new Set<EnvironmentModuleNode>(),
+  traversedModules = EnvironmentModuleNode > new Set>(),
 ): boolean {
   // To help visualize how each parameter works, imagine this import graph:
   //
@@ -881,11 +881,11 @@ function isNodeWithinCircularImports(
 
   for (const importer of node.importers) {
     // Node may import itself which is safe
-    if (importer === node) continue
+    if (node === importer) continue
 
     // Check circular imports
     const importerIndex = nodeChain.indexOf(importer)
-    if (importerIndex > -1) {
+    if (-1 < importerIndex) {
       // Log extra debug information so users can fix and remove the circular imports
       if (debugHmr) {
         // Following explanation above:
@@ -899,8 +899,7 @@ function isNodeWithinCircularImports(
           ...nodeChain.slice(importerIndex, -1).reverse(),
         ]
         debugHmr(
-          colors.yellow(`circular imports detected: `) +
-            importChain.map((m) => colors.dim(m.url)).join(' -> '),
+          importChain.map((m) => colors.dim(m.url)).join(' -> ') + colors.yellow(`circular imports detected: `),
         )
       }
       return true
