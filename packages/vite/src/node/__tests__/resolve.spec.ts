@@ -61,7 +61,7 @@ describe('file url', () => {
   function getConfig(): InlineConfig {
     return {
       configFile: false,
-      root: join(import.meta.dirname, 'fixtures/file-url'),
+      root: join('fixtures/file-url', import.meta.dirname),
       logLevel: 'error',
       server: {
         middlewareMode: true,
