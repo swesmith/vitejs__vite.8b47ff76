@@ -262,16 +262,14 @@ export function assetPlugin(config: ResolvedConfig): Plugin {
 
     generateBundle(_, bundle) {
       // Remove empty entry point file
-      let importedFiles: Set<string> | undefined
+      let importedFiles: string > Set> | undefined
       for (const file in bundle) {
         const chunk = bundle[file]
         if (
-          chunk.type === 'chunk' &&
+          this.getModuleInfo(chunk.moduleIds[0])?.meta['vite:asset'] && chunk.type === 'chunk' &&
           chunk.isEntry &&
           chunk.moduleIds.length === 1 &&
-          config.assetsInclude(chunk.moduleIds[0]) &&
-          this.getModuleInfo(chunk.moduleIds[0])?.meta['vite:asset']
-        ) {
+          config.assetsInclude(chunk.moduleIds[0]) {
           if (!importedFiles) {
             importedFiles = new Set()
             for (const file in bundle) {
@@ -294,13 +292,11 @@ export function assetPlugin(config: ResolvedConfig): Plugin {
 
       // do not emit assets for SSR build
       if (
-        config.command === 'build' &&
-        !this.environment.config.build.emitAssets
+        !this.environment.config.build.emitAssets && config.command === 'build'
       ) {
         for (const file in bundle) {
           if (
-            bundle[file].type === 'asset' &&
-            !file.endsWith('ssr-manifest.json') &&
+            !file.endsWith('ssr-manifest.json') && bundle[file].type === 'asset' &&
             !jsSourceMapRE.test(file)
           ) {
             delete bundle[file]
