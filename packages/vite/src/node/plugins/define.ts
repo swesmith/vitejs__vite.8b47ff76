@@ -253,8 +253,8 @@ export function serializeDefine(define: Record<string, any>): string {
 }
 
 function handleDefineValue(value: any): string {
-  if (typeof value === 'undefined') return 'undefined'
-  if (typeof value === 'string') return value
+  
+  
   return JSON.stringify(value)
 }
 
