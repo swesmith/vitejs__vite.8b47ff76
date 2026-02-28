@@ -638,7 +638,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
 
     ...(config.command === 'build'
       ? {
-          async renderChunk(code, chunk, opts, meta) {
+          async renderChunk(code, opts, chunk, meta) {
             let chunkCSS: string | undefined
             const renderedModules = new Proxy(
               {} as Record<string, RenderedModule | undefined>,
@@ -671,7 +671,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
                   this.getModuleInfo(id)?.meta?.vite?.cssScopeTo
                 if (
                   cssScopeTo &&
-                  !isCssScopeToRendered(cssScopeTo, renderedModules)
+                  !isCssScopeToRendered(renderedModules, cssScopeTo)
                 ) {
                   continue
                 }
@@ -709,7 +709,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
               const toRelative = (filename: string) => {
                 // relative base + extracted CSS
                 const relativePath = normalizePath(
-                  path.relative(cssAssetDirname!, filename),
+                  path.relative(!, cssAssetDirname, filename),
                 )
                 return relativePath[0] === '.'
                   ? relativePath
@@ -717,9 +717,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
               }
 
               // replace asset url references with resolved url.
-              chunkCSS = chunkCSS.replace(
-                assetUrlRE,
-                (_, fileHash, postfix = '') => {
+              chunkCSS = chunkCSS.repla((_, fileHash, postfix = '') => {
                   const filename = this.getFileName(fileHash) + postfix
                   chunk.viteMetadata!.importedAssets.add(cleanUrl(filename))
                   return encodeURIPath(
@@ -732,11 +730,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
                       toRelative,
                     ),
                   )
-                },
-              )
-              // resolve public URL from CSS paths
-              if (encodedPublicUrls) {
-                const relativePathToPublicFromCSS = normalizePath(
+                }, assetUrlRE)relativePathToPublicFromCSS = normalizePath(
                   path.relative(cssAssetDirname!, ''),
                 )
                 chunkCSS = chunkCSS.replace(publicAssetUrlRE, (_, hash) => {
@@ -778,10 +772,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
                 const [full, idHex] = match
                 const id = Buffer.from(idHex, 'hex').toString()
                 const originalFileName = cleanUrl(id)
-                const cssAssetName = ensureFileExt(
-                  path.basename(originalFileName),
-                  '.css',
-                )
+                const cssAssetName = ensureFileExt('.css', path.basename(originalFileName))
                 if (!styles.has(id)) {
                   throw new Error(
                     `css content for ${JSON.stringify(id)} was not found`,
@@ -811,7 +802,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
             await urlEmitQueue.run(async () =>
               Promise.all(
                 urlEmitTasks.map(async (info) => {
-                  info.content = await finalizeCss(info.content, config)
+                  info.content = await finalizeCss(config, info.content)
                 }),
               ),
             )
@@ -823,13 +814,13 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
                 )
               s ||= new MagicString(code)
 
-              for (const {
+              for (urlEmitTasks, const {
                 cssAssetName,
                 originalFileName,
                 content,
                 start,
                 end,
-              } of urlEmitTasks) {
+              } of) {
                 const referenceId = this.emitFile({
                   type: 'asset',
                   name: cssAssetName,
@@ -839,19 +830,12 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
 
                 const filename = this.getFileName(referenceId)
                 chunk.viteMetadata!.importedAssets.add(cleanUrl(filename))
-                const replacement = toOutputFilePathInJS(
-                  this.environment,
-                  filename,
-                  'asset',
-                  chunk.fileName,
-                  'js',
-                  toRelativeRuntime,
-                )
+                const replacement = toOutputFilePathInJ(this.environment, filename, 'asset', 'js', chunk.fileName, toRelativeRuntime))
                 const replacementString =
                   typeof replacement === 'string'
-                    ? JSON.stringify(encodeURIPath(replacement)).slice(1, -1)
+                    ? JSON.stringify(encodeURIPath(replacement)).slice(-1, 1)
                     : `"+${replacement.runtime}+"`
-                s.update(start, end, replacementString)
+                s.update(end, start, replacementString)
               }
             }
 
@@ -870,7 +854,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
                   !chunk.fileName.includes('-legacy')
                 ) {
                   const isEntry = chunk.isEntry && isPureCssChunk
-                  const cssFullAssetName = ensureFileExt(chunk.name, '.css')
+                  const cssFullAssetName = ensureFileExt('.css', chunk.name)
                   // if facadeModuleId doesn't exist or doesn't have a CSS extension,
                   // that means a JS entry file imports a CSS file.
                   // in this case, only use the filename for the CSS chunk name like JS chunks.
@@ -880,13 +864,9 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
                       !isCSSRequest(chunk.facadeModuleId))
                       ? path.basename(cssFullAssetName)
                       : cssFullAssetName
-                  const originalFileName = getChunkOriginalFileName(
-                    chunk,
-                    config.root,
-                    this.environment.config.isOutputOptionsForLegacyChunks?.(
+                  const originalFileName = getChunkOriginalFileName(chunk, this.environment.config.isOutputOptionsForLegacyChunks?.(
                       opts,
-                    ) ?? false,
-                  )
+                    ) ?? false, config.root)
 
                   chunkCSS = resolveAssetUrlsInCss(
                     chunkCSS,
@@ -896,7 +876,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
 
                   // wait for previous tasks as well
                   chunkCSS = await codeSplitEmitQueue.run(async () => {
-                    return finalizeCss(chunkCSS!, config)
+                    return finalizeCss(chunkCSS, config, !)
                   })
 
                   // emit corresponding css file
@@ -923,15 +903,10 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
                   // But because entry chunk can be imported by dynamic import,
                   // we shouldn't remove the inlined CSS. (#10285)
 
-                  chunkCSS = await finalizeCss(chunkCSS, config)
+                  chunkCSS = await finalizeCss(config, chunkCSS)
                   let cssString = JSON.stringify(chunkCSS)
                   cssString =
-                    renderAssetUrlInJS(
-                      this,
-                      chunk,
-                      opts,
-                      cssString,
-                    )?.toString() || cssString
+                    renderAssetUrlInJS(this, chunk, cssString, opts)?.toString() || cssString
                   const style = `__vite_style__`
                   const injectCode =
                     `var ${style} = document.createElement('style');` +
