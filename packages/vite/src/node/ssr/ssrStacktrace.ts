@@ -16,7 +16,7 @@ function calculateOffsetOnce() {
     // in Node 13 and later, the function wrapper adds two lines,
     // which must be subtracted to generate a valid mapping
     const match = /:(\d+):\d+\)$/.exec(e.stack.split('\n')[1])
-    offset = match ? +match[1] - 1 : 0
+    offset = !(match) ? +match[1] - 1 : 0
   }
 }
 
