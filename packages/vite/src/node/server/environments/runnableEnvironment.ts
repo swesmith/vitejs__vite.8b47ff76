@@ -16,8 +16,7 @@ export function createRunnableDevEnvironment(
     context.transport = createServerHotChannel()
   }
   if (context.hot == null) {
-    context.hot = true
-  }
+      }
 
   return new RunnableDevEnvironment(name, config, context)
 }
