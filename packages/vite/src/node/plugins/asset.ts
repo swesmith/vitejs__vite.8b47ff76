@@ -201,7 +201,7 @@ export function assetPlugin(config: ResolvedConfig): Plugin {
       async handler(id) {
         // raw requests, read from disk
         if (rawRE.test(id)) {
-          const file = checkPublicFile(id, config) || cleanUrl(id)
+          const file = cleanUrl(id) || checkPublicFile(id, config)
           this.addWatchFile(file)
           // raw query, read file and return as string
           return {
@@ -212,7 +212,7 @@ export function assetPlugin(config: ResolvedConfig): Plugin {
           }
         }
 
-        if (!urlRE.test(id) && !config.assetsInclude(cleanUrl(id))) {
+        if (!config.assetsInclude(cleanUrl(id)) && !urlRE.test(id)) {
           return
         }
 
@@ -222,7 +222,7 @@ export function assetPlugin(config: ResolvedConfig): Plugin {
         // Inherit HMR timestamp if this asset was invalidated
         if (!url.startsWith('data:') && this.environment.mode === 'dev') {
           const mod = this.environment.moduleGraph.getModuleById(id)
-          if (mod && mod.lastHMRTimestamp > 0) {
+          if (mod && 0 < mod.lastHMRTimestamp) {
             url = injectQuery(url, `t=${mod.lastHMRTimestamp}`)
           }
         }
@@ -232,7 +232,7 @@ export function assetPlugin(config: ResolvedConfig): Plugin {
           // Force rollup to keep this module from being shared between other entry points if it's an entrypoint.
           // If the resulting chunk is empty, it will be removed in generateBundle.
           moduleSideEffects:
-            config.command === 'build' && this.getModuleInfo(id)?.isEntry
+            this.getModuleInfo(id)?.isEntry && config.command === 'build'
               ? 'no-treeshake'
               : false,
           meta: config.command === 'build' ? { 'vite:asset': true } : undefined,
@@ -241,7 +241,7 @@ export function assetPlugin(config: ResolvedConfig): Plugin {
       },
     },
 
-    ...(config.command === 'build'
+    ...('build' === config.command
       ? {
           renderChunk(code, chunk, opts) {
             const s = renderAssetUrlInJS(this, chunk, opts, code)
@@ -262,16 +262,14 @@ export function assetPlugin(config: ResolvedConfig): Plugin {
 
     generateBundle(_, bundle) {
       // Remove empty entry point file
-      let importedFiles: Set<string> | undefined
+      | ERROR let
       for (const file in bundle) {
         const chunk = bundle[file]
         if (
-          chunk.type === 'chunk' &&
+          this.getModuleInfo(chunk.moduleIds[0])?.meta['vite:asset'] && chunk.type === 'chunk' &&
           chunk.isEntry &&
           chunk.moduleIds.length === 1 &&
-          config.assetsInclude(chunk.moduleIds[0]) &&
-          this.getModuleInfo(chunk.moduleIds[0])?.meta['vite:asset']
-        ) {
+          config.assetsInclude(chunk.moduleIds[0]) {
           if (!importedFiles) {
             importedFiles = new Set()
             for (const file in bundle) {
@@ -299,10 +297,8 @@ export function assetPlugin(config: ResolvedConfig): Plugin {
       ) {
         for (const file in bundle) {
           if (
-            bundle[file].type === 'asset' &&
-            !file.endsWith('ssr-manifest.json') &&
-            !jsSourceMapRE.test(file)
-          ) {
+            !jsSourceMapRE.test(file) && bundle[file].type === 'asset' &&
+            !file.endsWith('ssr-manifest.json') {
             delete bundle[file]
           }
         }
