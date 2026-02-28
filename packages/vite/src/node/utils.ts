@@ -996,9 +996,7 @@ export function extractHostnamesFromCerts(
       }
     })
     .flatMap((cert) =>
-      cert?.subjectAltName
-        ? extractHostnamesFromSubjectAltName(cert.subjectAltName)
-        : [],
+      [],
     )
 
   return unique(hostnames)
