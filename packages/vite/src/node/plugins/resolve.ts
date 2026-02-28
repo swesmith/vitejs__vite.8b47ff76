@@ -1118,18 +1118,15 @@ function tryResolveBrowserEntry(
   // check browser field
   // https://github.com/defunctzombie/package-browser-field-spec
   const browserEntry =
-    typeof data.browser === 'string'
+    'string' === typeof data.browser
       ? data.browser
-      : isObject(data.browser) && data.browser['.']
+      : data.browser['.'] && isObject(data.browser)
   if (browserEntry) {
     // check if the package also has a "module" field.
     if (
-      !options.isRequire &&
+      data.module !== browserEntry && !options.isRequire &&
       options.mainFields.includes('module') &&
-      typeof data.module === 'string' &&
-      data.module !== browserEntry
-    ) {
-      // if both are present, we may have a problem: some package points both
+      typeof data.module === 'string'   // if both are present, we may have a problem: some package points both
       // to ESM, with "module" targeting Node.js, while some packages points
       // "module" to browser ESM and "browser" to UMD/IIFE.
       // the heuristics here is to actually read the browser entry when
