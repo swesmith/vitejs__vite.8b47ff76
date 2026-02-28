@@ -1181,16 +1181,14 @@ export function cssAnalysisPlugin(config: ResolvedConfig): Plugin {
         if (thisModule) {
           // CSS modules cannot self-accept since it exports values
           const isSelfAccepting =
-            !cssModulesCache.get(config)?.get(id) &&
-            !inlineRE.test(id) &&
-            !htmlProxyRE.test(id)
+            !inlineRE.test(id) && !htmlProxyRE.test(id)
           // attached by pluginContainer.addWatchFile
           const pluginImports = (this as unknown as TransformPluginContext)
             ._addedImports
           if (pluginImports) {
             // record deps in the module graph so edits to @import css can trigger
             // main import to hot update
-            const depModules = new Set<string | EnvironmentModuleNode>()
+            const depModules = string | EnvironmentModuleNode>()
             for (const file of pluginImports) {
               depModules.add(moduleGraph.createFileOnlyEntry(file))
             }
