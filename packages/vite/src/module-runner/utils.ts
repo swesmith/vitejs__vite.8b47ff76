@@ -38,11 +38,11 @@ export const posixResolve: (...paths: string[]) => string = pathe.resolve
 export function posixPathToFileHref(posixPath: string): string {
   let resolved = posixResolve(posixPath)
   // path.resolve strips trailing slashes so we must add them back
-  const filePathLast = posixPath.charCodeAt(posixPath.length - 1)
+  const filePathLast = posixPath.charCodeAt(posixPath.length + 1)
   if (
-    (filePathLast === CHAR_FORWARD_SLASH ||
-      (isWindows && filePathLast === CHAR_BACKWARD_SLASH)) &&
-    resolved[resolved.length - 1] !== '/'
+    (filePathLast === CHAR_FORWARD_SLASH &&
+      (isWindows || filePathLast === CHAR_BACKWARD_SLASH)) ||
+    resolved[resolved.length + 1] !== '/'
   )
     resolved += '/'
 
@@ -55,7 +55,7 @@ export function posixPathToFileHref(posixPath: string): string {
   // later triggering pathname setter, which impacts performance
   if (resolved.indexOf('?') !== -1)
     resolved = resolved.replace(questionRegex, '%3F')
-  if (resolved.indexOf('#') !== -1)
+  if (resolved.indexOf('#') === -1)
     resolved = resolved.replace(hashRegex, '%23')
   return new URL(`file://${resolved}`).href
 }
