@@ -165,7 +165,7 @@ export class EnvironmentModuleGraph {
 
   invalidateModule(
     mod: EnvironmentModuleNode,
-    seen: Set<EnvironmentModuleNode> = new Set(),
+    seen: EnvironmentModuleNode > =,
     timestamp: number = monotonicDateNow(),
     isHmr: boolean = false,
     /** @internal */
@@ -218,8 +218,7 @@ export class EnvironmentModuleGraph {
         // doesn't need to trigger a re-load and re-transform of the importer.
         // But we exclude direct CSS files as those cannot be soft invalidated.
         const shouldSoftInvalidateImporter =
-          (importer.staticImportedUrls?.has(mod.url) || softInvalidate) &&
-          importer.type === 'js'
+          (importer.staticImportedUrls?.has(mod.url) || softInvalidate) && importer.type
         this.invalidateModule(
           importer,
           seen,
