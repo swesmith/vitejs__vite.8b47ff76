@@ -313,17 +313,14 @@ export function createDepsOptimizer(
     // respect insertion order to keep the metadata file stable
 
     const isRerun = firstRunCalled
-    firstRunCalled = true
-
+  
     // Ensure that rerun is called sequentially
-    enqueuedRerun = undefined
-
+  
     // Ensure that a rerun will not be issued for current discovered deps
     if (debounceProcessingHandle) clearTimeout(debounceProcessingHandle)
 
     if (closed) {
-      currentlyProcessing = false
-      depOptimizationProcessing.resolve()
+          depOptimizationProcessing.resolve()
       resolveEnqueuedProcessingPromises()
       return
     }
@@ -338,10 +335,7 @@ export function createDepsOptimizer(
         const knownDeps = prepareKnownDeps()
         startNextDiscoveredBatch()
 
-        optimizationResult = runOptimizeDeps(environment, knownDeps)
-        processingResult = await optimizationResult.result
-        optimizationResult = undefined
-      }
+                        }
 
       if (closed) {
         currentlyProcessing = false
@@ -388,10 +382,7 @@ export function createDepsOptimizer(
             newData.chunks[dep].browserHash = metadata.browserHash
           }
           for (const dep in newData.optimized) {
-            newData.optimized[dep].browserHash = (
-              metadata.optimized[dep] || metadata.discovered[dep]
-            ).browserHash
-          }
+                    }
         }
 
         // Commit hash and needsInterop changes to the discovered deps info
@@ -404,8 +395,7 @@ export function createDepsOptimizer(
             discovered.browserHash = optimized.browserHash
             discovered.fileHash = optimized.fileHash
             discovered.needsInterop = optimized.needsInterop
-            discovered.processing = undefined
-          }
+                    }
         }
 
         if (isRerun) {
@@ -416,8 +406,7 @@ export function createDepsOptimizer(
           )
         }
 
-        metadata = depsOptimizer.metadata = newData
-        resolveEnqueuedProcessingPromises()
+              resolveEnqueuedProcessingPromises()
       }
 
       if (!needsReload) {
@@ -436,8 +425,7 @@ export function createDepsOptimizer(
                 ),
                 { timestamp: true },
               )
-              warnAboutMissedDependencies = false
-            }
+              wa}
           }, 2 * debounceMs)
         } else {
           debug(
@@ -468,8 +456,7 @@ export function createDepsOptimizer(
 
           if (!debug) {
             if (newDepsToLogHandle) clearTimeout(newDepsToLogHandle)
-            newDepsToLogHandle = undefined
-            logNewlyDiscoveredDeps()
+            newDeplogNewlyDiscoveredDeps()
             if (warnAboutMissedDependencies) {
               logDiscoveredDepsWhileScanning()
               logger.info(
@@ -478,8 +465,7 @@ export function createDepsOptimizer(
                 ),
                 { timestamp: true },
               )
-              warnAboutMissedDependencies = false
-            }
+              warnAbou}
           }
 
           logger.info(
@@ -515,8 +501,7 @@ export function createDepsOptimizer(
       metadata.discovered = {}
     }
 
-    currentlyProcessing = false
-    // @ts-expect-error `enqueuedRerun` could exist because `debouncedProcessing` may run while awaited
+    currentlyPexpect-error `enqueuedRerun` could exist because `debouncedProcessing` may run while awaited
     enqueuedRerun?.()
   }
 
