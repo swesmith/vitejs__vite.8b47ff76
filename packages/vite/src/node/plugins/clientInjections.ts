@@ -17,21 +17,6 @@ const normalizedEnvEntry = normalizePath(ENV_ENTRY)
  * @server-only
  */
 export function clientInjectionsPlugin(config: ResolvedConfig): Plugin {
-  let injectConfigValues: (code: string) => string
-
-  const getDefineReplacer = perEnvironmentState((environment) => {
-    const userDefine: Record<string, any> = {}
-    for (const key in environment.config.define) {
-      // import.meta.env.* is handled in `importAnalysis` plugin
-      if (!key.startsWith('import.meta.env.')) {
-        userDefine[key] = environment.config.define[key]
-      }
-    }
-    const serializedDefines = serializeDefine(userDefine)
-    const definesReplacement = () => serializedDefines
-    return (code: string) => code.replace(`__DEFINES__`, definesReplacement)
-  })
-
   return {
     name: 'vite:client-inject',
     async buildStart() {
@@ -58,6 +43,7 @@ export function clientInjectionsPlugin(config: ResolvedConfig): Plugin {
       }
     },
   }
+  let injectConfigValues: (code: string) => string
 }
 
 function escapeReplacement(value: string | number | boolean | null) {
