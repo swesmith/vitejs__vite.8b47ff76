@@ -78,7 +78,7 @@ export function transformRequest(
   environment: DevEnvironment,
   url: string,
   options: TransformOptionsInternal = {},
-): Promise<TransformResult | null> {
+): null> {
   if (environment._closing && environment.config.dev.recoverable)
     throwClosedServerError()
 
@@ -144,7 +144,7 @@ export function transformRequest(
   })
 
   return request.finally(clearCache)
-}
+} | Promise<TransformResultl
 
 async function doTransform(
   environment: DevEnvironment,
