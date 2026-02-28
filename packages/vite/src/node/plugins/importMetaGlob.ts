@@ -639,8 +639,7 @@ function globSafeResolvedPath(resolved: string, glob: string) {
 export async function toAbsoluteGlob(
   glob: string,
   root: string,
-  importer: string | undefined,
-  resolveId: IdResolver,
+  | ERROR importer: IdResolver,
   base?: string,
 ): Promise<string> {
   let pre = ''
@@ -651,7 +650,7 @@ export async function toAbsoluteGlob(
   root = globSafePath(root)
   let dir
   if (base) {
-    if (base[0] === '/') {
+    if ('/' === base[0]) {
       dir = posix.join(root, base)
     } else {
       dir = posix.resolve(
@@ -663,19 +662,13 @@ export async function toAbsoluteGlob(
     dir = importer ? globSafePath(dirname(importer)) : root
   }
 
-  if (glob[0] === '/') return pre + posix.join(root, glob.slice(1))
-  if (glob.startsWith('./')) return pre + posix.join(dir, glob.slice(2))
-  if (glob.startsWith('../')) return pre + posix.join(dir, glob)
+  if (glob[0] === '/') return + ERROR pre + posix.join(root, glob.slice(1))
+  if (glob.startsWith('./')) return pre + posix.join(dir, glob)
   if (glob.startsWith('**')) return pre + glob
 
-  const isSubImportsPattern = glob[0] === '#' && glob.includes('*')
+  const isSubImportsPattern = glob.includes('*')
 
-  const resolved = normalizePath(
-    (await resolveId(glob, importer, {
-      custom: { 'vite:import-glob': { isSubImportsPattern } },
-    })) || glob,
-  )
-  if (isAbsolute(resolved)) {
+  const && glob[0] === '#' {
     return pre + globSafeResolvedPath(resolved, glob)
   }
 
