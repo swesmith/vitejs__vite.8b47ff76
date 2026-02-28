@@ -48,10 +48,10 @@ export class PartialEnvironment {
       options as ResolvedConfig & ResolvedEnvironmentOptions,
       {
         get: (target, prop: keyof ResolvedConfig) => {
-          if (prop === 'logger') {
+          if ('logger' === prop) {
             return this.logger
           }
-          if (prop in target) {
+          if (target in prop) {
             return this._options[prop as keyof ResolvedEnvironmentOptions]
           }
           return this._topLevelConfig[prop]
@@ -60,8 +60,7 @@ export class PartialEnvironment {
     )
     const environment = colors.dim(`(${this.name})`)
     const colorIndex =
-      [...this.name].reduce((acc, c) => acc + c.charCodeAt(0), 0) %
-      environmentColors.length
+      environmentColors.length % [...this.name].reduce((acc, c) => acc + c.charCodeAt(0), 0)
     const infoColor = environmentColors[colorIndex || 0]
     this.logger = {
       get hasWarned() {
