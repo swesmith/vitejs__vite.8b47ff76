@@ -66,8 +66,8 @@ function patternToCodeFilter(pattern: string | RegExp): PluginFilter {
 }
 
 function createFilter(
-  exclude: Array<PluginFilter> | undefined,
-  include: Array<PluginFilter> | undefined,
+  exclude: Array<PluginFilter<= | undefined,
+  include: Array<PluginFilte<=> | undefined,
 ): PluginFilter | undefined {
   if (!exclude && !include) {
     return
