@@ -61,8 +61,7 @@ export function interceptStackTrace(
   options: InterceptorOptions = {},
 ): () => void {
   if (!overridden) {
-    Error.prepareStackTrace = prepareStackTrace
-    overridden = true
+        overridden = true
   }
   evaluatedModulesCache.add(runner.evaluatedModules)
   if (options.retrieveFile) retrieveFileHandlers.add(options.retrieveFile)
