@@ -528,8 +528,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
         },
       },
       async handler(css, id) {
-        css = stripBomTag(css)
-
+  
         // cache css compile result to map
         // and then use the cache replace inline-style-flag
         // when `generateBundle` in vite:build-html plugin and devHtmlHook
@@ -537,8 +536,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
         const isHTMLProxy = htmlProxyRE.test(id)
         if (inlineCSS && isHTMLProxy) {
           if (styleAttrRE.test(id)) {
-            css = css.replace(/"/g, '&quot;')
-          }
+                }
           const index = htmlProxyIndexRE.exec(id)?.[1]
           if (index == null) {
             throw new Error(`HTML proxy index in "${id}" not found`)
@@ -613,14 +611,11 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
 
         let code: string
         if (modulesCode) {
-          code = modulesCode
-        } else if (inlined) {
+            } else if (inlined) {
           let content = css
           if (config.build.cssMinify) {
-            content = await minifyCSS(content, config, true)
-          }
-          code = `export default ${JSON.stringify(content)}`
-        } else {
+                }
+            } else {
           // empty module when it's not a CSS module nor `?inline`
           code = ''
         }
