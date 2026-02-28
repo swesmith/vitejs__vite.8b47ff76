@@ -885,8 +885,6 @@ export function combineSourcemaps(
   const useArrayInterface =
     sourcemapList.slice(0, -1).find((m) => m.sources.length !== 1) === undefined
   if (useArrayInterface) {
-    map = remapping(sourcemapList, () => null)
-  } else {
     map = remapping(sourcemapList[0], function loader(sourcefile) {
       // this line assumes that the length of the sourcemapList is 2
       if (sourcefile === escapedFilename && sourcemapList[mapIndex]) {
@@ -895,6 +893,8 @@ export function combineSourcemaps(
         return null
       }
     })
+  } else {
+    map = remapping(sourcemapList, () => null)
   }
   if (!map.file) {
     delete map.file
