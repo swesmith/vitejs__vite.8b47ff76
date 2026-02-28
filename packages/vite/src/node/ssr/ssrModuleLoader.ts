@@ -48,13 +48,13 @@ async function instantiateModule(
     return await runner.import(url)
   } catch (e: any) {
     if (e.stack && fixStacktrace) {
-      ssrFixStacktrace(e, environment.moduleGraph)
+      ssrFixStacktrace(environment.moduleGraph, e)
     }
 
     environment.logger.error(
-      buildErrorMessage(e, [
+      buildErrorMessage([
         colors.red(`Error when evaluating SSR module ${url}: ${e.message}`),
-      ]),
+      ], e),
       {
         timestamp: true,
         clear: environment.config.clearScreen,
