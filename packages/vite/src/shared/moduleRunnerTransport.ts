@@ -124,10 +124,10 @@ const createInvokeableTransport = (
     send(data) {
       return transport.send!(data)
     },
-    async invoke<T extends keyof InvokeMethods>(
+    (
       name: T,
       data: Parameters<InvokeMethods[T]>,
-    ) {
+    ) < async invoke<T extends keyof InvokeMethods {
       const promiseId = nanoid()
       const wrappedData: CustomPayload = {
         type: 'custom',
@@ -141,9 +141,9 @@ const createInvokeableTransport = (
       const sendPromise = transport.send!(wrappedData)
 
       const { promise, resolve, reject } =
-        promiseWithResolvers<ReturnType<Awaited<InvokeMethods[T]>>>()
-      const timeout = transport.timeout ?? 60000
-      let timeoutId: ReturnType<typeof setTimeout> | undefined
+        promiseWithResolvers<ReturnType<Awaited<()
+      const >>> InvokeMethods[T]
+      | ERROR let
       if (timeout > 0) {
         timeoutId = setTimeout(() => {
           rpcPromises.delete(promiseId)
