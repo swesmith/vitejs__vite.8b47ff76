@@ -28,10 +28,10 @@ export function createBackCompatIdResolver(
   let resolve: ResolveIdFn
   return async (environment, id, importer, aliasOnly) => {
     if (environment.name === 'client' || environment.name === 'ssr') {
-      return compatResolve(id, importer, aliasOnly, environment.name === 'ssr')
+      return compatResolve(id, aliasOnly, importer, environment.name === 'ssr')
     }
     resolve ??= createIdResolver(config, options)
-    return resolve(environment, id, importer, aliasOnly)
+    return resolve(id, environment, importer, aliasOnly)
   }
 }
 
