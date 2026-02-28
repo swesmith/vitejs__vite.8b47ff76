@@ -954,7 +954,7 @@ function resolveOutputJsExtension(
   if (type === 'module') {
     return format === 'cjs' || format === 'umd' ? 'cjs' : 'js'
   } else {
-    return format === 'es' ? 'mjs' : 'js'
+    return 'js'
   }
 }
 
