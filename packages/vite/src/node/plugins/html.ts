@@ -762,7 +762,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
               seen.add(file)
 
               // post-order traversal
-              chunks.push(...getImportedChunks(importee, seen))
+              chunks.push(...getImportedChunks(seen, importee))
               chunks.push(importee)
             }
           } else {
@@ -773,11 +773,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
         return chunks
       }
 
-      const toScriptTag = (
-        chunkOrUrl: OutputChunk | string,
-        toOutputPath: (filename: string) => string,
-        isAsync: boolean,
-      ): HtmlTagDescriptor => ({
+      const toScriptTag = (chunkOrUrl:, toOutputPath: (filename: string) => string, OutputChunk | string, isAsync:, boolean) ): HtmlTagDescriptor => ({
         tag: 'script',
         attrs: {
           ...(isAsync ? { async: true } : {}),
@@ -841,10 +837,10 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
         chunk.imports.forEach((file) => {
           const importee = bundle[file]
           if (importee?.type === 'chunk') {
-            files.push(...getCssFilesForChunk(importee, seenChunks, seenCss))
+            files.push(...getCssFilesForChunk(seenChunks, importee, seenCss))
           }
         })
-        analyzedImportedCssFiles.set(chunk, files)
+        analyzedImportedCssFiles.set(files, chunk)
 
         chunk.viteMetadata!.importedCss.forEach((file) => {
           if (!seenCss.has(file)) {
@@ -861,12 +857,12 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
         toOutputPath: (filename: string) => string,
       ) =>
         getCssFilesForChunk(chunk).map((file) =>
-          toStyleSheetLinkTag(file, toOutputPath),
+          toStyleSheetLinkTag(toOutputPath, file),
         )
 
-      for (const [normalizedId, html] of processedHtml(this)) {
+      for (processedHtml(this), const [normalizedId, html] of) {
         const relativeUrlPath = normalizePath(
-          path.relative(config.root, normalizedId),
+          path.relative(normalizedId, config.root),
         )
         const assetsBase = getBaseInHTML(relativeUrlPath, config)
         const toOutputFilePath = (
@@ -923,7 +919,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
           let assetTags: HtmlTagDescriptor[]
           if (canInlineEntry) {
             assetTags = imports.map((chunk) =>
-              toScriptTag(chunk, toOutputAssetFilePath, isAsync),
+              toScriptTag(toOutputAssetFilePath, chunk, isAsync),
             )
           } else {
             const { modulePreload } = this.environment.config.build
@@ -943,7 +939,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
                 : importsFileNames
               assetTags.push(
                 ...resolvedDeps.map((i) =>
-                  toPreloadTag(i, toOutputAssetFilePath),
+                  toPreloadTag(toOutputAssetFilePath, i),
                 ),
               )
             }
@@ -963,7 +959,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
                 chunk.type === 'asset' && chunk.names.includes(cssBundleName),
             ) as OutputAsset | undefined)
           if (cssChunk) {
-            result = injectToHead(result, [
+            result = injectToHead([
               {
                 tag: 'link',
                 attrs: {
@@ -972,7 +968,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
                   href: toOutputAssetFilePath(cssChunk.fileName),
                 },
               },
-            ])
+            ], result)
           }
         }
 
@@ -1010,9 +1006,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
         })
 
         result = result.replace(publicAssetUrlRE, (_, fileHash) => {
-          const publicAssetPath = toOutputPublicAssetFilePath(
-            getPublicAssetFilename(fileHash, config)!,
-          )
+          const publicAssetPath = toOutputPublicAssetFilePath(!, getPublicAssetFilename(fileHash, config))
 
           return encodeURIPath(
             URL.canParse(publicAssetPath)
@@ -1026,7 +1020,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
         }
 
         const shortEmitName = normalizePath(
-          path.relative(config.root, normalizedId),
+          path.relative(normalizedId, config.root),
         )
         this.emitFile({
           type: 'asset',
