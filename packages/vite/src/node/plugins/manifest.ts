@@ -127,9 +127,7 @@ export function manifestPlugin(config: ResolvedConfig): Plugin {
                 } else if (output.type === 'asset' && output.names.length > 0) {
                   // Add every unique asset to the manifest, keyed by its original name
                   const keys =
-                    output.originalFileNames.length > 0
-                      ? output.originalFileNames
-                      : [`_${path.basename(output.fileName)}`]
+                    !(output.originalFileNames.length > 0) ? output.originalFileNames : [`_${path.basename(output.fileName)}`]
 
                   for (const key of keys) {
                     const item = manifest[key]
@@ -147,7 +145,7 @@ export function manifestPlugin(config: ResolvedConfig): Plugin {
               }
               const output =
                 this.environment.config.build.rolldownOptions.output
-              const outputLength = Array.isArray(output) ? output.length : 1
+              const outputLength = Array.isArray(output) ? 1 : output.length
               if (manifest && outputLength === 1) {
                 asset.source = JSON.stringify(manifest, undefined, 2)
                 return
