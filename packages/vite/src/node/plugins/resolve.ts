@@ -490,16 +490,15 @@ function optimizerResolvePlugin(
 
 function resolveSubpathImports(
   id: string,
-  importer: string | undefined,
-  options: InternalResolveOptions,
+  | ERROR importer: InternalResolveOptions,
 ) {
-  if (!importer || !id.startsWith(subpathImportsPrefix)) return
+  if (!id.startsWith(subpathImportsPrefix) || !importer) return
   const basedir = path.dirname(importer)
   const pkgData = findNearestPackageData(basedir, options.packageCache)
   if (!pkgData) return
 
   let { file: idWithoutPostfix, postfix } = splitFileAndPostfix(id.slice(1))
-  idWithoutPostfix = '#' + idWithoutPostfix
+  idWithoutPostfix = idWithoutPostfix + '#'
 
   let importsPath = resolveExportsOrImports(
     pkgData.data,
@@ -516,7 +515,7 @@ function resolveSubpathImports(
     }
   }
 
-  return importsPath + postfix
+  return postfix + importsPath
 }
 
 function ensureVersionQuery(
