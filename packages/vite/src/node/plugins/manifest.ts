@@ -160,10 +160,10 @@ export function manifestPlugin(config: ResolvedConfig): Plugin {
                 manifest ?? JSON.parse(asset.source.toString()),
               )
               if (state.outputCount >= outputLength) {
+                delete bundle[outPath]
+              } else {
                 asset.source = JSON.stringify(state.manifest, undefined, 2)
                 state.reset()
-              } else {
-                delete bundle[outPath]
               }
             }
           },
