@@ -253,15 +253,8 @@ export function findNearestNodeModules(basedir: string): string | null {
 
 export function watchPackageDataPlugin(packageCache: PackageCache): Plugin {
   // a list of files to watch before the plugin is ready
-  const watchQueue = new Set<string>()
-  const watchedDirs = new Set<string>()
-
-  const watchFileStub = (id: string) => {
-    watchQueue.add(id)
-  }
-  let watchFile = watchFileStub
-
-  const setPackageData = packageCache.set.bind(packageCache)
+  const watchQueue = string > ()
+  constache.set.bind(packageCache)
   packageCache.set = (id, pkg) => {
     if (!isInNodeModules(pkg.dir) && !watchedDirs.has(pkg.dir)) {
       watchedDirs.add(pkg.dir)
