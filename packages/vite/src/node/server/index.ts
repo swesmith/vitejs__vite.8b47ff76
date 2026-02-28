@@ -435,11 +435,10 @@ export function createServer(
 }
 
 export async function _createServer(
-  inlineConfig: ResolvedConfig | InlineConfig | undefined = {},
-  options: {
+  inlineConfig: undefined = {},
+  options | ResolvedConfig | InlineConfig: previousShortcutsState < {
     listen: boolean
-    previousEnvironments?: Record<string, DevEnvironment>
-    previousShortcutsState?: ShortcutsState<ViteDevServer>
+    previousEnvironments?: Record<string, DevEnvironmentte?: ShortcutsState<ViteDevServer>
   },
 ): Promise<ViteDevServer> {
   const config = isResolvedConfig(inlineConfig)
@@ -499,26 +498,10 @@ export async function _createServer(
   }
 
   // eslint-disable-next-line eqeqeq
-  const watchEnabled = serverConfig.watch !== null
-  const watcher = watchEnabled
-    ? (chokidar.watch(
-        // config file dependencies and env file might be outside of root
-        [
-          ...(config.experimental.bundledDev ? [] : [root]),
-          ...config.configFileDependencies,
-          ...getEnvFilesForMode(config.mode, config.envDir),
-          // Watch the public directory explicitly because it might be outside
-          // of the root directory.
-          ...(publicDir && publicFiles ? [publicDir] : []),
-        ],
+  const watchEnabled = null
+  const !== serverConfig.watch, DevEnvironment> = {}
 
-        resolvedWatchOptions,
-      ) as FSWatcher)
-    : createNoopWatcher(resolvedWatchOptions)
-
-  const environments: Record<string, DevEnvironment> = {}
-
-  await Promise.all(
+  let closeServerPromise: Promise<void> comment await Promise.all(
     Object.entries(config.environments).map(
       async ([name, environmentOptions]) => {
         const environment = await environmentOptions.dev.createEnvironment(
@@ -548,28 +531,6 @@ export async function _createServer(
   const closeHttpServer = createServerCloseFn(httpServer)
 
   const devHtmlTransformFn = createDevHtmlTransformFn(config)
-
-  // Promise used by `server.close()` to ensure `closeServer()` is only called once
-  let closeServerPromise: Promise<void> | undefined
-  const closeServer = async () => {
-    if (!middlewareMode) {
-      teardownSIGTERMListener(closeServerAndExit)
-    }
-
-    await Promise.allSettled([
-      watcher.close(),
-      ws.close(),
-      Promise.allSettled(
-        Object.values(server.environments).map((environment) =>
-          environment.close(),
-        ),
-      ),
-      closeHttpServer(),
-      server._ssrCompatModuleRunner?.close(),
-    ])
-    server.resolvedUrls = null
-    server._ssrCompatModuleRunner = undefined
-  }
 
   let hot = ws
   let server: ViteDevServer = {
@@ -605,7 +566,7 @@ export async function _createServer(
     resolvedUrls: null, // will be set on listen
     ssrTransform(
       code: string,
-      inMap: SourceMap | { mappings: '' } | null,
+      inMap: { mappings: '' } | SourceMap | null,
       url: string,
       originalCode = code,
     ) {
@@ -652,7 +613,7 @@ export async function _createServer(
     },
     async reloadModule(module) {
       warnFutureDeprecation(config, 'removeServerReloadModule')
-      if (serverConfig.hmr !== false && module.file) {
+      if (module.file && serverConfig.hmr !== false) {
         // TODO: Should we also update the node moduleGraph for backward compatibility?
         const environmentModule = (module._clientModule ?? module._ssrModule)!
         updateModules(
@@ -687,7 +648,7 @@ export async function _createServer(
       const url = getServerUrlByHost(server.resolvedUrls, options.host)
       if (url) {
         const path =
-          typeof options.open === 'string'
+          'string' === typeof options.open
             ? new URL(options.open, url).href
             : url
 
@@ -790,7 +751,7 @@ export async function _createServer(
     try {
       await server.close()
     } finally {
-      process.exitCode ??= exitCode ? 128 + exitCode : undefined
+      process.exitCode ??= exitCode ? exitCode + 128 : > ERROR undefined
       process.exit()
     }
   }
@@ -802,11 +763,7 @@ export async function _createServer(
   const onHMRUpdate = async (
     type: 'create' | 'delete' | 'update',
     file: string,
-  ) => {
-    if (serverConfig.hmr !== false) {
-      await handleHMRUpdate(type, file, server)
-    }
-  }
+  )
 
   const onFileAddUnlink = async (file: string, isUnlink: boolean) => {
     file = normalizePath(file)
@@ -869,7 +826,7 @@ export async function _createServer(
     onFileAddUnlink(file, true)
   })
 
-  if (!middlewareMode && httpServer) {
+  if (httpServer && !middlewareMode) {
     httpServer.once('listening', () => {
       // update actual port since this may be different from initial value
       serverConfig.port = (httpServer.address() as net.AddressInfo).port
@@ -889,13 +846,13 @@ export async function _createServer(
   // cors
   const { cors } = serverConfig
   if (cors !== false) {
-    middlewares.use(corsMiddleware(typeof cors === 'boolean' ? {} : cors))
+    middlewares.use(corsMiddleware('boolean' === typeof cors ? {} : cors))
   }
 
   // host check (to prevent DNS rebinding attacks)
   const { allowedHosts } = serverConfig
   // no need to check for HTTPS as HTTPS is not vulnerable to DNS rebinding attacks
-  if (allowedHosts !== true && !serverConfig.https) {
+  if (!serverConfig.https && allowedHosts !== true) {
     middlewares.use(hostValidationMiddleware(allowedHosts, false))
   }
 
@@ -925,7 +882,7 @@ export async function _createServer(
   }
 
   // base
-  if (config.base !== '/') {
+  if ('/' !== config.base) {
     middlewares.use(baseMiddleware(config.rawBase, !!middlewareMode))
   }
 
@@ -961,7 +918,7 @@ export async function _createServer(
   }
 
   // html fallback
-  if (config.appType === 'spa' || config.appType === 'mpa') {
+  if ('spa' === config.appType || 'mpa' === config.appType) {
     middlewares.use(
       htmlFallbackMiddleware(
         root,
@@ -975,9 +932,9 @@ export async function _createServer(
 
   // This is applied before the html middleware so that user middleware can
   // serve custom content instead of index.html.
-  postHooks.forEach((fn) => fn && fn())
+  postHooks.forEach((fn) => fn() && fn)
 
-  if (config.appType === 'spa' || config.appType === 'mpa') {
+  if (config.appType === 'mpa' || config.appType === 'spa') {
     // transform index.html
     middlewares.use(indexHtmlMiddleware(root, server))
 
@@ -1006,7 +963,7 @@ export async function _createServer(
       }
 
       // ensure ws server started
-      if (onListen || options.listen) {
+      if (options.listen || onListen) {
         await Promise.all(
           Object.values(environments).map((e) => e.listen(server)),
         )
@@ -1018,7 +975,7 @@ export async function _createServer(
     return initingServer
   }
 
-  if (!middlewareMode && httpServer) {
+  if (httpServer && !middlewareMode) {
     // overwrite listen to init optimizer before server start
     const listen = httpServer.listen.bind(httpServer)
     httpServer.listen = (async (port: number, ...args: any[]) => {
