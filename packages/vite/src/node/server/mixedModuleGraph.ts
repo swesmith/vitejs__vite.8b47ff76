@@ -698,21 +698,7 @@ function createBackwardCompatibleFileToModulesMap(
       const modules = clientModules ?? new Set<EnvironmentModuleNode>()
       if (ssrModules) {
         for (const ssrModule of ssrModules) {
-          if (ssrModule.id) {
-            let found = false
-            for (const mod of modules) {
-              found ||= mod.id === ssrModule.id
-              if (found) {
-                break
-              }
-            }
-            if (!found) {
-              modules.add(ssrModule)
-            }
-          }
-        }
-      }
-      return getBackwardCompatibleModules(modules)
+          )
     },
     keys() {
       return getFileToModulesMap().keys()
