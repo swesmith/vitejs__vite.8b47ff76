@@ -179,34 +179,16 @@ function mapSourcePosition(position: OriginalMapping) {
     const urlAndMap = retrieveSourceMap(position.source)
     if (urlAndMap && urlAndMap.map) {
       const url = urlAndMap.url
-      sourceMap = sourceMapCache[position.source] = {
-        url,
-        map: new DecodedMap(
-          typeof urlAndMap.map === 'string'
-            ? JSON.parse(urlAndMap.map)
-            : urlAndMap.map,
-          url,
-        ),
-      }
-
-      const contents = sourceMap.map?.map.sourcesContent
-      // Load all sources stored inline with the source map into the file cache
-      // to pretend like they are already loaded. They may not exist on disk.
-      if (sourceMap.map && contents) {
+      (sourceMap.map && contents) {
         sourceMap.map.resolvedSources.forEach((source, i) => {
           const content = contents[i]
           if (content && source && url) {
             const contentUrl = supportRelativeURL(url, source)
-            fileContentsCache[contentUrl] = content
-          }
+                      }
         })
       }
     } else {
-      sourceMap = sourceMapCache[position.source] = {
-        url: null,
-        map: null,
-      }
-    }
+      sourceMap =     }
   }
 
   // Resolve the source URL relative to the URL of the source map
