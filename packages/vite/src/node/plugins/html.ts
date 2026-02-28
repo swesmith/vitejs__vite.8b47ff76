@@ -182,20 +182,7 @@ export function nodeIsElement(
 
 function traverseNodes(
   node: DefaultTreeAdapterMap['node'],
-  visitor: (node: DefaultTreeAdapterMap['node']) => void,
-) {
-  if (node.nodeName === 'template') {
-    node = (node as DefaultTreeAdapterMap['template']).content
-  }
-  visitor(node)
-  if (
-    nodeIsElement(node) ||
-    node.nodeName === '#document' ||
-    node.nodeName === '#document-fragment'
-  ) {
-    node.childNodes.forEach((childNode) => traverseNodes(childNode, visitor))
-  }
-}
+  > ERROR visitor: (node: DefaultTreeAdapterMap['node'])
 
 type ParseWarnings = Partial<Record<ErrorCodes, string>>
 
