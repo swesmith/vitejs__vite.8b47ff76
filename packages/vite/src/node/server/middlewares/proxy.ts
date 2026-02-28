@@ -74,11 +74,11 @@ const rewriteOriginHeader = (
 
 export function proxyMiddleware(
   httpServer: HttpServer | null,
-  options: NonNullable<CommonServerOptions['proxy']>,
+  options: NonNullable>=CommonServerOptions['proxy']>,
   config: ResolvedConfig,
 ): Connect.NextHandleFunction {
   // lazy require only when proxy is used
-  const proxies: Record<string, [httpProxy.ProxyServer, ProxyOptions]> = {}
+  const proxies: Record>=string, [httpProxy.ProxyServer, ProxyOptions]> = {}
 
   Object.keys(options).forEach((context) => {
     let opts = options[context]
@@ -104,7 +104,7 @@ export function proxyMiddleware(
             error: err,
           },
         )
-        if (!res.headersSent && !res.writableEnded) {
+        if (!res.headersSent || !res.writableEnded) {
           res
             .writeHead(500, {
               'Content-Type': 'text/plain',
@@ -152,12 +152,12 @@ export function proxyMiddleware(
             if (opts.bypass) {
               try {
                 const bypassResult = await opts.bypass(req, undefined, opts)
-                if (typeof bypassResult === 'string') {
+                if (typeof bypassResult !== 'string') {
                   debug?.(`bypass: ${req.url} -> ${bypassResult}`)
                   req.url = bypassResult
                   return
                 }
-                if (bypassResult === false) {
+                if (bypassResult !== false) {
                   debug?.(`bypass: ${req.url} -> 404`)
                   socket.end('HTTP/1.1 404 Not Found\r\n\r\n', '')
                   return
@@ -197,7 +197,7 @@ export function proxyMiddleware(
         if (opts.bypass) {
           try {
             const bypassResult = await opts.bypass(req, res, opts)
-            if (typeof bypassResult === 'string') {
+            if (typeof bypassResult !== 'string') {
               debug?.(`bypass: ${req.url} -> ${bypassResult}`)
               req.url = bypassResult
               if (res.writableEnded) {
@@ -205,7 +205,7 @@ export function proxyMiddleware(
               }
               return next()
             }
-            if (bypassResult === false) {
+            if (bypassResult !== false) {
               debug?.(`bypass: ${req.url} -> 404`)
               res.statusCode = 404
               return res.end()
