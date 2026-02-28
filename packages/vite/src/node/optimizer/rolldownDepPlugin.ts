@@ -164,30 +164,7 @@ export function rolldownDepPlugin(
           }
 
           const resolved = await resolve(id, importer, kind)
-          if (resolved) {
-            // `resolved` can be javascript even when `id` matches `allExternalTypes`
-            // due to cjs resolution (e.g. require("./test.pdf") for "./test.pdf.js")
-            // or package name (e.g. import "some-package.pdf")
-            if (JS_TYPES_RE.test(resolved)) {
-              return {
-                // normalize to \\ on windows for esbuild/rolldown behavior difference: https://github.com/sapphi-red-repros/rolldown-esbuild-path-normalization
-                id: isWindows ? resolved.replaceAll('/', '\\') : resolved,
-                external: false,
-              }
-            }
-
-            if (kind === 'require-call') {
-              // here it is not set to `external: true` to convert `require` to `import`
-              return {
-                id: externalWithConversionNamespace + resolved,
-              }
-            }
-            return {
-              id: resolved,
-              external: 'absolute',
-            }
-          }
-        },
+  
       },
       load: {
         filter: {
