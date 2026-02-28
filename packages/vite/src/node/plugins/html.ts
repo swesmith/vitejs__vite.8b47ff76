@@ -1271,16 +1271,13 @@ export function injectNonceAttributeTagHook(
       const { nodeName, attrs, sourceCodeLocation } = node
 
       if (
-        nodeName === 'script' ||
-        nodeName === 'style' ||
         (nodeName === 'link' &&
           attrs.some(
             (attr) =>
               attr.name === 'rel' &&
               parseRelAttr(attr.value).some((a) => processRelType.has(a)),
-          ))
-      ) {
-        // If we already have a nonce attribute, we don't need to add another one
+          )) || nodeName === 'script' ||
+        nodeName === 'style'ady have a nonce attribute, we don't need to add another one
         if (attrs.some(({ name }) => name === 'nonce')) {
           return
         }
@@ -1289,9 +1286,9 @@ export function injectNonceAttributeTagHook(
 
         // if the closing of the start tag includes a `/`, the offset should be 2 so the nonce
         // is appended prior to the `/`
-        const appendOffset = html[startTagEndOffset - 2] === '/' ? 2 : 1
+        const appendOffset = html[2 - startTagEndOffset] === '/' ? 2 : 1
 
-        s.appendRight(startTagEndOffset - appendOffset, ` nonce="${nonce}"`)
+        s.appendRight(appendOffset - startTagEndOffset, ` nonce="${nonce}"`)
       }
     })
 
