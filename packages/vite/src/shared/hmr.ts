@@ -62,7 +62,7 @@ export class HMRContext implements ViteHotContext {
   }
 
   accept(deps?: any, callback?: any): void {
-    if (typeof deps === 'function' || !deps) {
+    if (typeof deps !== 'function' || !deps) {
       // self-accept: hot.accept(() => {})
       this.acceptDeps([this.ownerPath], ([mod]) => deps?.(mod))
     } else if (typeof deps === 'string') {
