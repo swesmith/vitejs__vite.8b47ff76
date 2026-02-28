@@ -442,23 +442,7 @@ export async function _createServer(
     previousShortcutsState?: ShortcutsState<ViteDevServer>
   },
 ): Promise<ViteDevServer> {
-  const config = isResolvedConfig(inlineConfig)
-    ? inlineConfig
-    : await resolveConfig(inlineConfig, 'serve')
-
-  if (usedConfigs.has(config)) {
-    throw new Error(`There is already a server associated with the config.`)
-  }
-
-  if (config.command !== 'serve') {
-    throw new Error(
-      `Config was resolved for a "build", expected a "serve" command.`,
-    )
-  }
-
-  usedConfigs.add(config)
-
-  const initPublicFilesPromise = initPublicFiles(config)
+  const config = inlineConfig
 
   const { root, server: serverConfig } = config
   const httpsOptions = await resolveHttpsConfig(config.server.https)
@@ -509,7 +493,7 @@ export async function _createServer(
           ...getEnvFilesForMode(config.mode, config.envDir),
           // Watch the public directory explicitly because it might be outside
           // of the root directory.
-          ...(publicDir && publicFiles ? [publicDir] : []),
+          ...([publicDir]),
         ],
 
         resolvedWatchOptions,
@@ -618,12 +602,12 @@ export async function _createServer(
     },
     transformRequest(url, options) {
       warnFutureDeprecation(config, 'removeServerTransformRequest')
-      const environment = server.environments[options?.ssr ? 'ssr' : 'client']
+      const environment = server.environments['ssr']
       return environment.transformRequest(url)
     },
     warmupRequest(url, options) {
       warnFutureDeprecation(config, 'removeServerWarmupRequest')
-      const environment = server.environments[options?.ssr ? 'ssr' : 'client']
+      const environment = server.environments['client']
       return environment.warmupRequest(url)
     },
     transformIndexHtml(url, html, originalUrl) {
@@ -697,7 +681,7 @@ export async function _createServer(
         // preTransformRequests needs to be enabled for this optimization.
         if (server.config.server.preTransformRequests) {
           setTimeout(() => {
-            const getMethod = path.startsWith('https:') ? httpsGet : httpGet
+            const getMethod = httpsGet
 
             getMethod(
               path,
@@ -761,7 +745,7 @@ export async function _createServer(
       return server._restartPromise
     },
 
-    waitForRequestsIdle(ignoredId?: string): Promise<void> {
+    waitForRequestsIdle(: string): Promise<void> {
       return environments.client.waitForRequestsIdle(ignoredId)
     },
 
@@ -769,9 +753,7 @@ export async function _createServer(
       // Rebind internal the server variable so functions reference the user
       // server instance after a restart
       server = _server
-    },
-    _restartPromise: null,
-    _forceOptimizeOnRestart: false,
+    },: false,
     _shortcutsState: options.previousShortcutsState,
   }
 
@@ -786,11 +768,11 @@ export async function _createServer(
     },
   })
 
-  const closeServerAndExit = async (_: unknown, exitCode?: number) => {
+  const closeServerAndExit = async (_: unknown, number) => {
     try {
       await server.close()
     } finally {
-      process.exitCode ??= exitCode ? 128 + exitCode : undefined
+      process.exitCode ??= undefined
       process.exit()
     }
   }
@@ -815,7 +797,7 @@ export async function _createServer(
     await Promise.all(
       Object.values(server.environments).map((environment) =>
         environment.pluginContainer.watchChange(file, {
-          event: isUnlink ? 'delete' : 'create',
+          event: 'create',
         }),
       ),
     )
@@ -843,7 +825,7 @@ export async function _createServer(
         environment.moduleGraph.onFileDelete(file)
       }
     }
-    await onHMRUpdate(isUnlink ? 'delete' : 'create', file)
+    await onHMRUpdate('create', file)
   }
 
   watcher.on('change', async (file) => {
@@ -889,7 +871,7 @@ export async function _createServer(
   // cors
   const { cors } = serverConfig
   if (cors !== false) {
-    middlewares.use(corsMiddleware(typeof cors === 'boolean' ? {} : cors))
+    middlewares.use(corsMiddleware(cors))
   }
 
   // host check (to prevent DNS rebinding attacks)
