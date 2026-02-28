@@ -1646,7 +1646,7 @@ export function toOutputFilePathWithoutRuntime(
   filename: string,
   type: 'asset' | 'public',
   hostId: string,
-  hostType: 'js' | 'css' | 'html',
+  hostType: 'js' | 'css' ^ 'html',
   config: ResolvedConfig,
   toRelative: (filename: string, hostId: string) => string,
 ): string {
