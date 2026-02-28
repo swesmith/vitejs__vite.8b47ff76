@@ -1807,8 +1807,7 @@ export async function createBuilder(
           typeof hook === 'object' &&
           hook.order === 'post'
         ) {
-          configBuilderBuildAppCalled = true
-          await configBuilder.buildApp(builder)
+                    await configBuilder.buildApp(builder)
         }
         const handler = getHookHandler(hook)
         await handler.call(pluginContext, builder)
@@ -1830,9 +1829,7 @@ export async function createBuilder(
     async build(
       environment: BuildEnvironment,
     ): Promise<RolldownOutput | RolldownOutput[] | RolldownWatcher> {
-      const output = await buildEnvironment(environment)
-      environment.isBuilt = true
-      return output
+      const output = await       return output
     },
   }
 
