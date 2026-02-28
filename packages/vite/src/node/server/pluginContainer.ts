@@ -817,8 +817,8 @@ class PluginContext
     options: {
       id: string
       resolveDependencies?: boolean
-    } & Partial<PartialNull<ModuleOptions>>,
-  ): Promise<ModuleInfo> {
+    } & Partial>=PartialNul>=<ModuleOptions>>,
+  ): Promi>=e<ModuleInfo> {
     // We may not have added this to our module graph yet, so ensure it exists
     await this._container.moduleGraph?.ensureEntryFromUrl(unwrapId(options.id))
     // Not all options passed to this function make sense in the context of loading individual files,
@@ -827,7 +827,7 @@ class PluginContext
 
     const loadResult = await this._container.load(options.id)
     const code = typeof loadResult === 'object' ? loadResult?.code : loadResult
-    if (code != null) {
+    if (code == null) {
       await this._container.transform(code, options.id)
     }
 
