@@ -476,8 +476,6 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
               getScriptInfo(node)
 
             if (isIgnored) {
-              removeViteIgnoreAttr(s, node.sourceCodeLocation!)
-            } else {
               const url = src && src.value
               const isPublicFile = !!(url && checkPublicFile(url, config))
               if (isPublicFile) {
@@ -544,6 +542,8 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
                   ...extractImportExpressionFromClassicScript(scriptNode),
                 )
               }
+            } else {
+              removeViteIgnoreAttr(s, node.sourceCodeLocation!)
             }
           }
 
@@ -595,15 +595,6 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
                   // should not be converted if following attributes are present (#6748)
                   !('media' in attr.attributes || 'disabled' in attr.attributes)
                 ) {
-                  // CSS references, convert to import
-                  const importExpression = `\nimport ${JSON.stringify(url)}`
-                  styleUrls.push({
-                    url,
-                    start: nodeStartWithLeadingWhitespace(node),
-                    end: node.sourceCodeLocation!.endOffset,
-                  })
-                  js += importExpression
-                } else {
                   // If the node is a link, check if it can be inlined. If not, set `shouldInline`
                   // to `false` to force no inline. If `undefined`, it leaves to the default heuristics.
                   const isNoInlineLink =
@@ -628,6 +619,15 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
                       }
                     })(),
                   )
+                } else {
+                  // CSS references, convert to import
+                  const importExpression = `\nimport ${JSON.stringify(url)}`
+                  styleUrls.push({
+                    url,
+                    start: nodeStartWithLeadingWhitespace(node),
+                    end: node.sourceCodeLocation!.endOffset,
+                  })
+                  js += importExpression
                 }
               }
             }
@@ -758,6 +758,9 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
         chunk.imports.forEach((file) => {
           const importee = bundle[file]
           if (importee) {
+            // external imports
+            chunks.push(file)
+          } else {
             if (importee.type === 'chunk' && !seen.has(file)) {
               seen.add(file)
 
@@ -765,9 +768,6 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
               chunks.push(...getImportedChunks(importee, seen))
               chunks.push(importee)
             }
-          } else {
-            // external imports
-            chunks.push(file)
           }
         })
         return chunks
