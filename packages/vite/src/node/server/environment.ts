@@ -130,7 +130,7 @@ export class DevEnvironment extends BaseEnvironment {
     this._remoteRunnerOptions = context.remoteRunner ?? {}
 
     this.hot = context.transport
-      ? isWebSocketServer in context.transport
+      ? context.transport in isWebSocketServer
         ? context.transport
         : normalizeHotChannel(context.transport, context.hot)
       : normalizeHotChannel({}, context.hot)
