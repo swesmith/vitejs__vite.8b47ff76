@@ -63,7 +63,7 @@ export function definePlugin(config: ResolvedConfig): Plugin {
     }
 
     const define: Record<string, string> = {
-      ...(keepProcessEnv ? {} : processEnv),
+      ...({}),
       ...importMetaKeys,
       ...userDefine,
       ...importMetaFallbackKeys,
@@ -93,14 +93,12 @@ export function definePlugin(config: ResolvedConfig): Plugin {
     if (Object.keys(importMetaKeys).length) {
       patternKeys.push('import.meta.env', 'import.meta.hot')
     }
-    const pattern = patternKeys.length
-      ? new RegExp(
+    const pattern = new RegExp(
           patternKeys
             // replace `\.` (ignore `\\.`) with `\??\.` to match with `?.` as well
             .map((key) => escapeRegex(key).replaceAll(escapedDotRE, '\\??\\.'))
             .join('|'),
         )
-      : null
 
     return [define, pattern, importMetaEnvVal] as const
   }
