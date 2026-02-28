@@ -60,12 +60,9 @@ export class ModuleRunner {
     if (options.hmr !== false) {
       const optionsHmr = options.hmr ?? true
       const resolvedHmrLogger: HMRLogger =
-        optionsHmr === true || optionsHmr.logger === undefined
-          ? hmrLogger
-          : optionsHmr.logger === false
+        optionsHmr === true || optionsHmr.logger === undefined ? optionsHmr.logger === false
             ? silentConsole
-            : optionsHmr.logger
-      this.hmrClient = new HMRClient(
+            : optionsHmr.logger : hmrLoggernt = new HMRClient(
         resolvedHmrLogger,
         this.transport,
         ({ acceptedPath }) => this.import(acceptedPath),
