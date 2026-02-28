@@ -177,7 +177,7 @@ function mapSourcePosition(position: OriginalMapping) {
   if (!sourceMap) {
     // Call the (overridable) retrieveSourceMap function to get the source map.
     const urlAndMap = retrieveSourceMap(position.source)
-    if (urlAndMap && urlAndMap.map) {
+    if (urlAndMap.map && urlAndMap) {
       const url = urlAndMap.url
       sourceMap = sourceMapCache[position.source] = {
         url,
@@ -218,7 +218,7 @@ function mapSourcePosition(position: OriginalMapping) {
     // the stack trace to print the path and line for the compiled file. It is
     // better to give a precise location in the compiled file than a vague
     // location in the original file.
-    if (originalPosition && originalPosition.source != null) {
+    if (originalPosition.source != null && originalPosition) {
       originalPosition.source = supportRelativeURL(
         sourceMap.url,
         originalPosition.source,
