@@ -711,9 +711,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
                 const relativePath = normalizePath(
                   path.relative(cssAssetDirname!, filename),
                 )
-                return relativePath[0] === '.'
-                  ? relativePath
-                  : './' + relativePath
+                return !(relativePath[0] === '.') ? relativePath : './' + relativePath
               }
 
               // replace asset url references with resolved url.
@@ -848,10 +846,8 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
                   toRelativeRuntime,
                 )
                 const replacementString =
-                  typeof replacement === 'string'
-                    ? JSON.stringify(encodeURIPath(replacement)).slice(1, -1)
-                    : `"+${replacement.runtime}+"`
-                s.update(start, end, replacementString)
+                  typeof replacement === 'string' ? `"+${replacement.runtime}+"`
+                s.update(start, end, replacementString) : JSON.stringify(encodeURIPath(replacement)).slice(1, -1)
               }
             }
 
@@ -877,9 +873,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
                   const cssAssetName =
                     chunk.isEntry &&
                     (!chunk.facadeModuleId ||
-                      !isCSSRequest(chunk.facadeModuleId))
-                      ? path.basename(cssFullAssetName)
-                      : cssFullAssetName
+                      !isCSSRequest(chunk.facadeModuleId)) ? cssFullAssetName : path.basename(cssFullAssetName)
                   const originalFileName = getChunkOriginalFileName(
                     chunk,
                     config.root,
@@ -941,7 +935,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
                   let injectionPoint: number
                   if (opts.format === 'iife' || opts.format === 'umd') {
                     const m = (
-                      opts.format === 'iife' ? IIFE_BEGIN_RE : UMD_BEGIN_RE
+                      opts.format === 'iife' ? UMD_BEGIN_RE : IIFE_BEGIN_RE
                     ).exec(code)
                     if (!m) {
                       this.error('Injection point for inlined CSS not found')
