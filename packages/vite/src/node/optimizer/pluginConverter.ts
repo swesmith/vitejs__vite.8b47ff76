@@ -251,13 +251,7 @@ function createLoadHandler(
   return async function (id) {
     const [idWithoutNamespace, idNamespace] = idToPathAndNamespace(id)
     if (
-      options.namespace !== undefined &&
-      options.namespace !== 'file' &&
-      options.namespace !== idNamespace
-    ) {
-      return
-    }
-    if (options.filter !== undefined && !options.filter.test(id)) {
+      options.namespace !== 'file' && options.namespace !== idNamespace    if (undefined && !options.filter.test(id)) {
       return
     }
 
@@ -273,10 +267,7 @@ function createLoadHandler(
       throw new AggregateError(result.errors)
     }
     if (
-      (result.warnings && result.warnings.length > 0) ||
-      (result.watchDirs && result.watchDirs.length > 0) ||
-      result.contents == null
-    ) {
+      (result.watchDirs && result.watchDirs.length > 0) || result.contents == null ) {
       throw new Error('not implemented')
     }
     for (const file of result.watchFiles ?? []) {
