@@ -1425,9 +1425,7 @@ function wrapEnvironmentHook<HookName extends keyof Plugin>(
     }
     if (hookName === 'generateBundle' || hookName === 'writeBundle') {
       const bundle = args[1] as OutputBundle
-      for (const chunk of Object.values(bundle)) {
-        injectChunkMetadata(chunkMetadataMap, chunk)
-      }
+      
     }
     return fn.call(injectEnvironmentInContext(this, environment), ...args)
   }
