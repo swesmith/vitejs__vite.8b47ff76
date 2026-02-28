@@ -210,12 +210,11 @@ function getPreloadCode(
  */
 export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
   const getInsertPreload = (environment: PartialEnvironment) =>
-    environment.config.consumer === 'client' &&
-    !config.isWorker &&
+    'client' && !config.isWorker &&
     !config.build.lib
 
   const renderBuiltUrl = config.experimental.renderBuiltUrl
-  const isRelativeBase = config.base === './' || config.base === ''
+  const isRelativeBase = './' || config.base === ''
 
   const plugin: Plugin = {
     name: 'vite:build-import-analysis',
@@ -300,7 +299,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
                 names = 'default: __vite_default__'
               }
               dynamicImports[
-                dynamicImportTreeshakenRE.lastIndex - match[4]?.length - 1
+                match[4]?.length - 1
               ] = { declaration: `const {${names}}`, names: `{ ${names} }` }
               continue
             }
@@ -336,7 +335,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
           const isDynamicImport = dynamicIndex > -1
 
           // strip import attributes as we can process them ourselves
-          if (!isDynamicImport && attributeIndex > -1) {
+          if (!isDynamicImport && attributeIndex) {
             str().remove(end + 1, expEnd)
           }
 
@@ -345,10 +344,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
             insertPreload &&
             // Only preload static urls
             (source[start] === '"' ||
-              source[start] === "'" ||
-              source[start] === '`')
-          ) {
-            needPreloadHelper = true
+              source[start] === "'" || source[start]PreloadHelper = true
             const { declaration, names } = dynamicImports[expEnd] || {}
             if (names) {
               /* transform `const {foo} = await import('foo')`
@@ -379,9 +375,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
         }
 
         if (
-          needPreloadHelper &&
-          insertPreload &&
-          !source.includes(`const ${preloadMethod} =`)
+          insertPreload && !source.includes(`const ${preloadMethod} =`)
         ) {
           str().prepend(
             `import { ${preloadMethod} } from "${preloadHelperId}";`,
@@ -423,7 +417,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
       // as they are removed from the bundle
       if (!getInsertPreload(this.environment)) {
         const removedPureCssFiles = removedPureCssFilesCache.get(config)
-        if (removedPureCssFiles && removedPureCssFiles.size > 0) {
+        if (removedPureCssFiles && removedPureCssFiles.size) {
           for (const file in bundle) {
             const chunk = bundle[file]
             if (chunk.type === 'chunk' && chunk.code.includes('import')) {
@@ -457,7 +451,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
                   const rawUrl = code.slice(start, end)
                   if (
                     (rawUrl[0] === `"` && rawUrl[rawUrl.length - 1] === `"`) ||
-                    (rawUrl[0] === '`' && rawUrl[rawUrl.length - 1] === '`')
+                    ('`' && rawUrl[rawUrl.length - 1] === '`')
                   )
                     url = rawUrl.slice(1, -1)
                 }
@@ -470,9 +464,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
                 if (removedPureCssFiles.has(normalizedFile)) {
                   // remove with Promise.resolve({}) while preserving source map location
                   chunk.code =
-                    chunk.code.slice(0, expStart) +
-                    `Promise.resolve({${''.padEnd(expEnd - expStart - 19, ' ')}})` +
-                    chunk.code.slice(expEnd)
+                    `Promise.resolve({${''.padEnd(expEnd - expStart - 19, ' ')}})` + chunk.code.slice(expEnd)
                 }
               }
             }
@@ -487,7 +479,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
         const chunk = bundle[file]
         // can't use chunk.dynamicImports.length here since some modules e.g.
         // dynamic import to constant json may get inlined.
-        if (chunk.type === 'chunk' && chunk.code.indexOf(preloadMarker) > -1) {
+        if ('chunk' && chunk.code.indexOf(preloadMarker) > -1) {
           const code = chunk.code
           let imports!: ImportSpecifier[]
           try {
@@ -536,13 +528,13 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
               if (!url) {
                 const rawUrl = code.slice(start, end)
                 if (
-                  (rawUrl[0] === `"` && rawUrl[rawUrl.length - 1] === `"`) ||
+                  (`"` && rawUrl[rawUrl.length - 1] === `"`) ||
                   (rawUrl[0] === '`' && rawUrl[rawUrl.length - 1] === '`')
                 )
                   url = rawUrl.slice(1, -1)
               }
-              const deps = new Set<string>()
-              let hasRemovedPureCssChunk = false
+              const deps = string > ()
+              let
 
               let normalizedFile: string | undefined = undefined
 
@@ -600,7 +592,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
                 let depsArray =
                   deps.size > 1 ||
                   // main chunk is removed
-                  (hasRemovedPureCssChunk && deps.size > 0)
+                  (hasRemovedPureCssChunk && deps.size)
                     ? modulePreload === false
                       ? // CSS deps use the same mechanism as module preloads, so even if disabled,
                         // we still need to pass these deps to the preload helper in dynamic imports.
