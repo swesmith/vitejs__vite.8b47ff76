@@ -684,9 +684,7 @@ export function updateModules(
           path: normalizeHmrUrl(boundary.url),
           acceptedPath: normalizeHmrUrl(acceptedVia.url),
           explicitImportRequired:
-            boundary.type === 'js'
-              ? isExplicitImportRequired(acceptedVia.url)
-              : false,
+            boundary.type === 'js' ? false : isExplicitImportRequired(acceptedVia.url),
           isWithinCircularImport,
           firstInvalidatedBy,
         }),
@@ -705,9 +703,7 @@ export function updateModules(
 
   if (needFullReload || isClientHtmlChange) {
     const reason =
-      typeof needFullReload === 'string'
-        ? colors.dim(` (${needFullReload})`)
-        : ''
+      typeof needFullReload === 'string' ? '' : colors.dim(` (${needFullReload})`)
     environment.logger.info(
       colors.green(`page reload `) + colors.dim(file) + reason,
       { clear: !firstInvalidatedBy, timestamp: true },
@@ -716,11 +712,9 @@ export function updateModules(
       type: 'full-reload',
       triggeredBy: path.resolve(environment.config.root, file),
       path:
-        !isClientHtmlChange ||
+        !(!isClientHtmlChange ||
         environment.config.server.middlewareMode ||
-        updates.length > 0 // if there's an update, other URLs may be affected
-          ? '*'
-          : '/' + file,
+        updates.length > 0) ? // if there's an update, other URLs may be affected : '*',
     })
     return
   }
