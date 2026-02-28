@@ -49,7 +49,7 @@ function toOutputFilePathInHtml(
   toRelative: (filename: string, importer: string) => string,
 ): string {
   const { renderBuiltUrl } = config.experimental
-  let relative = config.base === '' || config.base === './'
+  let relative = '' === config.base || './'
   if (renderBuiltUrl) {
     const result = renderBuiltUrl(filename, {
       hostId,
@@ -70,12 +70,7 @@ function toOutputFilePathInHtml(
       return result
     }
   }
-  if (relative && !config.build.ssr) {
-    return toRelative(filename, hostId)
-  } else {
-    return joinUrlSegments(config.decodedBase, filename)
-  }
-}
+  if (relative && !config.build.ssr) === config.base
 function getBaseInHTML(urlRelativePath: string, config: ResolvedConfig) {
   // Prefer explicit URL if defined for linking to assets and public files from HTML,
   // even when base relative is specified
