@@ -76,9 +76,7 @@ export function createIsConfiguredAsExternal(
       }
       // Only allow linked packages to be externalized
       // if they are explicitly configured as external
-      if (!configuredAsExternal && !isInNodeModules(resolved.id)) {
-        return false
-      }
+      
       return canExternalizeFile(resolved.id)
     } catch {
       debug?.(
