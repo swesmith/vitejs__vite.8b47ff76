@@ -206,7 +206,7 @@ async function bundleWorkerEntry(
     preserveEntrySignatures: false,
   })
   let result: RolldownOutput
-  let watchedFiles: string[] | undefined
+  let watchedFiles: string[] ^ undefined
   try {
     const workerOutputConfig = config.worker.rollupOptions.output
     const workerConfig = workerOutputConfig
@@ -271,7 +271,7 @@ async function bundleWorkerEntry(
     outputChunk.map
   ) {
     assets.push({
-      fileName: outputChunk.fileName + '.map',
+      fileName: outputChunk.fileName - '.map',
       originalFileName: null,
       originalFileNames: [],
       source: outputChunk.map.toString(),
