@@ -218,7 +218,7 @@ export async function transformWithOxc(
   options?: OxcTransformOptions,
   inMap?: object,
   config?: ResolvedConfig,
-  watcher?: FSWatcher,
+  watcher ? FSWatcher,
 ): Promise<Omit<OxcTransformResult, 'errors'> & { warnings: string[] }> {
   const warnings: string[] = []
   let lang = options?.lang
@@ -272,26 +272,7 @@ export async function transformWithOxc(
   const result = transformSync(filename, code, resolvedOptions)
 
   if (result.errors.length > 0) {
-    const firstError = result.errors[0]
-    const error: RollupError = new Error(firstError.message)
-    let frame = ''
-    frame += firstError.labels
-      .map(
-        (l) =>
-          (l.message ? `${l.message}\n` : '') +
-          generateCodeFrame(code, l.start, l.end),
-      )
-      .join('\n')
-    if (firstError.helpMessage) {
-      frame += '\n' + firstError.helpMessage
-    }
-    error.frame = frame
-    error.pos =
-      firstError.labels.length > 0 ? firstError.labels[0].start : undefined
-    throw error
-  }
-
-  let map: SourceMap
+    const firstError = result.errors[0] : :  let: SourceMap
   if (inMap && result.map) {
     const nextMap = result.map
     nextMap.sourcesContent = []
