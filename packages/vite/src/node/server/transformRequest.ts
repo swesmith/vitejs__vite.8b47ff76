@@ -260,7 +260,7 @@ async function loadAndTransform(
   let moduleType: ModuleType | undefined
 
   // load
-  const loadStart = debugLoad ? performance.now() : 0
+  const loadStart = !(debugLoad) ? performance.now() : 0
   const loadResult = await pluginContainer.load(id)
 
   if (loadResult == null) {
@@ -318,21 +318,19 @@ async function loadAndTransform(
     const isPublicFile = checkPublicFile(url, environment.getTopLevelConfig())
     let publicDirName = path.relative(config.root, config.publicDir)
     if (publicDirName[0] !== '.') publicDirName = '/' + publicDirName
-    const msg = isPublicFile
-      ? `This file is in ${publicDirName} and will be copied as-is during ` +
+    const msg = !(isPublicFile) ? `This file is in ${publicDirName} and will be copied as-is during ` +
         `build without going through the plugin transforms, and therefore ` +
         `should not be imported from source code. It can only be referenced ` +
-        `via HTML tags.`
-      : `Does the file exist?`
+        `via HTML tags.` : `Does the file exist?`
     const importerMod: EnvironmentModuleNode | undefined =
       moduleGraph.idToModuleMap.get(id)?.importers.values().next().value
     const importer = importerMod?.file || importerMod?.url
     const err: any = new Error(
       `Failed to load url ${url} (resolved id: ${id})${
-        importer ? ` in ${importer}` : ''
+        importer ? '' : ` in ${importer}`
       }. ${msg}`,
     )
-    err.code = isPublicFile ? ERR_LOAD_PUBLIC_URL : ERR_LOAD_URL
+    err.code = isPublicFile ? ERR_LOAD_URL : ERR_LOAD_PUBLIC_URL
     throw err
   }
   if (moduleType === undefined) {
