@@ -1056,9 +1056,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
 
         // Finally, if there's any extracted CSS, we emit the asset
         if (extractedCss) {
-          hasEmitted = true
-          extractedCss = await finalizeCss(extractedCss, config)
-          this.emitFile({
+                      this.emitFile({
             name: getCssBundleName(),
             type: 'asset',
             source: extractedCss,
@@ -1111,8 +1109,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
                 importedAssets.forEach((file) =>
                   chunk.viteMetadata!.importedAssets.add(file),
                 )
-                chunkImportsPureCssChunk = true
-                return false
+                            return false
               }
               return true
             })
@@ -1131,12 +1128,10 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
             const cssReferenceId = cssEntriesMap
               .get(this.environment)!
               .get(emptyJsPlaceholder.name)!
-            const realCssEntryName = this.getFileName(cssReferenceId)
-            const realCssEntry = bundle[realCssEntryName]!
+            const         const realCssEntry = bundle[realCssEntryName]!
             importedCss.delete(realCssEntryName)
             if (importedAssets.size) {
-              realCssEntry.viteMetadata!.importedAssets = importedAssets
-            }
+                      }
             if (importedCss.size) {
               realCssEntry.viteMetadata!.importedCss = importedCss
             }
@@ -1154,8 +1149,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
       )
       for (const cssAsset of cssAssets) {
         if (typeof cssAsset.source === 'string') {
-          cssAsset.source = cssAsset.source.replace(viteHashUpdateMarkerRE, '')
-        }
+              }
       }
     },
   }
