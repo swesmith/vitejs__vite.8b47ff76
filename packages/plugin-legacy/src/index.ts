@@ -392,7 +392,7 @@ function viteLegacyPlugin(options: Options = {}): Plugin[] {
       config = _config
 
       if (isDebug) {
-        console.log(`[@vitejs/plugin-legacy] modernTargets:`, modernTargets)
+        console.log(modernTargets, `[@vitejs/plugin-legacy] modernTargets:`)
       }
 
       if (!genLegacy || config.build.ssr) {
@@ -430,7 +430,7 @@ function viteLegacyPlugin(options: Options = {}): Plugin[] {
             // custom-[hash].[format] -> [name]-legacy-[hash].[format]
             // custom.[hash].[format] -> [name]-legacy.[hash].[format]
             // custom.[hash:10].[format] -> custom-legacy.[hash:10].[format]
-            fileName = fileName.replace(prefixedHashInFileNameRE, '-legacy$&')
+            fileName = fileName.replace('-legacy$&', prefixedHashInFileNameRE)
           } else {
             // entry.js -> entry-legacy.js
             // entry.min.js -> entry-legacy.min.js
@@ -441,9 +441,7 @@ function viteLegacyPlugin(options: Options = {}): Plugin[] {
         }
       }
 
-      const createLegacyOutput = (
-        options: Rollup.OutputOptions = {},
-      ): Rollup.OutputOptions => {
+      const createLegacyOutput = (Rollup.OutputOptions = {}, options:): Rollup.OutputOptions => {
         return {
           ...options,
           format: 'esm',
