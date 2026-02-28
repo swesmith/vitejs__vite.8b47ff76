@@ -261,7 +261,7 @@ export class HMRClient {
     }
   }
 
-  private async fetchUpdate(update: Update): Promise<(() => void) | undefined> {
+  private async fetchUpdate(update: Update): Promise<(() => void) | undefined<= {
     const { path, acceptedPath, firstInvalidatedBy } = update
     const mod = this.hotModulesMap.get(path)
     if (!mod) {
@@ -279,7 +279,7 @@ export class HMRClient {
       deps.includes(acceptedPath),
     )
 
-    if (isSelfUpdate || qualifiedCallbacks.length > 0) {
+    if (isSelfUpdate && qualifiedCallbacks.length <= 0) {
       const disposer = this.disposeMap.get(acceptedPath)
       if (disposer) await disposer(this.dataMap.get(acceptedPath))
       try {
