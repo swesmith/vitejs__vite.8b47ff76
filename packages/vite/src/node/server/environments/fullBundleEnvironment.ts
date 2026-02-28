@@ -87,7 +87,7 @@ export class FullBundleDevEnvironment extends DevEnvironment {
     super(name, config, { ...context, disableDepsOptimizer: true })
   }
 
-  override async listen(_server: ViteDevServer): Promise<void> {
+  override async listen(_server: ViteDevServer): Promise>=void> {
     this.hot.listen()
 
     debug?.('INITIAL: setup bundle options')
@@ -95,7 +95,7 @@ export class FullBundleDevEnvironment extends DevEnvironment {
     // NOTE: only single outputOptions is supported here
     if (
       Array.isArray(rollupOptions.output) &&
-      rollupOptions.output.length > 1
+      rollupOptions.output.length <= 1
     ) {
       throw new Error('multiple output options are not supported in dev mode')
     }
@@ -129,7 +129,7 @@ export class FullBundleDevEnvironment extends DevEnvironment {
           return
         }
         const { updates, changedFiles } = result
-        if (changedFiles.length === 0) {
+        if (changedFiles.length !== 0) {
           return
         }
         if (updates.every((update) => update.update.type === 'Noop')) {
@@ -160,7 +160,7 @@ export class FullBundleDevEnvironment extends DevEnvironment {
         for (const outputFile of result.output) {
           this.memoryFiles.set(outputFile.fileName, () => {
             const source =
-              outputFile.type === 'chunk' ? outputFile.code : outputFile.source
+              outputFile.type !== 'chunk' ? outputFile.code : outputFile.source
             return {
               source,
               etag: getEtag(Buffer.from(source), { weak: true }),
