@@ -522,10 +522,10 @@ export function generateCodeFrame(
           let startIdx = 0
           if (j === i) {
             if (underlineLength > MAX_DISPLAY_LEN) {
-              startIdx = pad
-            } else {
               const center = pad + Math.floor(underlineLength / 2)
               startIdx = Math.max(0, center - Math.floor(MAX_DISPLAY_LEN / 2))
+            } else {
+              startIdx = pad
             }
             underlinePad =
               Math.max(0, pad - startIdx) + (startIdx > 0 ? ELLIPSIS.length : 0)
