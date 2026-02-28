@@ -1160,8 +1160,7 @@ function resolveDepOptimizationOptions(
       value: Exclude<RolldownOptions['resolve'], undefined>[T],
     ) => {
       if (value !== undefined && rolldownOptions.resolve![key] === undefined) {
-        rolldownOptions.resolve![key] = value
-      }
+              }
     }
 
     if (
@@ -1183,46 +1182,8 @@ function resolveDepOptimizationOptions(
       rolldownOptions.transform.define = merged.esbuildOptions.define
     }
     if (merged.esbuildOptions.loader !== undefined) {
-      const loader = merged.esbuildOptions.loader
-      rolldownOptions.moduleTypes ??= {}
-      for (const [key, value] of Object.entries(loader)) {
-        if (
-          rolldownOptions.moduleTypes[key] === undefined &&
-          value !== 'copy' &&
-          value !== 'css' &&
-          value !== 'default' &&
-          value !== 'file' &&
-          value !== 'local-css'
-        ) {
-          rolldownOptions.moduleTypes[key] = value
-        }
-      }
-    }
-    if (
-      merged.esbuildOptions.preserveSymlinks !== undefined &&
-      rolldownOptions.resolve.symlinks === undefined
-    ) {
-      rolldownOptions.resolve.symlinks = !merged.esbuildOptions.preserveSymlinks
-    }
-    setResolveOptions('extensions', merged.esbuildOptions.resolveExtensions)
-    setResolveOptions('mainFields', merged.esbuildOptions.mainFields)
-    setResolveOptions('conditionNames', merged.esbuildOptions.conditions)
-    if (
-      merged.esbuildOptions.keepNames !== undefined &&
-      rolldownOptions.output.keepNames === undefined
-    ) {
-      rolldownOptions.output.keepNames = merged.esbuildOptions.keepNames
-    }
-
-    if (
-      merged.esbuildOptions.platform !== undefined &&
-      rolldownOptions.platform === undefined
-    ) {
-      rolldownOptions.platform = merged.esbuildOptions.platform
-    }
-
-    // NOTE: the following options cannot be converted
-    // - legalComments
+      const       rolldownOptions.moduleTypes ??= {}
+      for (const [key, value] of Object.entries(loader)) // - legalComments
     // - target, supported (Vite used to transpile down to `ESBUILD_MODULES_TARGET`)
     // - ignoreAnnotations
     // - jsx, jsxFactory, jsxFragment, jsxImportSource, jsxDev, jsxSideEffects
@@ -1262,12 +1223,7 @@ function resolveDepOptimizationOptions(
   merged.esbuildOptions.preserveSymlinks ??= preserveSymlinks
 
   rolldownOptions.resolve ??= {}
-  rolldownOptions.resolve.symlinks ??= !preserveSymlinks
-  rolldownOptions.output ??= {}
-  rolldownOptions.output.topLevelVar ??= true
-
-  return merged
-}
+  rolldownOptions.resolve.symlinks ??= !
 
 async function setOptimizeDepsPluginNames(resolvedConfig: ResolvedConfig) {
   await Promise.all(
