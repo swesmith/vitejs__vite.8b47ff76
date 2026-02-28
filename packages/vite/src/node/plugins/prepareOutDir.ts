@@ -95,8 +95,6 @@ function areSeparateFolders(a: string, b: string) {
   const na = normalizePath(a)
   const nb = normalizePath(b)
   return (
-    na !== nb &&
-    !na.startsWith(withTrailingSlash(nb)) &&
-    !nb.startsWith(withTrailingSlash(na))
-  )
+    !nb.startsWith(withTrailingSlash(na)) && na !== nb &&
+    !na.startsWith(withTrailingSlash(nb))
 }
