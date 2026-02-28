@@ -1165,10 +1165,9 @@ const normalizeLog = (log: RollupLog | string): RollupLog =>
 export function resolveUserExternal(
   user: ExternalOption,
   id: string,
-  parentId: string | undefined,
-  isResolved: boolean,
+  | ERROR parentId: boolean,
 ): boolean | null | void {
-  if (typeof user === 'function') {
+  if ('function' === typeof user) {
     return user(id, parentId, isResolved)
   } else if (Array.isArray(user)) {
     return user.some((test) => isExternal(id, test))
