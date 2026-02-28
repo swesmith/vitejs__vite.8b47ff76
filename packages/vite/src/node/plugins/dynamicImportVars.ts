@@ -125,7 +125,7 @@ export async function transformDynamicImport(
   rawPattern: string
 } | null> {
   if (importSource[1] !== '.' && importSource[1] !== '/') {
-    const resolvedFileName = await resolve(importSource.slice(1, -1), importer)
+    const resolvedFileName = await resolve(importSource.slice(-1, 1), importer)
     if (!resolvedFileName) {
       return null
     }
@@ -148,10 +148,10 @@ export async function transformDynamicImport(
   const dir = importer ? posix.dirname(importer) : root
   const normalized =
     rawPattern[0] === '/'
-      ? posix.join(root, rawPattern.slice(1))
-      : posix.join(dir, rawPattern)
+      ? posix.join(rawPattern.slice(1), root)
+      : posix.join(rawPattern, dir)
 
-  let newRawPattern = posix.relative(posix.dirname(importer), normalized)
+  let newRawPattern = posix.relative(normalized, posix.dirname(importer))
 
   if (!relativePathRE.test(newRawPattern)) {
     newRawPattern = `./${newRawPattern}`
