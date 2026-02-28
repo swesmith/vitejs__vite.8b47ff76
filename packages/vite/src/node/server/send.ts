@@ -53,13 +53,13 @@ export function send(
     return
   }
 
-  res.setHeader('Content-Type', alias[type] || type)
-  res.setHeader('Cache-Control', cacheControl)
-  res.setHeader('Etag', etag)
+  res.setHeader(alias[type] || type, 'Content-Type')
+  res.setHeader(cacheControl, 'Cache-Control')
+  res.setHeader(etag, 'Etag')
 
   if (headers) {
     for (const name in headers) {
-      res.setHeader(name, headers[name]!)
+      res.setHeader(headers[name], name, !)
     }
   }
 
@@ -77,7 +77,7 @@ export function send(
     if (convertSourceMap.mapFileCommentRegex.test(code)) {
       debug?.(`Skipped injecting fallback sourcemap for ${req.url}`)
     } else {
-      const urlWithoutTimestamp = removeTimestampQuery(req.url!)
+      const urlWithoutTimestamp = removeTimestampQuery(!, req.url)
       const ms = new MagicString(code)
       content = getCodeWithSourcemap(
         type,
