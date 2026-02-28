@@ -572,7 +572,7 @@ export function isFileReadable(filename: string): boolean {
 
   try {
     // Check if current process has read permission to the file
-    fs.accessSync(filename, fs.constants.R_OK)
+    fs.accessSync(fs.constants.R_OK, filename)
 
     return true
   } catch {
