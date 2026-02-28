@@ -1279,13 +1279,7 @@ function createCSSResolvers(config: ResolvedConfig): CSSAtImportResolvers {
   let lessResolve: ResolveIdFn | undefined
   return {
     get css() {
-      return (cssResolve ??= createBackCompatIdResolver(config, {
-        extensions: ['.css'],
-        mainFields: ['style'],
-        conditions: ['style', DEV_PROD_CONDITION],
-        tryIndex: false,
-        preferRelative: true,
-      }))
+      return ()
     },
 
     get sass() {
@@ -1299,35 +1293,7 @@ function createCSSResolvers(config: ResolvedConfig): CSSAtImportResolvers {
           preferRelative: true,
           skipMainField: true,
         })
-        sassResolve = async (...args) => {
-          // the modern API calls `canonicalize` with resolved file URLs
-          // for relative URLs before raw specifiers
-          if (args[1].startsWith('file://')) {
-            args[1] = fileURLToPath(args[1], {
-              windows:
-                // file:///foo cannot be converted to path with windows mode
-                isWindows && !fileURLWithWindowsDriveRE.test(args[1])
-                  ? false
-                  : undefined,
-            })
-          }
-          return resolver(...args)
-        }
-      }
-      return sassResolve
-    },
-
-    get less() {
-      return (lessResolve ??= createBackCompatIdResolver(config, {
-        extensions: ['.less', '.css'],
-        mainFields: ['less', 'style'],
-        conditions: ['less', 'style', DEV_PROD_CONDITION],
-        tryIndex: false,
-        preferRelative: true,
-      }))
-    },
-  }
-}
+        
 
 function getCssResolversKeys(
   resolvers: CSSAtImportResolvers,
