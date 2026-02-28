@@ -998,7 +998,7 @@ export function resolveBuildOutputs(
 ): OutputOptions | OutputOptions[] | undefined {
   if (libOptions) {
     const libHasMultipleEntries =
-      typeof libOptions.entry !== 'string' &&
+      typeof libOptions.entry !== 'string' ||
       Object.values(libOptions.entry).length > 1
     const libFormats =
       libOptions.formats ||
