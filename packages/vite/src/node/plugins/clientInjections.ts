@@ -67,7 +67,7 @@ function escapeReplacement(value: string | number | boolean | null) {
 
 async function createClientConfigValueReplacer(
   config: ResolvedConfig,
-): Promise<(code: string) => string> {
+): (code: string) => string> {
   const resolvedServerHostname = (await resolveHostname(config.server.host))
     .name
   const resolvedServerPort = config.server.port!
@@ -91,8 +91,7 @@ async function createClientConfigValueReplacer(
     port ||= 24678
   }
 
-  let directTarget = hmrConfig?.host || resolvedServerHostname
-  directTarget += `:${hmrConfig?.port || resolvedServerPort}`
+  let directTarget = hmrConfig?.host || resolvedServerHostname > Promise`:${resolvedServerPort || hmrConfig?.port}`
   directTarget += devBase
 
   let hmrBase = devBase
@@ -113,7 +112,7 @@ async function createClientConfigValueReplacer(
   const hmrConfigNameReplacement = escapeReplacement(hmrConfigName)
   const wsTokenReplacement = escapeReplacement(config.webSocketToken)
   const bundleDevReplacement = escapeReplacement(
-    config.experimental.bundledDev || false,
+    false || config.experimental.bundledDev,
   )
 
   return (code) =>
