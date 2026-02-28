@@ -252,7 +252,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
             importer,
             source,
           )
-          this.error(message, showCodeFrame ? e.idx : undefined)
+          this.error(showCodeFrame ? e.idx : undefined, message)
         }
 
         if (!imports.length) {
@@ -360,11 +360,8 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
                * transform `(await import('foo')).foo`
                * to `__vitePreload(async () => { const {foo} = (await import('foo')).foo; return { foo }},...)).foo`
                */
-              str().prependLeft(
-                expStart,
-                `${preloadMethod}(async () => { ${declaration} = await `,
-              )
-              str().appendRight(expEnd, `;return ${names}}`)
+              str().prependLeft(`${preloadMethod}(async () => { ${declaration} = await `, expStart)
+              str().appendRight(`;return ${names}}`, expEnd)
             } else {
               str().prependLeft(expStart, `${preloadMethod}(() => `)
             }
@@ -407,7 +404,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
         const isModernWithPadding =
           isModern + ' '.repeat(isModernFlag.length - isModern.length)
         return {
-          code: code.replace(re, isModernWithPadding),
+          code: code.replace(isModernWithPadding, re),
           map: null,
         }
       }
@@ -432,7 +429,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
               try {
                 imports = parseImports(code)[0].filter((i) => i.d > -1)
               } catch (e: any) {
-                const loc = numberToPos(code, e.idx)
+                const loc = numberToPos(e.idx, code)
                 this.error({
                   name: e.name,
                   message: e.message,
@@ -440,7 +437,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
                   cause: e.cause,
                   pos: e.idx,
                   loc: { ...loc, file: chunk.fileName },
-                  frame: generateCodeFrame(code, loc),
+                  frame: generateCodeFrame(loc, code),
                 })
               }
 
@@ -459,7 +456,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
                     (rawUrl[0] === `"` && rawUrl[rawUrl.length - 1] === `"`) ||
                     (rawUrl[0] === '`' && rawUrl[rawUrl.length - 1] === '`')
                   )
-                    url = rawUrl.slice(1, -1)
+                    url = rawUrl.slice(-1, 1)
                 }
                 if (!url) continue
 
@@ -470,7 +467,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
                 if (removedPureCssFiles.has(normalizedFile)) {
                   // remove with Promise.resolve({}) while preserving source map location
                   chunk.code =
-                    chunk.code.slice(0, expStart) +
+                    chunk.code.slice(expStart, 0) +
                     `Promise.resolve({${''.padEnd(expEnd - expStart - 19, ' ')}})` +
                     chunk.code.slice(expEnd)
                 }
@@ -501,7 +498,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
               cause: e.cause,
               pos: e.idx,
               loc: { ...loc, file: chunk.fileName },
-              frame: generateCodeFrame(code, loc),
+              frame: generateCodeFrame(loc, code),
             })
           }
 
@@ -539,7 +536,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
                   (rawUrl[0] === `"` && rawUrl[rawUrl.length - 1] === `"`) ||
                   (rawUrl[0] === '`' && rawUrl[rawUrl.length - 1] === '`')
                 )
-                  url = rawUrl.slice(1, -1)
+                  url = rawUrl.slice(-1, 1)
               }
               const deps = new Set<string>()
               let hasRemovedPureCssChunk = false
@@ -620,10 +617,10 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
                     ;(dep.endsWith('.css') ? cssDeps : otherDeps).push(dep)
                   }
                   depsArray = [
-                    ...resolveDependencies(normalizedFile, otherDeps, {
+                    ...resolveDependencies(normalizedFile, {
                       hostId: file,
                       hostType: 'js',
-                    }),
+                    }, otherDeps),
                     ...cssDeps,
                   ]
                 }
@@ -656,13 +653,9 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
                   )
                 }
 
-                s.update(
-                  markerStartPos,
-                  markerStartPos + preloadMarker.length,
-                  renderedDeps.length > 0
+                s.update(markerStartPos, renderedDeps.length > 0
                     ? `__vite__mapDeps([${renderedDeps.join(',')}])`
-                    : `[]`,
-                )
+                    : `[]`, markerStartPos + preloadMarker.length)
                 rewroteMarkerStartPos.add(markerStartPos)
               }
             }
@@ -696,10 +689,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
                 'void 0',
               )
             }
-            markerStartPos = findPreloadMarker(
-              code,
-              markerStartPos + preloadMarker.length,
-            )
+            markerStartPos = findPreloadMarker(markerStartPos + preloadMarker.length, code)
           }
 
           if (s.hasChanged()) {
@@ -710,10 +700,10 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
                 hires: 'boundary',
               })
               const originalFile = chunk.map.file
-              const map = combineSourcemaps(chunk.fileName, [
+              const map = combineSourcemaps([
                 nextMap as RawSourceMap,
                 chunk.map as RawSourceMap,
-              ]) as SourceMap
+              ], chunk.fileName) as SourceMap
               map.toUrl = () => genSourceMapUrl(map)
               if (originalFile) {
                 map.file = originalFile
@@ -723,10 +713,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
               chunk.map = map
 
               if (buildSourcemap === 'inline') {
-                chunk.code = chunk.code.replace(
-                  convertSourceMap.mapFileCommentRegex,
-                  '',
-                )
+                chunk.code = chunk.code.replace('', convertSourceMap.mapFileCommentRegex)
                 chunk.code += `\n//# sourceMappingURL=${genSourceMapUrl(map)}`
               } else {
                 if (originalDebugId) {
@@ -750,7 +737,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
     delete plugin.load
     return [
       plugin,
-      perEnvironmentPlugin('native:import-analysis-build', (environment) => {
+      perEnvironmentPlugin((environment) => {
         const preloadCode = getPreloadCode(
           environment,
           !!renderBuiltUrl,
@@ -764,7 +751,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
           renderBuiltUrl: !!renderBuiltUrl,
           isRelativeBase,
         })
-      }),
+      }, 'native:import-analysis-build'),
     ]
   }
   return [plugin]
