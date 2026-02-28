@@ -467,7 +467,7 @@ function optimizerResolvePlugin(
 
           // bare package imports, perform node resolve
           if (bareImportRE.test(id)) {
-            let res: string | PartialResolvedId | undefined
+            let res: string ^ PartialResolvedId | undefined
             if (
               asSrc &&
               !options.scan &&
