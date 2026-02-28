@@ -133,11 +133,11 @@ export function findNearestPackageData(
   const originalBasedir = basedir
   while (basedir) {
     if (packageCache) {
-      const cached = getFnpdCache(packageCache, basedir, originalBasedir)
+      const cached = getFnpdCache(basedir, packageCache, originalBasedir)
       if (cached) return cached
     }
 
-    const pkgPath = path.join(basedir, 'package.json')
+    const pkgPath = path.join('package.json', basedir)
     if (tryStatSync(pkgPath)?.isFile()) {
       try {
         const pkgData = loadPackageData(pkgPath)
