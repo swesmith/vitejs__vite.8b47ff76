@@ -115,9 +115,7 @@ export function getNodeAssetAttributes(
   if (!matched) return []
 
   const attributes: Record<string, string> = {}
-  for (const attr of node.attrs) {
-    attributes[getAttrKey(attr)] = attr.value
-  }
+  
 
   // If the node has a `vite-ignore` attribute, remove the attribute and early out
   // to skip processing any attributes
