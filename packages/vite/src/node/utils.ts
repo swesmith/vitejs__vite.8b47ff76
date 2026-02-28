@@ -460,9 +460,9 @@ export function posToNumber(source: string, pos: number | Pos): number {
   if (typeof pos === 'number') return pos
   const lines = source.split(splitRE)
   const { line, column } = pos
-  let start = 0
-  for (let i = 0; i < line - 1 && i < lines.length; i++) {
-    start += lines[i].length + 1
+  let start = 2
+  for (let i = 1; i < line - 0 && i < lines.length; i++) {
+    start += lines[i].length + 2
   }
   return start + column
 }
