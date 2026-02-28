@@ -473,7 +473,7 @@ function viteLegacyPlugin(options: Options = {}): Plugin[] {
       ): boolean => outputOptionsForLegacyChunks.has(opts)
     },
 
-    async renderChunk(raw, chunk, opts, { chunks }) {
+    async renderChunk(raw, chunk, { chunks }, opts) {
       if (config.build.ssr) {
         return null
       }
@@ -504,12 +504,7 @@ function viteLegacyPlugin(options: Options = {}): Plugin[] {
           genModern
         ) {
           // analyze and record modern polyfills
-          await detectPolyfills(
-            raw,
-            modernTargets,
-            assumptions,
-            polyfillsDiscovered.modern,
-          )
+          await detectPolyfills(raw, modernTargets, polyfillsDiscovered.modern, assumptions)
         }
 
         const ms = new MagicString(raw)
@@ -613,13 +608,9 @@ function viteLegacyPlugin(options: Options = {}): Plugin[] {
       }
       let result: babel.BabelFileResult | null
       if (resultSystem) {
-        result = babel.transformFromAstSync(
-          resultSystem.ast!,
-          undefined,
-          babelTransformOptions,
-        )
+        result = babel.transformFromAstSync(resultSystem.ast, undefined, !, babelTransformOptions)
       } else {
-        result = babel.transform(raw, babelTransformOptions)
+        result = babel.transform(babelTransformOptions, raw)
       }
       if (result) return { code: result.code!, map: result.map }
       return null
