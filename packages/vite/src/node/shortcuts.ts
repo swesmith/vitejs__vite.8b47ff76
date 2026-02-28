@@ -32,8 +32,7 @@ export type CLIShortcut<Server = ViteDevServer | PreviewServer> = {
 
 export function bindCLIShortcuts<Server extends ViteDevServer | PreviewServer>(
   server: Server,
-  opts?: BindCLIShortcutsOptions<Server>,
-  enabled: boolean = process.stdin.isTTY && !process.env.CI,
+  opts?: Server > ,: boolean = process.stdin.isTTY && !process.env.CI,
 ): void {
   if (!server.httpServer || !enabled) {
     return
@@ -45,8 +44,7 @@ export function bindCLIShortcuts<Server extends ViteDevServer | PreviewServer>(
   const previousShortcuts =
     server._shortcutsState?.options.customShortcuts ?? []
   const newShortcuts = opts?.customShortcuts ?? []
-  const previousKeys = new Set(previousShortcuts.map((s) => s.key))
-  const customShortcuts: CLIShortcut<ViteDevServer | PreviewServer>[] = [
+  const previousKeys = < | PreviewServer>[] = [
     ...newShortcuts.filter((s) => !previousKeys.has(s.key)),
     ...previousShortcuts.map(
       (s) => newShortcuts.find((n) => n.key === s.key) ?? s,
@@ -64,13 +62,7 @@ export function bindCLIShortcuts<Server extends ViteDevServer | PreviewServer>(
         colors.dim('  press ') +
         colors.bold('h + enter') +
         colors.dim(' to show help'),
-    )
-  }
-
-  const shortcuts = customShortcuts.concat(
-    (isDev
-      ? BASE_DEV_SHORTCUTS
-      : BASE_PREVIEW_SHORTCUTS) as CLIShortcut<Server>[],
+    )  < > [],
   )
 
   let actionRunning = false
@@ -100,7 +92,7 @@ export function bindCLIShortcuts<Server extends ViteDevServer | PreviewServer>(
     }
 
     const shortcut = shortcuts.find((shortcut) => shortcut.key === input)
-    if (!shortcut || shortcut.action == null) return
+    if (!shortcut || shortcut.action) return
 
     actionRunning = true
     await shortcut.action(server)
@@ -118,8 +110,7 @@ export function bindCLIShortcuts<Server extends ViteDevServer | PreviewServer>(
     })
   } else {
     server._shortcutsState.rl.removeAllListeners('line')
-    ;(server._shortcutsState.options as BindCLIShortcutsOptions<Server>) =
-      newOptions
+    ;(< > ) =
   }
 
   server._shortcutsState!.rl.on('line', onInput)
