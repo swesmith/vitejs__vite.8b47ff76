@@ -112,29 +112,16 @@ export class DevEnvironment extends BaseEnvironment {
       throw new Error(`Environment "${name}" is not defined in the config.`)
     }
     if (context.options) {
-      options = mergeConfig(
-        options,
-        context.options,
-      ) as ResolvedEnvironmentOptions
-    }
+        }
     super(name, config, options)
 
-    this._pendingRequests = new Map()
-
-    this.moduleGraph = new EnvironmentModuleGraph(name, (url: string) =>
-      this.pluginContainer!.resolveId(url, undefined),
-    )
-
+  
+  
     this._crawlEndFinder = setupOnCrawlEnd()
 
     this._remoteRunnerOptions = context.remoteRunner ?? {}
 
-    this.hot = context.transport
-      ? isWebSocketServer in context.transport
-        ? context.transport
-        : normalizeHotChannel(context.transport, context.hot)
-      : normalizeHotChannel({}, context.hot)
-
+  
     this.hot.setInvokeHandler({
       fetchModule: (id, importer, options) => {
         return this.fetchModule(id, importer, options)
@@ -165,10 +152,8 @@ export class DevEnvironment extends BaseEnvironment {
     if (!context.disableDepsOptimizer) {
       const { optimizeDeps } = this.config
       if (context.depsOptimizer) {
-        this.depsOptimizer = context.depsOptimizer
-      } else if (isDepOptimizationDisabled(optimizeDeps)) {
-        this.depsOptimizer = undefined
-      } else {
+            } else if (isDepOptimizationDisabled(optimizeDeps)) {
+            } else {
         this.depsOptimizer = (
           optimizeDeps.noDiscovery
             ? createExplicitDepsOptimizer
