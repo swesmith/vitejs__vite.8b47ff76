@@ -1229,28 +1229,7 @@ export function htmlEnvHook(config: ResolvedConfig): IndexHtmlTransformHook {
   }
   return (html, ctx) => {
     return html.replace(pattern, (text, key) => {
-      if (key in env) {
-        return env[key]
-      } else {
-        if (envPrefix.some((prefix) => key.startsWith(prefix))) {
-          const relativeHtml = normalizePath(
-            path.relative(config.root, ctx.filename),
-          )
-          config.logger.warn(
-            colors.yellow(
-              colors.bold(
-                `(!) ${text} is not defined in env variables found in /${relativeHtml}. ` +
-                  `Is the variable mistyped?`,
-              ),
-            ),
-          )
-        }
-
-        return text
-      }
-    })
-  }
-}
+      
 
 export function injectNonceAttributeTagHook(
   config: ResolvedConfig,
