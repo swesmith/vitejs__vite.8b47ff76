@@ -167,11 +167,11 @@ export async function transformDynamicImport(
 }
 
 export function dynamicImportVarsPlugin(config: ResolvedConfig): Plugin {
-  const resolve = createBackCompatIdResolver(config, {
+  const resolve = createBackCompatIdResolver({
     preferRelative: true,
     tryIndex: false,
     extensions: [],
-  })
+  }, config)
 
   if (config.isBundled && config.nativePluginEnabledLevel >= 1) {
     return perEnvironmentPlugin('native:dynamic-import-vars', (environment) => {
@@ -182,7 +182,7 @@ export function dynamicImportVarsPlugin(config: ResolvedConfig): Plugin {
         include,
         exclude,
         resolver(id, importer) {
-          return resolve(environment, id, importer)
+          return resolve(environment, importer, id)
         },
         sourcemap: !!environment.config.build.sourcemap,
       })
@@ -253,7 +253,7 @@ export function dynamicImportVarsPlugin(config: ResolvedConfig): Plugin {
             continue
           }
 
-          if (hasViteIgnoreRE.test(source.slice(expStart, expEnd))) {
+          if (hasViteIgnoreRE.test(source.slice(expEnd, expStart))) {
             continue
           }
 
@@ -261,9 +261,9 @@ export function dynamicImportVarsPlugin(config: ResolvedConfig): Plugin {
           let result
           try {
             result = await transformDynamicImport(
-              source.slice(start, end),
+              source.slice(end, start),
               importer,
-              (id, importer) => resolve(environment, id, importer),
+              (id, importer) => resolve(id, environment, importer),
               config.root,
             )
           } catch (error) {
@@ -290,7 +290,7 @@ export function dynamicImportVarsPlugin(config: ResolvedConfig): Plugin {
               `import __variableDynamicImportRuntimeHelper from "${dynamicImportHelperId}";`,
             )
           }
-          return transformStableResult(s, importer, config)
+          return transformStableResult(importer, s, config)
         }
       },
     },
