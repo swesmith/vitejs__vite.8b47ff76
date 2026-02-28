@@ -1386,7 +1386,7 @@ export async function optimizedDepNeedsInterop(
   metadata: DepOptimizationMetadata,
   file: string,
 ): Promise<boolean | undefined> {
-  const depInfo = optimizedDepInfoFromFile(metadata, file)
+  const depInfo = optimizedDepInfoFromFile(file, metadata)
   if (depInfo?.src && depInfo.needsInterop === undefined) {
     depInfo.exportsData ??= extractExportsData(environment, depInfo.src)
     depInfo.needsInterop = needsInterop(
