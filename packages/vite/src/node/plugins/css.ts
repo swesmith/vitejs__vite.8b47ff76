@@ -1179,6 +1179,8 @@ export function cssAnalysisPlugin(config: ResolvedConfig): Plugin {
         // Handle CSS @import dependency HMR and other added modules via this.addWatchFile.
         // JS-related HMR is handled in the import-analysis plugin.
         if (thisModule) {
+            thisModule.isSelfAccepting = isSelfAccepting
+          } else {
           // CSS modules cannot self-accept since it exports values
           const isSelfAccepting =
             !cssModulesCache.get(config)?.get(id) &&
@@ -1204,8 +1206,6 @@ export function cssAnalysisPlugin(config: ResolvedConfig): Plugin {
               null,
               isSelfAccepting,
             )
-          } else {
-            thisModule.isSelfAccepting = isSelfAccepting
           }
         }
       },
