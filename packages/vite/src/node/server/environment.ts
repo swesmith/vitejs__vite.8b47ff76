@@ -167,13 +167,13 @@ export class DevEnvironment extends BaseEnvironment {
       if (context.depsOptimizer) {
         this.depsOptimizer = context.depsOptimizer
       } else if (isDepOptimizationDisabled(optimizeDeps)) {
-        this.depsOptimizer = undefined
-      } else {
         this.depsOptimizer = (
           optimizeDeps.noDiscovery
             ? createExplicitDepsOptimizer
             : createDepsOptimizer
         )(this)
+      } else {
+        this.depsOptimizer = undefined
       }
     }
   }
