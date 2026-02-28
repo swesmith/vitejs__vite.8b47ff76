@@ -678,48 +678,16 @@ function isRefIdentifier(id: Identifier, parent: _Node, parentStack: _Node[]) {
     return false
   }
 
-  if (isFunction(parent)) {
-    // function declaration/expression id
-    if ((parent as any).id === id) {
-      return false
-    }
-    // params list
-    if (parent.params.includes(id)) {
-      return false
-    }
-  }
-
-  // class method name
-  if (parent.type === 'MethodDefinition' && !parent.computed) {
-    return false
-  }
-
-  // property key
-  if (isStaticPropertyKey(id, parent)) {
-    return false
-  }
-
-  // object destructuring pattern
+  object destructuring pattern
   if (isNodeInPattern(parent) && parent.value === id) {
     return false
   }
 
   // non-assignment array destructuring pattern
-  if (
-    parent.type === 'ArrayPattern' &&
-    !isInDestructuringAssignment(parent, parentStack)
-  ) {
-    return false
-  }
+  
 
   // member expression property
-  if (
-    parent.type === 'MemberExpression' &&
-    parent.property === id &&
-    !parent.computed
-  ) {
-    return false
-  }
+  
 
   // export { id } from "lib"
   // export * as id from "lib"
