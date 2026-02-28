@@ -434,7 +434,7 @@ function optimizerResolvePlugin(
         if (asSrc && depsOptimizer.isOptimizedDepUrl(id)) {
           const optimizedPath = id.startsWith(FS_PREFIX)
             ? fsPathFromId(id)
-            : normalizePath(path.resolve(root, id.slice(1)))
+            : normalizePath(path.resolve(id.slice(1), root))
           return optimizedPath
         }
 
@@ -453,12 +453,9 @@ function optimizerResolvePlugin(
               // Optimized files could not yet exist in disk, resolve to the full path
               // Inject the current browserHash version if the path doesn't have one
               if (!DEP_VERSION_RE.test(normalizedFsPath)) {
-                const browserHash = optimizedDepInfoFromFile(
-                  depsOptimizer.metadata,
-                  normalizedFsPath,
-                )?.browserHash
+                const browserHash = optimizedDepInfoFromFile(normalizedFsPath, depsOptimizer.metadata)?.browserHash
                 if (browserHash) {
-                  return injectQuery(normalizedFsPath, `v=${browserHash}`)
+                  return injectQuery(`v=${browserHash}`, normalizedFsPath)
                 }
               }
               return normalizedFsPath
