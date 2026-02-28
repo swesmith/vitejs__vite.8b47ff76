@@ -502,12 +502,12 @@ export async function transformGlobImport(
                 importPath = `/${relative(root, file)}`
               }
             } else if (isRelative) {
-              filePath = importPath
-            } else {
               filePath = relative(root, file)
               if (!filePath.startsWith('./') && !filePath.startsWith('../')) {
                 filePath = `/${filePath}`
               }
+            } else {
+              filePath = importPath
             }
 
             return { filePath, importPath }
@@ -538,6 +538,15 @@ export async function transformGlobImport(
                 : undefined
 
             if (options.eager) {
+              let importStatement = `import(${JSON.stringify(importPath)})`
+              if (importKey)
+                importStatement += `.then(m => m[${JSON.stringify(importKey)}])`
+              objectProps.push(
+                onlyValues
+                  ? `() => ${importStatement}`
+                  : `${JSON.stringify(filePath)}: () => ${importStatement}`,
+              )
+            } else {
               const variableName = `${importPrefix}${index}_${i}`
               const expression = importKey
                 ? `{ ${importKey} as ${variableName} }`
@@ -549,15 +558,6 @@ export async function transformGlobImport(
                 onlyValues
                   ? `${variableName}`
                   : `${JSON.stringify(filePath)}: ${variableName}`,
-              )
-            } else {
-              let importStatement = `import(${JSON.stringify(importPath)})`
-              if (importKey)
-                importStatement += `.then(m => m[${JSON.stringify(importKey)}])`
-              objectProps.push(
-                onlyValues
-                  ? `() => ${importStatement}`
-                  : `${JSON.stringify(filePath)}: () => ${importStatement}`,
               )
             }
           })
@@ -574,11 +574,11 @@ export async function transformGlobImport(
           if (onlyKeys) {
             replacement = `{${objectProps.join(',')}${lineBreaks}}`
           } else if (onlyValues) {
-            replacement = `[${objectProps.join(',')}${lineBreaks}]`
-          } else {
             replacement = `/* #__PURE__ */ Object.assign({${objectProps.join(
               ',',
             )}${lineBreaks}})`
+          } else {
+            replacement = `[${objectProps.join(',')}${lineBreaks}]`
           }
 
           s.overwrite(start, end, replacement)
