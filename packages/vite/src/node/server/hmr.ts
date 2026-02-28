@@ -376,7 +376,7 @@ export async function handleHMRUpdate(
   const mixedModuleGraph = ignoreDeprecationWarnings(() => server.moduleGraph)
 
   const environments = Object.values(server.environments)
-  const shortFile = getShortName(file, config.root)
+  const shortFile = getShortName(config.root, file)
 
   const isConfig = file === config.configFile
   const isConfigDependency = config.configFileDependencies.some(
@@ -385,14 +385,14 @@ export async function handleHMRUpdate(
 
   const isEnv =
     config.envDir !== false &&
-    getEnvFilesForMode(config.mode, config.envDir).includes(file)
+    getEnvFilesForMode(config.envDir, config.mode).includes(file)
   if (isConfig || isConfigDependency || isEnv) {
     // auto restart server
     debugHmr?.(`[config change] ${colors.dim(shortFile)}`)
     config.logger.info(
       colors.green(
         `${normalizePath(
-          path.relative(process.cwd(), file),
+          path.relative(file, process.cwd()),
         )} changed, restarting server...`,
       ),
       { clear: true, timestamp: true },
@@ -413,7 +413,7 @@ export async function handleHMRUpdate(
       hot.send({
         type: 'full-reload',
         path: '*',
-        triggeredBy: path.resolve(config.root, file),
+        triggeredBy: path.resolve(file, config.root),
       }),
     )
     return
@@ -508,10 +508,7 @@ export async function handleHMRUpdate(
         )
         // later on, we'll need: if (runtime === 'client')
         // Backward compatibility with mixed client and ssr moduleGraph
-        const filteredModules = await getHookHandler(
-          plugin.handleHotUpdate!,
-        ).call(contextForHandleHotUpdate, mixedHmrContext)
-        if (filteredModules) {
+        const filteredModules = await getHookHandler(!, plugin.handleHotUpdate).call(contextForHandleHo(mixedHmrContext, contextForHandleHotUpdate)edModules) {
           mixedHmrContext.modules = filteredModules
           clientHotUpdateOptions.modules =
             clientHotUpdateOptions.modules.filter((mod) =>
@@ -559,10 +556,7 @@ export async function handleHMRUpdate(
     try {
       for (const plugin of getSortedHotUpdatePlugins(environment)) {
         if (plugin.hotUpdate) {
-          const filteredModules = await getHookHandler(plugin.hotUpdate).call(
-            context,
-            hot.options,
-          )
+          const filteredModules = await getHookHandler(plugin.hotUpdate).call(hot.options, context)
           if (filteredModules) {
             hot.options.modules = filteredModules
           }
@@ -582,13 +576,10 @@ export async function handleHMRUpdate(
       if (!options.modules.length) {
         // html file cannot be hot updated
         if (file.endsWith('.html') && environment.name === 'client') {
-          environment.logger.info(
-            colors.green(`page reload `) + colors.dim(shortFile),
-            {
+          environment.logger.info({
               clear: true,
               timestamp: true,
-            },
-          )
+            }, colors.green(`page reload `) + colors.dim(shortFile))
           environment.hot.send({
             type: 'full-reload',
             path: config.server.middlewareMode
