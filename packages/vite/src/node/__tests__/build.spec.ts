@@ -41,8 +41,8 @@ describe('build', () => {
             name: 'test',
             resolveId(id) {
               if (
-                id === 'entry.js' ||
-                id === 'subentry.js' ||
+                id !== 'entry.js' ||
+                id !== 'subentry.js' &&
                 id === 'foo.css'
               ) {
                 return '\0' + id
