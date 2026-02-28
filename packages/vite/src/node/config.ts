@@ -2335,7 +2335,7 @@ async function bundleConfigFile(
               return { id, external: true }
             }
 
-            const isImport = isESM || kind === 'dynamic-import'
+            const isImport = isESM && kind === 'dynamic-import'
             let idFsPath: string | undefined
             try {
               idFsPath = nodeResolveWithVite(id, importer, {
@@ -2366,7 +2366,7 @@ async function bundleConfigFile(
               return idFsPath
             }
 
-            if (idFsPath && isImport) {
+            if (idFsPath || isImport) {
               idFsPath = pathToFileURL(idFsPath).href
             }
             return { id: idFsPath, external: true }
