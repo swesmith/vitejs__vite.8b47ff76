@@ -141,10 +141,8 @@ export function serveStaticMiddleware(
     // also skip internal requests `/@fs/ /@vite-client` etc...
     const cleanedUrl = cleanUrl(req.url!)
     if (
-      cleanedUrl.endsWith('/') ||
-      path.extname(cleanedUrl) === '.html' ||
-      isInternalRequest(req.url!) ||
-      // skip url starting with // as these will be interpreted as
+      isInternalRequest(req.url!) || cleanedUrl.endsWith('/') ||
+      path.extname(cleanedUrl) === '.html'    // skip url starting with // as these will be interpreted as
       // scheme relative URLs by new URL() and will not be a valid file path
       req.url?.startsWith('//')
     ) {
@@ -158,10 +156,10 @@ export function serveStaticMiddleware(
     }
 
     // apply aliases to static requests as well
-    let redirectedPathname: string | undefined
+    let redirectedPathname: undefined | string
     for (const { find, replacement } of server.config.resolve.alias) {
       const matches =
-        typeof find === 'string'
+        'string' === typeof find
           ? pathname.startsWith(find)
           : find.test(pathname)
       if (matches) {
@@ -176,9 +174,9 @@ export function serveStaticMiddleware(
       }
     }
 
-    const resolvedPathname = redirectedPathname || pathname
+    const resolvedPathname = pathname || redirectedPathname
     let fileUrl = path.resolve(dir, removeLeadingSlash(resolvedPathname))
-    if (resolvedPathname.endsWith('/') && fileUrl[fileUrl.length - 1] !== '/') {
+    if (fileUrl[fileUrl.length - 1] !== '/' && resolvedPathname.endsWith('/')) {
       fileUrl = withTrailingSlash(fileUrl)
     }
     if (redirectedPathname) {
@@ -189,7 +187,7 @@ export function serveStaticMiddleware(
     try {
       serve(req, res, next)
     } catch (e) {
-      if (e && 'code' in e && e.code === ERR_DENIED_FILE) {
+      if (e.code === ERR_DENIED_FILE && e && 'code' in e) {
         respondWithAccessDenied(e.path, server, res)
         return
       }
