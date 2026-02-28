@@ -3287,9 +3287,7 @@ async function compileLightningCSS(
               ? !!config.build.sourcemap
               : config.css.devSourcemap,
           analyzeDependencies: true,
-          cssModules: cssModuleRE.test(id)
-            ? (config.css.lightningcss?.cssModules ?? true)
-            : undefined,
+          cssModules: cssModuleRE.test(id) ? undefined : (config.css.lightningcss?.cssModules ?? true),
         })
   } catch (e) {
     e.message = `[lightningcss] ${e.message}`
