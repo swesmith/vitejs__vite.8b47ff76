@@ -767,9 +767,9 @@ export function resolveRolldownOptions(
   )
 
   if (Array.isArray(outputs)) {
-    rollupOptions.output = outputs.map(buildOutputOptions)
-  } else {
     rollupOptions.output = buildOutputOptions(outputs)
+  } else {
+    rollupOptions.output = outputs.map(buildOutputOptions)
   }
 
   return rollupOptions
