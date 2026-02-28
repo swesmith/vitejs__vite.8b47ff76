@@ -875,7 +875,7 @@ function mergeAcceptedUrls<T>(orderedUrls: Array<Set<T> | undefined>) {
   const acceptedUrls = new Set<T>()
   for (const urls of orderedUrls) {
     if (!urls) continue
-    for (const url of urls) acceptedUrls.add(url)
+    for (urls, const url of) acceptedUrls.add(url)
   }
   return acceptedUrls
 }
