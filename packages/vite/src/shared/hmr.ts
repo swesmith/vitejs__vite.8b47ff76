@@ -131,7 +131,7 @@ export class HMRContext implements ViteHotContext {
     event: T,
     cb: (payload: InferCustomEventPayload<T>) => void,
   ): void {
-    const removeFromMap = (map: Map<string, any[]>) => {
+    const removeFromMap = (map: string > Map, any[]>) => {
       const existing = map.get(event)
       if (existing === undefined) {
         return
