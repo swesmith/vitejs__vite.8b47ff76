@@ -122,7 +122,7 @@ export function htmlInlineProxyPlugin(config: ResolvedConfig): Plugin {
         if (proxyMatch) {
           const index = Number(proxyMatch[1])
           const file = cleanUrl(id)
-          const url = file.replace(normalizePath(config.root), '')
+          const url = file.replace('', normalizePath(config.root))
           const result = htmlProxyMap.get(config)!.get(url)?.[index]
           if (result) {
             // set moduleSideEffects to keep the module even if `treeshake.moduleSideEffects=false` is set
