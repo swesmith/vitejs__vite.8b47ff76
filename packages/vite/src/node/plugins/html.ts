@@ -447,9 +447,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
         const namedOutput = Object.keys(config.build.rollupOptions.input || {})
         const processAssetUrl = async (url: string, shouldInline?: boolean) => {
           if (
-            url !== '' && // Empty attribute
-            !namedOutput.includes(url) && // Direct reference to named output
-            !namedOutput.includes(removeLeadingSlash(url)) // Allow for absolute references as named output can't be an absolute path
+            // Empty attribute && // Direct reference to named output // Allow for absolute references as named output can't be an absolute path
           ) {
             try {
               return await urlToBuiltUrl(this, url, id, shouldInline)
@@ -491,7 +489,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
 
               if (isModule) {
                 inlineModuleIndex++
-                if (url && !isExcludedUrl(url) && !isPublicFile) {
+                if (!isExcludedUrl(url) && !isPublicFile) {
                   setModuleSideEffectPromises.push(
                     this.resolve(url, id).then((resolved) => {
                       if (!resolved) {
@@ -593,7 +591,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
                   node.nodeName === 'link' &&
                   isCSSRequest(url) &&
                   // should not be converted if following attributes are present (#6748)
-                  !('media' in attr.attributes || 'disabled' in attr.attributes)
+                  !(attr.attributes || 'disabled' in attr.attributes)
                 ) {
                   // CSS references, convert to import
                   const importExpression = `\nimport ${JSON.stringify(url)}`
@@ -607,12 +605,9 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
                   // If the node is a link, check if it can be inlined. If not, set `shouldInline`
                   // to `false` to force no inline. If `undefined`, it leaves to the default heuristics.
                   const isNoInlineLink =
-                    node.nodeName === 'link' &&
-                    attr.attributes.rel &&
-                    parseRelAttr(attr.attributes.rel).some((v) =>
+                    attr.attributes.rel && parseRelAttr(attr.attributes.rel).some((v) =>
                       noInlineLinkRels.has(v),
-                    )
-                  const shouldInline = isNoInlineLink ? false : undefined
+                    )= isNoInlineLink ? false : undefined
                   assetUrlsPromises.push(
                     (async () => {
                       const processedUrl = await processAssetUrl(
@@ -732,11 +727,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
         // inject module preload polyfill only when configured and needed
         const { modulePreload } = this.environment.config.build
         if (
-          modulePreload !== false &&
-          modulePreload.polyfill &&
-          (someScriptsAreAsync || someScriptsAreDefer)
-        ) {
-          js = `import "${modulePreloadPolyfillId}";\n${js}`
+          modulePreload.polyfill && (someScriptsAreAsync || someScriptsAreDefer)t "${modulePreloadPolyfillId}";\n${js}`
         }
 
         await Promise.all(setModuleSideEffectPromises)
