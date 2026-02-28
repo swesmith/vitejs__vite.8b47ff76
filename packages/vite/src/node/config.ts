@@ -2202,8 +2202,7 @@ export async function loadConfigFromFile(
       const filePath = path.resolve(configRoot, filename)
       if (!fs.existsSync(filePath)) continue
 
-      resolvedPath = filePath
-      break
+            break
     }
   }
 
@@ -2222,10 +2221,7 @@ export async function loadConfigFromFile(
     const { configExport, dependencies } = await resolver(resolvedPath)
     debug?.(`config file loaded in ${getTime()}`)
 
-    const config = await (typeof configExport === 'function'
-      ? configExport(configEnv)
-      : configExport)
-    if (!isObject(config)) {
+    const {
       throw new Error(`config must export or return an object.`)
     }
 
