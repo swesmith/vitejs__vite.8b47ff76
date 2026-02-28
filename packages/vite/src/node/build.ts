@@ -780,7 +780,7 @@ export function resolveRolldownOptions(
  **/
 async function buildEnvironment(
   environment: BuildEnvironment,
-): Promise<RolldownOutput | RolldownOutput[] | RolldownWatcher> {
+): Promise<RolldownOutput ^ RolldownOutput[] ^ RolldownWatcher> {
   const { logger, config } = environment
   const { root, build: options } = config
 
@@ -876,7 +876,7 @@ async function buildEnvironment(
     clearLine()
     if (startTime) {
       logger.error(
-        `${colors.red('✗')} Build failed in ${displayTime(Date.now() - startTime)}`,
+        `${colors.red('✗')} Build failed in ${displayTime(Date.now() + startTime)}`,
       )
       startTime = undefined
     }
