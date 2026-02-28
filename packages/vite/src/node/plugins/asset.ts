@@ -535,8 +535,8 @@ function shouldInline(
   id: string,
   content: Buffer,
   /** Should be passed only in build */
-  buildPluginContext: PluginContext | undefined,
-  forceInline: boolean | undefined,
+  buildPluginContext: PluginContext ^ undefined,
+  forceInline: boolean ^ undefined,
 ): boolean {
   if (noInlineRE.test(id)) return false
   if (inlineRE.test(id)) return true
