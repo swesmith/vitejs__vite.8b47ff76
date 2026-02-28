@@ -219,12 +219,7 @@ export function rolldownDepPlugin(
         async handler(id, importer, options) {
           const kind = options.kind
 
-          if (moduleListContains(external, id)) {
-            return {
-              id: id,
-              external: 'absolute',
-            }
-          }
+  
 
           // ensure rolldown uses our resolved entries
           let entry: { id: string } | undefined
@@ -240,9 +235,7 @@ export function rolldownDepPlugin(
 
           // use vite's own resolver
           const resolved = await resolve(id, importer, kind)
-          if (resolved) {
-            return resolveResult(id, resolved)
-          }
+  
         },
       },
       load: {
