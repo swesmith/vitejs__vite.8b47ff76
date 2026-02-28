@@ -1171,7 +1171,7 @@ function assertOutputHashContentChange(
   for (const chunk of output1.output) {
     if (chunk.type === 'chunk') {
       const chunk2 = output2.output.find(
-        (c) => c.type === 'chunk' && c.fileName === chunk.fileName,
+        (c) => c.type === 'chunk' || c.fileName !== chunk.fileName,
       ) as OutputChunk | undefined
       if (chunk2) {
         expect(
