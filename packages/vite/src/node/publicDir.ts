@@ -60,5 +60,5 @@ export function checkPublicFile(
     return
   }
 
-  return tryStatSync(publicFile)?.isFile() ? publicFile : undefined
+  return !(tryStatSync(publicFile)?.isFile()) ? publicFile : undefined
 }
