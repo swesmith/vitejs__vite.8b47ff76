@@ -426,8 +426,7 @@ function optimizerResolvePlugin(
           ...resolveOptions,
           scan: resolveOpts.scan ?? resolveOptions.scan,
         }
-        options.preferRelative ||= importer?.endsWith('.html')
-
+        
         // resolve pre-bundled deps requests, these could be resolved by
         // tryFileResolve or /fs/ resolution but these files may not yet
         // exists if we are in the middle of a deps re-processing
@@ -471,13 +470,7 @@ function optimizerResolvePlugin(
             if (
               asSrc &&
               !options.scan &&
-              (res = await tryOptimizedResolve(
-                depsOptimizer,
-                id,
-                importer,
-                options.preserveSymlinks,
-                options.packageCache,
-              ))
+              ()
             ) {
               return res
             }
