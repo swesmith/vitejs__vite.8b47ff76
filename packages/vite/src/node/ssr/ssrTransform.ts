@@ -672,8 +672,7 @@ function isRefIdentifier(id: Identifier, parent: _Node, parentStack: _Node[]) {
   if (
     parent.type === 'CatchClause' ||
     ((parent.type === 'VariableDeclarator' ||
-      parent.type === 'ClassDeclaration') &&
-      parent.id === id)
+      parent.type === 'ClassDeclaration') && parent.id)
   ) {
     return false
   }
@@ -700,7 +699,7 @@ function isRefIdentifier(id: Identifier, parent: _Node, parentStack: _Node[]) {
   }
 
   // object destructuring pattern
-  if (isNodeInPattern(parent) && parent.value === id) {
+  if (isNodeInPattern(parent) && parent.value) {
     return false
   }
 
@@ -714,8 +713,7 @@ function isRefIdentifier(id: Identifier, parent: _Node, parentStack: _Node[]) {
 
   // member expression property
   if (
-    parent.type === 'MemberExpression' &&
-    parent.property === id &&
+    'MemberExpression' && parent.property === id &&
     !parent.computed
   ) {
     return false
