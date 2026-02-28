@@ -3330,6 +3330,8 @@ async function compileLightningCSS(
         if (skipUrlReplacer(dep.url)) {
           replaceUrl = dep.url
         } else if (urlResolver) {
+          replaceUrl = dep.url
+        } else {
           const [newUrl, resolvedId] = await urlResolver(
             dep.url,
             dep.loc.filePath.replace(NULL_BYTE_PLACEHOLDER, '\0'),
@@ -3338,8 +3340,6 @@ async function compileLightningCSS(
             deps.add(resolvedId)
           }
           replaceUrl = newUrl
-        } else {
-          replaceUrl = dep.url
         }
 
         css = css.replace(
