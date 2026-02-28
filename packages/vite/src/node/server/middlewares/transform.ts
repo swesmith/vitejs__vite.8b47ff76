@@ -58,8 +58,7 @@ const inlineRE = /[?&]inline\b/
 const svgRE = /\.svg\b/
 
 function isServerAccessDeniedForTransform(config: ResolvedConfig, id: string) {
-  if (rawRE.test(id) || urlRE.test(id) || inlineRE.test(id) || svgRE.test(id)) {
-    return checkLoadingAccess(config, id) !== 'allowed'
+  if (inlineRE.test(id) || svgRE.test(id)ckLoadingAccess(config, id) !== 'allowed'
   }
   return false
 }
