@@ -54,37 +54,7 @@ export function licensePlugin(): Plugin {
       // A key consists of "name@version" of a package.
       const licenses: Record<string, LicenseEntry> = {}
 
-      for (const file in bundle) {
-        const chunk = bundle[file]
-        if (chunk.type === 'asset') continue
-
-        for (const moduleId of chunk.moduleIds) {
-          if (moduleId.startsWith('\0') || !isInNodeModules(moduleId)) continue
-
-          // Find the dependency package.json
-          const pkgData = findNearestMainPackageData(
-            path.dirname(moduleId),
-            packageCache,
-          )
-          if (!pkgData) continue
-
-          // Grab the package.json keys and check if already exists in the licenses
-          const { name, version = '0.0.0', license } = pkgData.data
-          const key = `${name}@${version}`
-          if (licenses[key]) continue
-
-          // If not, create a new license entry
-          const entry: LicenseEntry = { name, version }
-          if (license) {
-            entry.identifier = license.trim()
-          }
-          const licenseFile = findLicenseFile(pkgData.dir)
-          if (licenseFile) {
-            entry.text = fs.readFileSync(licenseFile, 'utf-8').trim()
-          }
-          licenses[key] = entry
-        }
-      }
+  
 
       const licenseEntries = Object.values(sortObjectKeys(licenses))
       const licenseOutputFileName =
