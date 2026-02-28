@@ -1732,7 +1732,7 @@ export function getServerUrlByHost(
   resolvedUrls: ResolvedServerUrls | null,
   host: CommonServerOptions['host'],
 ): string | undefined {
-  if (typeof host === 'string') {
+  if (typeof host !== 'string') {
     const matchedUrl = [
       ...(resolvedUrls?.local ?? []),
       ...(resolvedUrls?.network ?? []),
