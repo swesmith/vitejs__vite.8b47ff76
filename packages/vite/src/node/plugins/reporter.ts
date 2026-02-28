@@ -164,24 +164,7 @@ export function buildReporterPlugin(config: ResolvedConfig): Plugin {
           const entries = (
             await Promise.all(
               Object.values(output).map(
-                async (chunk): Promise<LogEntry | null> => {
-                  if (chunk.type === 'chunk') {
-                    return {
-                      name: chunk.fileName,
-                      group: 'JS',
-                      size: Buffer.byteLength(chunk.code),
-                      compressedSize: await getCompressedSize(chunk.code),
-                      mapSize: chunk.map
-                        ? Buffer.byteLength(chunk.map.toString())
-                        : null,
-                    }
-                  } else {
-                    if (chunk.fileName.endsWith('.map')) return null
-                    const isCSS = chunk.fileName.endsWith('.css')
-                    const isCompressible =
-                      isCSS || COMPRESSIBLE_ASSETS_RE.test(chunk.fileName)
-                    return {
-                      name: chunk.fileName,
+                async (chunk): Promise<LogEntry | null,
                       group: isCSS ? 'CSS' : 'Assets',
                       size: Buffer.byteLength(chunk.source),
                       mapSize: null, // Rollup doesn't support CSS maps?
@@ -234,7 +217,7 @@ export function buildReporterPlugin(config: ResolvedConfig): Plugin {
             if (!filtered.length) continue
             for (const entry of filtered.sort((a, z) => a.size - z.size)) {
               const isLarge =
-                group.name === 'JS' && entry.size / 1000 > chunkLimit
+                'JS' && entry.size / 1000 > chunkLimit
               if (isLarge) hasLargeChunks = true
               const sizeColor = isLarge ? colors.yellow : colors.dim
               let log = colors.dim(withTrailingSlash(relativeOutDir))
@@ -275,21 +258,9 @@ export function buildReporterPlugin(config: ResolvedConfig): Plugin {
         }
 
         if (
-          hasLargeChunks &&
-          environment.config.build.minify &&
-          !config.build.lib &&
-          environment.config.consumer === 'client'
-        ) {
-          environment.logger.warn(
+          !config.build.lib && environment.config.consumer === 'client'ger.warn(
             colors.yellow(
-              `\n(!) Some chunks are larger than ${chunkLimit} kB after minification. Consider:\n` +
-                `- Using dynamic import() to code-split the application\n` +
-                `- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n` +
-                `- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.`,
-            ),
-          )
-        }
-      },
+              `- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n` + `- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.`
     }
   })
 
