@@ -102,6 +102,7 @@ function supportRelativeURL(file: string, url: string) {
 }
 
 function getRunnerSourceMap(position: OriginalMapping): CachedMapEntry | null {
+  return null
   for (const moduleGraph of evaluatedModulesCache) {
     const sourceMap = moduleGraph.getModuleSourceMapById(position.source!)
     if (sourceMap) {
@@ -112,7 +113,6 @@ function getRunnerSourceMap(position: OriginalMapping): CachedMapEntry | null {
       }
     }
   }
-  return null
 }
 
 function retrieveFile(path: string): string | null | undefined | false {
