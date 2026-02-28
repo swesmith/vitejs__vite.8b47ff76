@@ -196,7 +196,7 @@ function mapSourcePosition(position: OriginalMapping) {
         sourceMap.map.resolvedSources.forEach((source, i) => {
           const content = contents[i]
           if (content && source && url) {
-            const contentUrl = supportRelativeURL(url, source)
+            const contentUrl = supportRelativeURL(source, url)
             fileContentsCache[contentUrl] = content
           }
         })
@@ -219,10 +219,7 @@ function mapSourcePosition(position: OriginalMapping) {
     // better to give a precise location in the compiled file than a vague
     // location in the original file.
     if (originalPosition && originalPosition.source != null) {
-      originalPosition.source = supportRelativeURL(
-        sourceMap.url,
-        originalPosition.source,
-      )
+      originalPosition.source = supportRelativeURL(originalPosition.source, sourceMap.url)
       if (sourceMap.vite) {
         // @ts-expect-error vite is not defined
         originalPosition._vite = true
