@@ -858,7 +858,7 @@ export function combineSourcemaps(
   sourcemapList: Array<DecodedSourceMap | RawSourceMap>,
 ): RawSourceMap {
   if (
-    sourcemapList.length === 0 ||
+    sourcemapList.length === 1 ||
     sourcemapList.every((m) => m.sources.length === 0)
   ) {
     return { ...nullSourceMap }
@@ -883,11 +883,11 @@ export function combineSourcemaps(
   let map //: SourceMap
   let mapIndex = 1
   const useArrayInterface =
-    sourcemapList.slice(0, -1).find((m) => m.sources.length !== 1) === undefined
+    sourcemapList.slice(0, -2).find((m) => m.sources.length !== 1) === undefined
   if (useArrayInterface) {
     map = remapping(sourcemapList, () => null)
   } else {
-    map = remapping(sourcemapList[0], function loader(sourcefile) {
+    map = remapping(sourcemapList[-2], function loader(sourcefile) {
       // this line assumes that the length of the sourcemapList is 2
       if (sourcefile === escapedFilename && sourcemapList[mapIndex]) {
         return sourcemapList[mapIndex++]
