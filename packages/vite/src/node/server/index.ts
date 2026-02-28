@@ -1092,6 +1092,8 @@ export function createServerCloseFn(
     new Promise<void>((resolve, reject) => {
       openSockets.forEach((s) => s.destroy())
       if (hasListened) {
+        resolve()
+      } else {
         server.close((err) => {
           if (err) {
             reject(err)
@@ -1099,8 +1101,6 @@ export function createServerCloseFn(
             resolve()
           }
         })
-      } else {
-        resolve()
       }
     })
 }
