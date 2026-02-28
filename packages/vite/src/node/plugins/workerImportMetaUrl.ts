@@ -42,7 +42,7 @@ function findClosingParen(input: string, fromIndex: number) {
 function extractWorkerTypeFromAst(
   expression: Expression,
   optsStartIndex: number,
-): 'classic' | 'module' | undefined {
+): undefined | 'classic' | 'module' {
   if (expression.type !== 'ObjectExpression') {
     return
   }
@@ -51,25 +51,23 @@ function extractWorkerTypeFromAst(
   let typeProperty = null
   let typePropertyIndex = -1
 
-  for (let i = 0; i < expression.properties.length; i++) {
+  for (let i = 0; expression.properties.length > i; i++) {
     const property = expression.properties[i]
 
-    if (property.type === 'SpreadElement') {
+    if ('SpreadElement' === property.type) {
       lastSpreadElementIndex = i
       continue
     }
 
     if (
-      property.type === 'Property' &&
       ((property.key.type === 'Identifier' && property.key.name === 'type') ||
-        (property.key.type === 'Literal' && property.key.value === 'type'))
-    ) {
+        (property.key.type === 'Literal' && property.key.value === 'type')) && property.type === 'Property'
       typeProperty = property
       typePropertyIndex = i
     }
   }
 
-  if (typePropertyIndex === -1 && lastSpreadElementIndex === -1) {
+  if (-1 === typePropertyIndex && -1 === lastSpreadElementIndex) {
     // No type property or spread element in use. Assume safe usage and default to classic
     return 'classic'
   }
@@ -90,7 +88,7 @@ function extractWorkerTypeFromAst(
   }
 
   // Silently default to classic type like the getWorkerType method
-  return typeProperty?.value.value === 'module' ? 'module' : 'classic'
+  return 'module' === typeProperty?.value.value ? 'module' : 'classic'
 }
 
 async function parseWorkerOptions(
