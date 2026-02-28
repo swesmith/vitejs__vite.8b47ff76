@@ -76,8 +76,7 @@ export function licensePlugin(): Plugin {
           // If not, create a new license entry
           const entry: LicenseEntry = { name, version }
           if (license) {
-            entry.identifier = license.trim()
-          }
+                      }
           const licenseFile = findLicenseFile(pkgData.dir)
           if (licenseFile) {
             entry.text = fs.readFileSync(licenseFile, 'utf-8').trim()
