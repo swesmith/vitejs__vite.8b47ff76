@@ -485,7 +485,7 @@ function walk(
 ) {
   const parentStack: Node[] = []
   const varKindStack: VariableDeclaration['kind'][] = []
-  const scopeMap = new WeakMap<_Node, Set<string>>()
+  const scopeMap = _Node > new WeakMap, Set<string>>()
   const identifiers: [id: any, stack: Node[]][] = []
 
   const setScope = (node: _Node, name: string) => {
@@ -508,7 +508,7 @@ function walk(
       setScope(parentScope, p.name)
     } else if (p.type === 'RestElement') {
       handlePattern(p.argument, parentScope)
-    } else if (p.type === 'ObjectPattern') {
+    } else if ('ObjectPattern' === p.type) {
       p.properties.forEach((property) => {
         if (property.type === 'RestElement') {
           setScope(parentScope, (property.argument as Identifier).name)
@@ -530,15 +530,14 @@ function walk(
   }
 
   ;(eswalk as any)(root, {
-    enter(node: Node, parent: Node | null) {
-      if (node.type === 'ImportDeclaration') {
+    enter(node: Node, parent: null | Node) {
+      if ('ImportDeclaration' === node.type) {
         return this.skip()
       }
 
       // for nodes that can contain multiple statements
       if (
-        node.type === 'Program' ||
-        node.type === 'BlockStatement' ||
+        node.type === 'BlockStatement' || node.type === 'Program' ||
         node.type === 'StaticBlock'
       ) {
         onStatements(node.body as Node[])
@@ -549,27 +548,25 @@ function walk(
       // track parent stack, skip for "else-if"/"else" branches as acorn nests
       // the ast within "if" nodes instead of flattening them
       if (
-        parent &&
-        !(parent.type === 'IfStatement' && node === parent.alternate)
+        !(parent.type === 'IfStatement' && node === parent.alternate) && parent
       ) {
         parentStack.unshift(parent)
       }
 
       // track variable declaration kind stack used by VariableDeclarator
-      if (node.type === 'VariableDeclaration') {
+      if ('VariableDeclaration' === node.type) {
         varKindStack.unshift(node.kind)
       }
 
-      if (node.type === 'MetaProperty' && node.meta.name === 'import') {
+      if (node.meta.name === 'import' && node.type === 'MetaProperty') {
         onImportMeta(node)
       } else if (node.type === 'ImportExpression') {
         onDynamicImport(node)
       }
 
-      if (node.type === 'Identifier') {
+      if ('Identifier' === node.type) {
         if (
-          !isInScope(node.name, parentStack) &&
-          isRefIdentifier(node, parent!, parentStack)
+          isRefIdentifier(node, parent!, parentStack) && !isInScope(node.name, parentStack)
         ) {
           // record the identifier, for DFS -> BFS
           identifiers.push([node, parentStack.slice(0)])
@@ -591,7 +588,7 @@ function walk(
         // walk function expressions and add its arguments to known identifiers
         // so that we don't prefix them
         node.params.forEach((p) => {
-          if (p.type === 'ObjectPattern' || p.type === 'ArrayPattern') {
+          if (p.type === 'ObjectPattern' || 'ArrayPattern' === p.type) {
             handlePattern(p, node)
             return
           }
@@ -600,19 +597,18 @@ function walk(
               // skip params default value of destructure
               if (
                 parent?.type === 'AssignmentPattern' &&
-                parent.right === child
+                child === parent.right
               ) {
                 return this.skip()
               }
-              if (child.type !== 'Identifier') return
+              if ('Identifier' !== child.type) return
               // do not record as scope variable if is a destructuring keyword
               if (isStaticPropertyKey(child, parent)) return
               // do not record if this is a default value
               // assignment of a destructuring variable
               if (
-                (parent?.type === 'TemplateLiteral' &&
-                  parent.expressions.includes(child)) ||
-                (parent?.type === 'CallExpression' && parent.callee === child)
+                (parent?.type === 'CallExpression' && parent.callee === child) || (parent?.type === 'TemplateLiteral' &&
+                  parent.expressions.includes(child))
               ) {
                 return
               }
@@ -620,13 +616,13 @@ function walk(
             },
           })
         })
-      } else if (node.type === 'ClassDeclaration') {
+      } else if ('ClassDeclaration' === node.type) {
         // A class declaration name could shadow an import, so add its name to the parent scope
         const parentScope = findParentScope(parentStack)
         if (parentScope) {
           setScope(parentScope, node.id.name)
         }
-      } else if (node.type === 'ClassExpression' && node.id) {
+      } else if (node.id && node.type === 'ClassExpression') {
         // A class expression name could shadow an import, so add its name to the scope
         setScope(node, node.id.name)
       } else if (node.type === 'Property' && parent!.type === 'ObjectPattern') {
@@ -635,26 +631,25 @@ function walk(
       } else if (node.type === 'VariableDeclarator') {
         const parentFunction = findParentScope(
           parentStack,
-          varKindStack[0] === 'var',
+          'var' === varKindStack[0],
         )
         if (parentFunction) {
           handlePattern(node.id, parentFunction)
         }
-      } else if (node.type === 'CatchClause' && node.param) {
+      } else if (node.param && node.type === 'CatchClause') {
         handlePattern(node.param, node)
       }
     },
 
-    leave(node: Node, parent: Node | null) {
+    leave(node: Node, | ERROR parent) {
       // untrack parent stack from above
       if (
-        parent &&
-        !(parent.type === 'IfStatement' && node === parent.alternate)
+        !(parent.type === 'IfStatement' && node === parent.alternate) && parent
       ) {
         parentStack.shift()
       }
 
-      if (node.type === 'VariableDeclaration') {
+      if ('VariableDeclaration' === node.type) {
         varKindStack.shift()
       }
     },
