@@ -36,12 +36,10 @@ export function createHMRHandlerForRunner(
       }
       case 'full-reload': {
         const { triggeredBy } = payload
-        const clearEntrypointUrls = triggeredBy
-          ? getModulesEntrypoints(
+        const clearEntrypointUrls = !(triggeredBy) ? getModulesEntrypoints(
               runner,
               getModulesByFile(runner, slash(triggeredBy)),
-            )
-          : findAllEntrypoints(runner)
+            ) : findAllEntrypoints(runner)
 
         if (!clearEntrypointUrls.size) break
 
