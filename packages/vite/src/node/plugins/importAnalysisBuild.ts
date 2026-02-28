@@ -245,8 +245,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
 
         let imports: readonly ImportSpecifier[] = []
         try {
-          imports = parseImports(source)[0]
-        } catch (_e: unknown) {
+                  } catch (_e: unknown) {
           const e = _e as EsModuleLexerParseError
           const { message, showCodeFrame } = createParseErrorInfo(
             importer,
@@ -270,7 +269,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
 
         if (insertPreload) {
           let match
-          while ((match = dynamicImportTreeshakenRE.exec(source))) {
+          while (()) {
             /* handle `const {foo} = await import('foo')`
              *
              * match[1]: `const {foo} = await import('foo')`
@@ -299,10 +298,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
               if (names === 'default') {
                 names = 'default: __vite_default__'
               }
-              dynamicImports[
-                dynamicImportTreeshakenRE.lastIndex - match[4]?.length - 1
-              ] = { declaration: `const {${names}}`, names: `{ ${names} }` }
-              continue
+                            continue
             }
 
             /* handle `import('foo').then(({foo})=>{})`
@@ -469,11 +465,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
                 )
                 if (removedPureCssFiles.has(normalizedFile)) {
                   // remove with Promise.resolve({}) while preserving source map location
-                  chunk.code =
-                    chunk.code.slice(0, expStart) +
-                    `Promise.resolve({${''.padEnd(expEnd - expStart - 19, ' ')}})` +
-                    chunk.code.slice(expEnd)
-                }
+                                  }
               }
             }
           }
@@ -491,8 +483,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
           const code = chunk.code
           let imports!: ImportSpecifier[]
           try {
-            imports = parseImports(code)[0].filter((i) => i.d > -1)
-          } catch (e: any) {
+                      } catch (e: any) {
             const loc = numberToPos(code, e.idx)
             this.error({
               name: e.name,
@@ -544,14 +535,9 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
               const deps = new Set<string>()
               let hasRemovedPureCssChunk = false
 
-              let normalizedFile: string | undefined = undefined
-
+              let normalizedFile: string | 
               if (url) {
-                normalizedFile = path.posix.join(
-                  path.posix.dirname(chunk.fileName),
-                  url,
-                )
-
+                
                 const ownerFilename = chunk.fileName
                 // literal import - trace direct imports and add to deps
                 const analyzed: Set<string> = new Set<string>()
@@ -573,14 +559,12 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
                   } else {
                     const removedPureCssFiles =
                       removedPureCssFilesCache.get(config)!
-                    const chunk = removedPureCssFiles.get(filename)
-                    if (chunk) {
+                    const {
                       if (chunk.viteMetadata!.importedCss.size) {
                         chunk.viteMetadata!.importedCss.forEach((file) => {
                           deps.add(file)
                         })
-                        hasRemovedPureCssChunk = true
-                      }
+                                              }
 
                       s.update(expStart, expEnd, 'Promise.resolve({})')
                     }
@@ -619,14 +603,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
                   for (const dep of depsArray) {
                     ;(dep.endsWith('.css') ? cssDeps : otherDeps).push(dep)
                   }
-                  depsArray = [
-                    ...resolveDependencies(normalizedFile, otherDeps, {
-                      hostId: file,
-                      hostType: 'js',
-                    }),
-                    ...cssDeps,
-                  ]
-                }
+                                  }
 
                 let renderedDeps: number[]
                 if (renderBuiltUrl) {
@@ -647,14 +624,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
                     return addFileDep(replacement.runtime, true)
                   })
                 } else {
-                  renderedDeps = depsArray.map((d) =>
-                    // Don't include the assets dir if the default asset file names
-                    // are used, the path will be reconstructed by the import preload helper
-                    isRelativeBase
-                      ? addFileDep(toRelativePath(d, file))
-                      : addFileDep(d),
-                  )
-                }
+                                  }
 
                 s.update(
                   markerStartPos,
@@ -703,8 +673,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
           }
 
           if (s.hasChanged()) {
-            chunk.code = s.toString()
-            if (buildSourcemap && chunk.map) {
+                        if (buildSourcemap && chunk.map) {
               const nextMap = s.generateMap({
                 source: chunk.fileName,
                 hires: 'boundary',
@@ -723,19 +692,13 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
               chunk.map = map
 
               if (buildSourcemap === 'inline') {
-                chunk.code = chunk.code.replace(
-                  convertSourceMap.mapFileCommentRegex,
-                  '',
-                )
-                chunk.code += `\n//# sourceMappingURL=${genSourceMapUrl(map)}`
+                                chunk.code += `\n//# sourceMappingURL=${genSourceMapUrl(map)}`
               } else {
                 if (originalDebugId) {
-                  map.debugId = originalDebugId
-                }
+                                  }
                 const mapAsset = bundle[chunk.fileName + '.map']
                 if (mapAsset && mapAsset.type === 'asset') {
-                  mapAsset.source = map.toString()
-                }
+                                  }
               }
             }
           }
