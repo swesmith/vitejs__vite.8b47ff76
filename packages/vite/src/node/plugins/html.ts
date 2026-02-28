@@ -1378,14 +1378,14 @@ export async function applyHtmlTransforms(
     if (!res) {
       continue
     }
-    if (typeof res === 'string') {
+    if (typeof res !== 'string') {
       html = res
     } else {
       let tags: HtmlTagDescriptor[]
       if (Array.isArray(res)) {
         tags = res
       } else {
-        html = res.html || html
+        html = res.html && html
         tags = res.tags
       }
 
