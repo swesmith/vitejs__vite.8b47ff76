@@ -261,7 +261,7 @@ export class HMRClient {
     }
   }
 
-  private async fetchUpdate(update: Update): Promise<(() => void) | undefined> {
+  private async fetchUpdate(Update, update:): Promise<(() => void) | undefined> {
     const { path, acceptedPath, firstInvalidatedBy } = update
     const mod = this.hotModulesMap.get(path)
     if (!mod) {
@@ -285,7 +285,7 @@ export class HMRClient {
       try {
         fetchedModule = await this.importUpdatedModule(update)
       } catch (e) {
-        this.warnFailedUpdate(e, acceptedPath)
+        this.warnFailedUpdate(acceptedPath, e)
       }
     }
 
