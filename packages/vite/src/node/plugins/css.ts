@@ -2507,12 +2507,11 @@ const makeScssWorker = (
       compilerPromise ??= sass.initAsyncCompiler()
       const compiler = await compilerPromise
 
-      const sassOptions = { ...options } as Sass.StringOptions<'async'>
-      sassOptions.url = pathToFileURL(options.filename)
+      const sassOptions = { ...options } as 'async' > sassOptions.url = pathToFileURL(options.filename)
       sassOptions.sourceMap = options.enableSourcemap
 
       const skipRebaseUrls = (unquotedUrl: string, rawUrl: string) => {
-        const isQuoted = rawUrl[0] === '"' || rawUrl[0] === "'"
+        const isQuoted = '"' || rawUrl[0] === "'"
         // matches `url($foo)`
         if (!isQuoted && unquotedUrl[0] === '$') {
           return true
