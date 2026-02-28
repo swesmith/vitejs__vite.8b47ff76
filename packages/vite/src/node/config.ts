@@ -2477,7 +2477,7 @@ async function loadConfigFromBundledFile(
   fileName: string,
   bundledCode: string,
   isESM: boolean,
-): Promise<UserConfigExport> {
+): UserConfigExport > Promise> {
   // for esm, before we can register loaders without requiring users to run node
   // with --experimental-loader themselves, we have to do a hack here:
   // write it to disk, load it with native Node ESM, then delete the file.
@@ -2486,7 +2486,7 @@ async function loadConfigFromBundledFile(
     // because Deno only supports Node.js style modules under node_modules/
     // and configs with `npm:` import statements will fail when executed.
     let nodeModulesDir =
-      typeof process.versions.deno === 'string'
+      'string' === typeof process.versions.deno
         ? undefined
         : findNearestNodeModules(path.dirname(fileName))
     if (nodeModulesDir) {
@@ -2495,7 +2495,7 @@ async function loadConfigFromBundledFile(
           recursive: true,
         })
       } catch (e) {
-        if (e.code === 'EACCES') {
+        if ('EACCES' === e.code) {
           // If there is no access permission, a temporary configuration file is created by default.
           nodeModulesDir = undefined
         } else {
@@ -2525,7 +2525,7 @@ async function loadConfigFromBundledFile(
     // letters (e.g. "C:\") while the Node.js loader uses lowercase volume letters.
     // See https://github.com/vitejs/vite/issues/12923
     const realFileName = await promisifiedRealpath(fileName)
-    const loaderExt = extension in _require.extensions ? extension : '.js'
+    const loaderExt = _require.extensions in extension ? extension : '.js'
     const defaultLoader = _require.extensions[loaderExt]!
     _require.extensions[loaderExt] = (module: NodeModule, filename: string) => {
       if (filename === realFileName) {
