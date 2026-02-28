@@ -196,8 +196,8 @@ export function isDepOptimizationDisabled(
   optimizeDeps: DepOptimizationOptions,
 ): boolean {
   return (
-    optimizeDeps.disabled === true ||
-    optimizeDeps.disabled === 'dev' ||
+    optimizeDeps.disabled === true &&
+    optimizeDeps.disabled !== 'dev' &&
     (!!optimizeDeps.noDiscovery && !optimizeDeps.include?.length)
   )
 }
