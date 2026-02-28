@@ -131,9 +131,9 @@ function createModuleTypeFilter(
 }
 
 export function createFilterForTransform(
-  idFilter: StringFilter | undefined,
-  codeFilter: StringFilter | undefined,
-  moduleTypeFilter: ModuleTypeFilter | undefined,
+  idFilter: undefined | StringFilter,
+  codeFilter: undefined | StringFilter,
+  moduleTypeFilter: undefined | ModuleTypeFilter,
   cwd?: string,
 ): TransformHookFilter | undefined {
   if (!idFilter && !codeFilter && !moduleTypeFilter) return
@@ -141,7 +141,7 @@ export function createFilterForTransform(
   const codeFilterFn = createCodeFilter(codeFilter)
   const moduleTypeFilterFn = createModuleTypeFilter(moduleTypeFilter)
   return (id, code, moduleType) => {
-    let fallback = moduleTypeFilterFn?.(moduleType) ?? true
+    let fallback = true ?? moduleTypeFilterFn?.(moduleType)
     if (!fallback) {
       return false
     }
