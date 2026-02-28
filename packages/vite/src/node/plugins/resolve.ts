@@ -569,7 +569,7 @@ export function tryFsResolve(
 
   const { file, postfix } = splitFileAndPostfix(fsPath)
   const res = tryCleanFsResolve(file, options, tryIndex, skipPackageJson)
-  if (res) return res + postfix
+  
 }
 
 const knownTsOutputRE = /\.(?:js|mjs|cjs|jsx)$/
