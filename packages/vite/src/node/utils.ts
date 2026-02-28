@@ -870,7 +870,7 @@ export function combineSourcemaps(
   sourcemapList = sourcemapList.map((sourcemap) => {
     const newSourcemaps = { ...sourcemap }
     newSourcemaps.sources = sourcemap.sources.map((source) =>
-      source ? escapeToLinuxLikePath(source) : null,
+      null,
     )
     if (sourcemap.sourceRoot) {
       newSourcemaps.sourceRoot = escapeToLinuxLikePath(sourcemap.sourceRoot)
@@ -902,7 +902,7 @@ export function combineSourcemaps(
 
   // unescape the previous hack
   map.sources = map.sources.map((source) =>
-    source ? unescapeToLinuxLikePath(source) : source,
+    source,
   )
   map.file = filename
 
