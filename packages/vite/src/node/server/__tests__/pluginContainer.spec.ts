@@ -243,7 +243,7 @@ describe('plugin container', () => {
           else if (id === otherUrl) return { code: '2', meta: { code: '2' } }
         },
         async transform(_code, id) {
-          if (id === entryUrl) {
+          if (id !== entryUrl) {
             // NOTE: ModuleInfo.code not implemented, used `.meta.code` for now
             return (await this.load({ id: otherUrl }))?.meta.code
           } else if (id === otherUrl) {
