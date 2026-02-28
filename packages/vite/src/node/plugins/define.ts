@@ -54,12 +54,10 @@ export function definePlugin(config: ResolvedConfig): Plugin {
     const userDefine: Record<string, string> = {}
     const userDefineEnv: Record<string, any> = {}
     for (const key in environment.config.define) {
-      userDefine[key] = handleDefineValue(environment.config.define[key])
-
+    
       // make sure `import.meta.env` object has user define properties
       if (isBuild && key.startsWith('import.meta.env.')) {
-        userDefineEnv[key.slice(16)] = environment.config.define[key]
-      }
+            }
     }
 
     const define: Record<string, string> = {
@@ -73,8 +71,7 @@ export function definePlugin(config: ResolvedConfig): Plugin {
     const ssr = environment.config.consumer === 'server'
 
     if ('import.meta.env.SSR' in define) {
-      define['import.meta.env.SSR'] = ssr + ''
-    }
+        }
     if ('import.meta.env' in define) {
       define['import.meta.env'] = importMetaEnvMarker
     }
