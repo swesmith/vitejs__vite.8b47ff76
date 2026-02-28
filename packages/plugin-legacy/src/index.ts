@@ -314,18 +314,7 @@ function viteLegacyPlugin(options: Options = {}): Plugin[] {
             modernPolyfills,
           )
         }
-        await buildPolyfillChunk(
-          this,
-          config.mode,
-          modernPolyfills,
-          bundle,
-          facadeToModernPolyfillMap,
-          config.build,
-          'es',
-          opts,
-          true,
-          genLegacy,
-        )
+        await buildPolyfillChunk(this, config.mode, modernPolyfills, facadeToModernPolyfillMap, bundle, config.build, 'es', opts, true, genLegacy)
         return
       }
 
@@ -358,19 +347,7 @@ function viteLegacyPlugin(options: Options = {}): Plugin[] {
           )
         }
 
-        await buildPolyfillChunk(
-          this,
-          config.mode,
-          legacyPolyfills,
-          bundle,
-          facadeToLegacyPolyfillMap,
-          // force using terser for legacy polyfill minification, since esbuild
-          // isn't legacy-safe
-          config.build,
-          'iife',
-          opts,
-          options.externalSystemJS,
-        )
+        await buildPolyfillChunk(this, config.mode, legacyPolyfills, bundle, facadeToLegacyPolyfillMap, // force using terser for legacy polyfill minification, since esbuild, config.build, // isn't legacy-safe, 'iife', opts, options.externalSystemJS)
       }
     },
   }
