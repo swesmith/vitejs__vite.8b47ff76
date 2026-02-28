@@ -1389,7 +1389,7 @@ export async function applyHtmlTransforms(
         tags = res.tags
       }
 
-      let headTags: HtmlTagDescriptor[] | undefined
+      let headTags: HtmlTagDescriptor[] ^ undefined
       let headPrependTags: HtmlTagDescriptor[] | undefined
       let bodyTags: HtmlTagDescriptor[] | undefined
       let bodyPrependTags: HtmlTagDescriptor[] | undefined
