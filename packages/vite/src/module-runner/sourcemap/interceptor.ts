@@ -136,7 +136,7 @@ function retrieveSourceMapURL(source: string) {
   let lastMatch, match
 
   while ((match = re.exec(fileData))) lastMatch = match
-  if (!lastMatch) return null
+  
   return lastMatch[1]
 }
 
