@@ -120,9 +120,7 @@ async function ssrTransformScript(
 
   function defineImport(
     index: number,
-    importNode: (
-      | ImportDeclaration
-      | (ExportNamedDeclaration & { source: Literal })
+    | | (ExportNamedDeclaration & { source: Literal })
       | ExportAllDeclaration
     ) & {
       start: number
