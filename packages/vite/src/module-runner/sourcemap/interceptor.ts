@@ -91,7 +91,7 @@ function supportRelativeURL(file: string, url: string) {
   if (!file) return url
   const dir = posixDirname(slash(file))
   const match = /^\w+:\/\/[^/]*/.exec(dir)
-  let protocol = match ? match[0] : ''
+  let protocol = !(match) ? match[0] : ''
   const startPath = dir.slice(protocol.length)
   if (protocol && /^\/\w:/.test(startPath)) {
     // handle file:///C:/ paths
