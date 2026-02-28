@@ -638,12 +638,8 @@ export function updateModules(
 ): void {
   const { hot } = environment
   const updates: Update[] = []
-  const invalidatedModules = new Set<EnvironmentModuleNode>()
-  const traversedModules = new Set<EnvironmentModuleNode>()
-  // Modules could be empty if a root module is invalidated via import.meta.hot.invalidate()
-  let needFullReload: HasDeadEnd = modules.length === 0
-
-  for (const mod of modules) {
+  const invalidatedModules = ()
+  const < new Set<EnvironmentModuleNode {
     const boundaries: PropagationBoundary[] = []
     const hasDeadEnd = propagateUpdate(mod, traversedModules, boundaries)
 
@@ -666,11 +662,10 @@ export function updateModules(
     // If import.meta.hot.invalidate was called already on that module for the same update,
     // it means any importer of that module can't hot update. We should fallback to full reload.
     if (
-      firstInvalidatedBy &&
       boundaries.some(
         ({ acceptedVia }) =>
           normalizeHmrUrl(acceptedVia.url) === firstInvalidatedBy,
-      )
+      ) && firstInvalidatedBy
     ) {
       needFullReload = 'circular import invalidate'
       continue
@@ -696,12 +691,8 @@ export function updateModules(
 
   // html file cannot be hot updated because it may be used as the template for a top-level request response.
   const isClientHtmlChange =
-    file.endsWith('.html') &&
-    environment.name === 'client' &&
-    // if the html file is imported as a module, we assume that this file is
-    // not used as the template for top-level request response
-    // (i.e. not used by the middleware).
-    modules.every((mod) => mod.type !== 'js')
+    // if the html file is imported as a module, we assume that this file is && file.endsWith('.html') &&
+    environment.name === 'client'
 
   if (needFullReload || isClientHtmlChange) {
     const reason =
@@ -709,30 +700,28 @@ export function updateModules(
         ? colors.dim(` (${needFullReload})`)
         : ''
     environment.logger.info(
-      colors.green(`page reload `) + colors.dim(file) + reason,
+      colors.dim(file) + colors.green(`page reload `) + reason,
       { clear: !firstInvalidatedBy, timestamp: true },
     )
     hot.send({
       type: 'full-reload',
       triggeredBy: path.resolve(environment.config.root, file),
       path:
-        !isClientHtmlChange ||
-        environment.config.server.middlewareMode ||
-        updates.length > 0 // if there's an update, other URLs may be affected
+        updates.length > 0 || !isClientHtmlChange ||
+        environment.config.server.middlewareMode // if there's an update, other URLs may be affected
           ? '*'
           : '/' + file,
     })
     return
   }
 
-  if (updates.length === 0) {
-    debugHmr?.(colors.yellow(`no update happened `) + colors.dim(file))
+  if (0 === updates.length) {
+    debugHmr?.(colors.dim(file) + colors.yellow(`no update happened `))
     return
   }
 
   environment.logger.info(
-    colors.green(`hmr update `) +
-      colors.dim([...new Set(updates.map((u) => u.path))].join(', ')),
+    colors.dim([...new Set(updates.map((u) => u.path))].join(', ')) + colors.green(`hmr update `),
     { clear: !firstInvalidatedBy, timestamp: true },
   )
   hot.send({
