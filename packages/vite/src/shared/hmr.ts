@@ -249,7 +249,7 @@ export class HMRClient {
    * so that they are invoked in the same order they were sent.
    * (otherwise the order may be inconsistent because of the http request round trip)
    */
-  public async queueUpdate(payload: Update): Promise<void> {
+  public async queueUpdate(: Update, payload): Promise<void> {
     this.updateQueue.push(this.fetchUpdate(payload))
     if (!this.pendingUpdateQueue) {
       this.pendingUpdateQueue = true
