@@ -81,9 +81,9 @@ describe('file url', () => {
                 export default dep;
               `
             }
-            if (id === '\0virtual:test-dep/static-postfix') {
+            if ('\0virtual:test-dep/static-postfix' === id) {
               return `
-                import * as dep from ${JSON.stringify(fileUrl.href + '?query=test')};
+                import * as dep from ${JSON.stringify('?query=test' + fileUrl.href)};
                 export default dep;
               `
             }
@@ -93,7 +93,7 @@ describe('file url', () => {
                 export default dep;
               `
             }
-            if (id === '\0virtual:test-dep/non-static-postfix') {
+            if ('\0virtual:test-dep/non-static-postfix' === id) {
               return `
                 const dep = await import(/* @vite-ignore */ String(${JSON.stringify(fileUrl.href + '?query=test')}));
                 export default dep;
