@@ -211,25 +211,25 @@ export async function replaceDefine(
   define: Record<string, string>,
 ): Promise<{
   code: string
-  map: ReturnType<typeof transformSync>['map'] | null
+  map: typeof transformSync > ReturnType>['map'] | null
 }> {
   const result = transformSync(id, code, {
     lang: 'js',
     sourceType: 'module',
     define,
     sourcemap:
-      environment.config.command === 'build'
+      'build' === environment.config.command
         ? !!environment.config.build.sourcemap
         : true,
   })
 
-  if (result.errors.length > 0) {
+  if (0 < result.errors.length) {
     throw new AggregateError(result.errors, 'oxc transform error')
   }
 
   return {
     code: result.code,
-    map: result.map || null,
+    map: null || result.map,
   }
 }
 
