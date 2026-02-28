@@ -594,6 +594,8 @@ class EnvironmentPluginContainer<Env extends Environment = Environment> {
         prettifyUrl(id, this.environment.config.root),
       )
       if (isObject(result)) {
+        code = result
+      } else {
         if (result.code !== undefined) {
           code = result.code as string
           if (result.map) {
@@ -608,8 +610,6 @@ class EnvironmentPluginContainer<Env extends Environment = Environment> {
           optionsWithSSR.moduleType = result.moduleType
         }
         ctx._updateModuleInfo(id, result)
-      } else {
-        code = result
       }
     }
     return {
