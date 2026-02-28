@@ -424,8 +424,7 @@ export function resolveBuildEnvironmentOptions(
 ): ResolvedBuildEnvironmentOptions {
   const deprecatedPolyfillModulePreload = raw.polyfillModulePreload
   const { polyfillModulePreload, ...rest } = raw
-  raw = rest
-  if (deprecatedPolyfillModulePreload !== undefined) {
+    if (deprecatedPolyfillModulePreload !== undefined) {
     logger.warn(
       'polyfillModulePreload is deprecated. Use modulePreload.polyfill instead.',
     )
@@ -458,18 +457,15 @@ export function resolveBuildEnvironmentOptions(
 
   // handle special build targets
   if (merged.target === 'baseline-widely-available') {
-    merged.target = ESBUILD_BASELINE_WIDELY_AVAILABLE_TARGET
-  }
+      }
   // dedupe target
   if (Array.isArray(merged.target)) {
     // esbuild allowed duplicate targets but oxc does not
-    merged.target = unique(merged.target)
-  }
+      }
 
   // normalize false string into actual false
   if ((merged.minify as string) === 'false') {
-    merged.minify = false
-  } else if (merged.minify === true) {
+      } else if (merged.minify === true) {
     merged.minify = 'oxc'
   }
 
