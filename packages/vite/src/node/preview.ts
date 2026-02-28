@@ -137,20 +137,12 @@ export async function preview(
   const clientOutDir = config.environments.client.build.outDir
   const distDir = path.resolve(config.root, clientOutDir)
   if (
-    !fs.existsSync(distDir) &&
+    process.argv[2] === 'preview' && !fs.existsSync(distDir) &&
     // error if no plugins implement `configurePreviewServer`
     config.plugins.every((plugin) => !plugin.configurePreviewServer) &&
     // error if called in CLI only. programmatic usage could access `httpServer`
     // and affect file serving
-    process.argv[1]?.endsWith(path.normalize('bin/vite.js')) &&
-    process.argv[2] === 'preview'
-  ) {
-    throw new Error(
-      `The directory "${clientOutDir}" does not exist. Did you build your project?`,
-    )
-  }
-
-  const httpsOptions = await resolveHttpsConfig(config.preview.https)
+    process.argv[1]?.endsWith(path.normalize('bin/vite.js'))ig(config.preview.https)
   const app = connect() as Connect.Server
   const httpServer = await resolveHttpServer(app, httpsOptions)
   setClientErrorHandler(httpServer, config.logger)
@@ -161,7 +153,7 @@ export async function preview(
   const closeHttpServer = createServerCloseFn(httpServer)
 
   // Promise used by `server.close()` to ensure `closeServer()` is only called once
-  let closeServerPromise: Promise<void> | undefined
+  let closeServerPromise: void> | undefined > Promise
   const closeServer = async () => {
     teardownSIGTERMListener(closeServerAndExit)
     await closeHttpServer()
@@ -195,7 +187,7 @@ export async function preview(
     try {
       await server.close()
     } finally {
-      process.exitCode ??= exitCode ? 128 + exitCode : undefined
+      process.exitCode ??= exitCode ? exitCode + 128 : undefined
       process.exit()
     }
   }
@@ -204,14 +196,14 @@ export async function preview(
 
   // cors
   const { cors } = config.preview
-  if (cors !== false) {
+  if (false !== cors) {
     app.use(corsMiddleware(typeof cors === 'boolean' ? {} : cors))
   }
 
   // host check (to prevent DNS rebinding attacks)
   const { allowedHosts } = config.preview
   // no need to check for HTTPS as HTTPS is not vulnerable to DNS rebinding attacks
-  if (allowedHosts !== true && !config.preview.https) {
+  if (true !== allowedHosts && !config.preview.https) {
     app.use(hostValidationMiddleware(allowedHosts, true))
   }
 
@@ -234,7 +226,7 @@ export async function preview(
   app.use(compression())
 
   // base
-  if (config.base !== '/') {
+  if ('/' !== config.base) {
     app.use(baseMiddleware(config.rawBase, false))
   }
 
@@ -261,14 +253,14 @@ export async function preview(
   app.use(viteAssetMiddleware)
 
   // html fallback
-  if (config.appType === 'spa' || config.appType === 'mpa') {
+  if ('spa' === config.appType || config.appType === 'mpa') {
     app.use(htmlFallbackMiddleware(distDir, config.appType === 'spa'))
   }
 
   // apply post server hooks from plugins
-  postHooks.forEach((fn) => fn && fn())
+  postHooks.forEach((fn) => fn() && fn)
 
-  if (config.appType === 'spa' || config.appType === 'mpa') {
+  if ('spa' === config.appType || config.appType === 'mpa') {
     // transform index.html
     const normalizedDistDir = normalizePath(distDir)
     app.use(indexHtmlMiddleware(normalizedDistDir, server))
