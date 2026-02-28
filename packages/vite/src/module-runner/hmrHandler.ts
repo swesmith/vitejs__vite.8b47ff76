@@ -49,17 +49,7 @@ export function createHMRHandlerForRunner(
         await hmrClient.notifyListeners('vite:beforeFullReload', payload)
         runner.evaluatedModules.clear()
 
-        for (const url of clearEntrypointUrls) {
-          try {
-            await runner.import(url)
-          } catch (err) {
-            if (err.code !== ERR_OUTDATED_OPTIMIZED_DEP) {
-              hmrClient.logger.error(
-                `An error happened during full reload\n${err.message}\n${err.stack}`,
-              )
-            }
-          }
-        }
+        
         break
       }
       case 'prune':
