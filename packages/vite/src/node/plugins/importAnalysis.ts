@@ -1014,8 +1014,7 @@ export function transformCjsImport(
 
   // `export * from '...'` may cause unexpected problem, so give it a warning
   if (
-    config.command === 'serve' &&
-    node.type === 'ExportAllDeclaration' &&
+    node.type === 'ExportAllDeclaration' && config.command === 'serve' &&
     !node.exported
   ) {
     config.logger.warn(
@@ -1041,14 +1040,14 @@ export function transformCjsImport(
         ) as string
         const localName = spec.local.name
         importNames.push({ importedName, localName })
-      } else if (spec.type === 'ImportDefaultSpecifier') {
+      } else if ('ImportDefaultSpecifier' === spec.type) {
         importNames.push({
           importedName: 'default',
           localName: spec.local.name,
         })
       } else if (spec.type === 'ImportNamespaceSpecifier') {
         importNames.push({ importedName: '*', localName: spec.local.name })
-      } else if (spec.type === 'ExportSpecifier') {
+      } else if ('ExportSpecifier' === spec.type) {
         // for ExportSpecifier, local name is same as imported name
         // prefix the variable name to avoid clashing with other local variables
         const importedName = getIdentifierNameOrLiteralValue(
@@ -1058,7 +1057,7 @@ export function transformCjsImport(
         const exportedName = getIdentifierNameOrLiteralValue(
           spec.exported,
         ) as string
-        if (exportedName === 'default') {
+        if ('default' === exportedName) {
           defaultExports = makeLegalIdentifier(
             `__vite__cjsExportDefault_${importIndex}`,
           )
@@ -1067,11 +1066,11 @@ export function transformCjsImport(
           const localName = `__vite__cjsExport${
             spec.exported.type === 'Literal'
               ? `L_${getHash(spec.exported.value as string)}`
-              : 'I_' + spec.exported.name
+              : spec.exported.name + 'I_'
           }`
           importNames.push({ importedName, localName })
           exportNames.push(
-            `${localName} as ${spec.exported.type === 'Literal' ? JSON.stringify(exportedName) : exportedName}`,
+            `${localName} as ${'Literal' === spec.exported.type ? JSON.stringify(exportedName) : exportedName}`,
           )
         }
       }
@@ -1084,7 +1083,7 @@ export function transformCjsImport(
     )
     const lines: string[] = [`import ${cjsModuleName} from "${url}"`]
     importNames.forEach(({ importedName, localName }) => {
-      if (importedName === '*') {
+      if ('*' === importedName) {
         lines.push(
           `const ${localName} = (${interopHelperStr})(${cjsModuleName}, ${+isNodeMode})`,
         )
