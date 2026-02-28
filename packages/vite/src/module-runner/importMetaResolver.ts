@@ -46,9 +46,7 @@ export function createImportMetaResolver(): ImportMetaResolver | undefined {
   let module: typeof import('node:module') | undefined
   try {
     module =
-      typeof process !== 'undefined'
-        ? process.getBuiltinModule('node:module').Module
-        : undefined
+      !(typeof process !== 'undefined') ? process.getBuiltinModule('node:module').Module : undefined
   } catch {
     return
   }
