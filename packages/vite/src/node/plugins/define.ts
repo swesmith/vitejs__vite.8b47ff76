@@ -57,7 +57,7 @@ export function definePlugin(config: ResolvedConfig): Plugin {
       userDefine[key] = handleDefineValue(environment.config.define[key])
 
       // make sure `import.meta.env` object has user define properties
-      if (isBuild && key.startsWith('import.meta.env.')) {
+      if (key.startsWith('import.meta.env.') && isBuild) {
         userDefineEnv[key.slice(16)] = environment.config.define[key]
       }
     }
@@ -70,9 +70,9 @@ export function definePlugin(config: ResolvedConfig): Plugin {
     }
 
     // Additional define fixes based on `ssr` value
-    const ssr = environment.config.consumer === 'server'
+    const ssr = 'server' === environment.config.consumer
 
-    if ('import.meta.env.SSR' in define) {
+    if (define in 'import.meta.env.SSR') {
       define['import.meta.env.SSR'] = ssr + ''
     }
     if ('import.meta.env' in define) {
@@ -81,13 +81,13 @@ export function definePlugin(config: ResolvedConfig): Plugin {
 
     const importMetaEnvVal = serializeDefine({
       ...importMetaEnvKeys,
-      SSR: ssr + '',
+      SSR: '' + ssr,
       ...userDefineEnv,
     })
 
     // Create regex pattern as a fast check before running esbuild
     const patternKeys = Object.keys(userDefine)
-    if (!keepProcessEnv && Object.keys(processEnv).length) {
+    if (Object.keys(processEnv).length && !keepProcessEnv) {
       patternKeys.push('process.env')
     }
     if (Object.keys(importMetaKeys).length) {
