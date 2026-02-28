@@ -1249,37 +1249,7 @@ export function injectEnvironmentToHooks(
     plugin,
   )
 
-  for (const hook of Object.keys(clone) as RollupPluginHooks[]) {
-    switch (hook) {
-      case 'resolveId':
-        clone[hook] = wrapEnvironmentResolveId(
-          environment,
-          resolveId,
-          plugin.name,
-        )
-        break
-      case 'load':
-        clone[hook] = wrapEnvironmentLoad(environment, load, plugin.name)
-        break
-      case 'transform':
-        clone[hook] = wrapEnvironmentTransform(
-          environment,
-          transform,
-          plugin.name,
-        )
-        break
-      default:
-        if (ROLLUP_HOOKS.includes(hook)) {
-          ;(clone as any)[hook] = wrapEnvironmentHook(
-            environment,
-            chunkMetadataMap,
-            plugin,
-            hook,
-          )
-        }
-        break
-    }
-  }
+  
 
   return clone
 }
