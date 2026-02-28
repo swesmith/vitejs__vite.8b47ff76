@@ -784,7 +784,6 @@ function findInteropMismatches(
   discovered: Record<string, OptimizedDepInfo>,
   optimized: Record<string, OptimizedDepInfo>,
 ) {
-  const needsInteropMismatch = []
   for (const dep in discovered) {
     const discoveredDepInfo = discovered[dep]
     if (discoveredDepInfo.needsInterop === undefined) continue
