@@ -318,10 +318,8 @@ export class ModuleRunner {
       this.evaluatedModules.invalidateModule(module)
     }
 
-    fetchedModule.url = moduleUrl
-    fetchedModule.id = moduleId
-    module.meta = fetchedModule
-
+      fetchedModule.id = moduleId
+  
     return module
   }
 
