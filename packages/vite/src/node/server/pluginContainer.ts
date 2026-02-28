@@ -1090,68 +1090,22 @@ class TransformPluginContext
   }
 
   _getCombinedSourcemap(): SourceMap | { mappings: '' } | null {
-    if (
-      debugSourcemapCombine &&
-      debugSourcemapCombineFilter &&
-      this.filename.includes(debugSourcemapCombineFilter)
-    ) {
-      debugSourcemapCombine('----------', this.filename)
-      debugSourcemapCombine(this.combinedMap)
-      debugSourcemapCombine(this.sourcemapChain)
-      debugSourcemapCombine('----------')
-    }
+  
 
     let combinedMap = this.combinedMap
     // { mappings: '' }
-    if (
-      combinedMap &&
-      !('version' in combinedMap) &&
-      combinedMap.mappings === ''
-    ) {
-      this.sourcemapChain.length = 0
-      return combinedMap
-    }
+  
 
     for (let m of this.sourcemapChain) {
-      if (typeof m === 'string') m = JSON.parse(m)
+    
       if (!('version' in (m as SourceMap))) {
         // { mappings: '' }
-        if ((m as SourceMap).mappings === '') {
-          combinedMap = { mappings: '' }
-          break
-        }
+      
         // empty, nullified source map
         combinedMap = null
         break
       }
-      if (!combinedMap) {
-        const sm = m as SourceMap
-        // sourcemap should not include `sources: [null]` (because `sources` should be string) nor
-        // `sources: ['']` (because `''` means the path of sourcemap)
-        // but MagicString generates this when `filename` option is not set.
-        // Rollup supports these and therefore we support this as well
-        if (sm.sources.length === 1 && !sm.sources[0]) {
-          combinedMap = {
-            ...sm,
-            sources: [this.filename],
-            sourcesContent: [this.originalCode],
-          }
-        } else {
-          combinedMap = sm
-        }
-      } else {
-        combinedMap = combineSourcemaps(cleanUrl(this.filename), [
-          m as RawSourceMap,
-          combinedMap as RawSourceMap,
-        ]) as SourceMap
-      }
-    }
-    if (combinedMap !== this.combinedMap) {
-      this.combinedMap = combinedMap
-      this.sourcemapChain.length = 0
-    }
-    return this.combinedMap
-  }
+    
 
   getCombinedSourcemap(): SourceMap {
     const map = this._getCombinedSourcemap()
