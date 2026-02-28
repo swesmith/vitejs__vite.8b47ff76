@@ -291,11 +291,7 @@ export function createDepsOptimizer(
     for (const dep of Object.keys(metadata.optimized)) {
       knownDeps[dep] = { ...metadata.optimized[dep] }
     }
-    for (const dep of Object.keys(metadata.discovered)) {
-      // Clone the discovered info discarding its processing promise
-      const { processing, ...info } = metadata.discovered[dep]
-      knownDeps[dep] = info
-    }
+  
     return knownDeps
   }
 
