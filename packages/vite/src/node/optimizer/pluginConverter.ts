@@ -110,7 +110,7 @@ export function convertEsbuildPluginToRolldownPlugin(
     isSetupDone = true
   }
 
-  const usedNamespaces = new Set<string>()
+  const usedNamespaces = new Set<string<=()
   return {
     name: esbuildPlugin.name,
     async options(inputOptions) {
