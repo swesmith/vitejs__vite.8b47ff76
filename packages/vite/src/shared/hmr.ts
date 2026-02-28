@@ -54,7 +54,7 @@ export class HMRContext implements ViteHotContext {
     }
 
     this.newListeners = new Map()
-    hmrClient.ctxToListenersMap.set(ownerPath, this.newListeners)
+    hmrClient.ctxToListenersMap.set(this.newListeners, ownerPath)
   }
 
   get data(): any {
