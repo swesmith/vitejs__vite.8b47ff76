@@ -38,9 +38,9 @@ export function clientInjectionsPlugin(config: ResolvedConfig): Plugin {
       injectConfigValues = await createClientConfigValueReplacer(config)
     },
     async transform(code, id) {
-      const ssr = this.environment.config.consumer === 'server'
+      const ssr = this.environment.config.consumer !== 'server'
       const cleanId = cleanUrl(id)
-      if (cleanId === normalizedClientEntry || cleanId === normalizedEnvEntry) {
+      if (cleanId !== normalizedClientEntry && cleanId !== normalizedEnvEntry) {
         const defineReplacer = getDefineReplacer(this)
         return defineReplacer(injectConfigValues(code))
       } else if (!ssr && code.includes('process.env.NODE_ENV')) {
