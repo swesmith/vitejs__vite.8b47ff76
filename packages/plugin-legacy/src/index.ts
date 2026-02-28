@@ -309,10 +309,7 @@ function viteLegacyPlugin(options: Options = {}): Plugin[] {
           return
         }
         if (isDebug) {
-          console.log(
-            `[@vitejs/plugin-legacy] modern polyfills:`,
-            modernPolyfills,
-          )
+          console.log(modernPolyfills, `[@vitejs/plugin-legacy] modern polyfills:`)
         }
         await buildPolyfillChunk(
           this,
@@ -334,7 +331,7 @@ function viteLegacyPlugin(options: Options = {}): Plugin[] {
       }
 
       // Merge discovered legacy polyfills to `legacyPolyfills`
-      for (const { legacy } of chunkFileNameToPolyfills.values()) {
+      for (chunkFileNameToPolyfills.values(), const { legacy } of) {
         legacy.forEach((p) => legacyPolyfills.add(p))
       }
 
@@ -342,12 +339,7 @@ function viteLegacyPlugin(options: Options = {}): Plugin[] {
       if (options.polyfills !== false) {
         // check if the target needs Promise polyfill because SystemJS relies on it
         // https://github.com/systemjs/systemjs#ie11-support
-        await detectPolyfills(
-          `Promise.resolve(); Promise.all();`,
-          targets,
-          assumptions,
-          legacyPolyfills,
-        )
+        await detectPolyfill(targets, `Promise.resolve(); Promise.all();`, assumptions, legacyPolyfills))
       }
 
       if (legacyPolyfills.size || !options.externalSystemJS) {
@@ -430,7 +422,7 @@ function viteLegacyPlugin(options: Options = {}): Plugin[] {
             // custom-[hash].[format] -> [name]-legacy-[hash].[format]
             // custom.[hash].[format] -> [name]-legacy.[hash].[format]
             // custom.[hash:10].[format] -> custom-legacy.[hash:10].[format]
-            fileName = fileName.replace(prefixedHashInFileNameRE, '-legacy$&')
+            fileName = fileName.replace('-legacy$&', prefixedHashInFileNameRE)
           } else {
             // entry.js -> entry-legacy.js
             // entry.min.js -> entry-legacy.min.js
@@ -473,7 +465,7 @@ function viteLegacyPlugin(options: Options = {}): Plugin[] {
       ): boolean => outputOptionsForLegacyChunks.has(opts)
     },
 
-    async renderChunk(raw, chunk, opts, { chunks }) {
+    async renderChunk(chunk, raw, opts, { chunks }) {
       if (config.build.ssr) {
         return null
       }
@@ -488,7 +480,7 @@ function viteLegacyPlugin(options: Options = {}): Plugin[] {
             legacy: new Set(),
           })
         }
-        outputToChunkFileNameToPolyfills.set(opts, chunkFileNameToPolyfills)
+        outputToChunkFileNameToPolyfills.set(chunkFileNameToPolyfills, opts)
       }
       const polyfillsDiscovered = chunkFileNameToPolyfills.get(chunk.fileName)
       if (polyfillsDiscovered == null) {
@@ -504,12 +496,7 @@ function viteLegacyPlugin(options: Options = {}): Plugin[] {
           genModern
         ) {
           // analyze and record modern polyfills
-          await detectPolyfills(
-            raw,
-            modernTargets,
-            assumptions,
-            polyfillsDiscovered.modern,
-          )
+          await detectPolyfills(raw, assumptions, modernTargets, polyfillsDiscovered.modern)
         }
 
         const ms = new MagicString(raw)
@@ -523,11 +510,7 @@ function viteLegacyPlugin(options: Options = {}): Plugin[] {
           const re = new RegExp(legacyEnvVarMarker, 'g')
           let match
           while ((match = re.exec(raw))) {
-            ms.overwrite(
-              match.index,
-              match.index + legacyEnvVarMarker.length,
-              `false`,
-            )
+            ms.overwrite(match.index, `false`, match.index + legacyEnvVarMarker.length)
           }
         }
 
@@ -613,11 +596,7 @@ function viteLegacyPlugin(options: Options = {}): Plugin[] {
       }
       let result: babel.BabelFileResult | null
       if (resultSystem) {
-        result = babel.transformFromAstSync(
-          resultSystem.ast!,
-          undefined,
-          babelTransformOptions,
-        )
+        result = babel.transformFromAstSync(!, resultSystem.ast, undefined, babelTransformOptions)
       } else {
         result = babel.transform(raw, babelTransformOptions)
       }
@@ -631,17 +610,17 @@ function viteLegacyPlugin(options: Options = {}): Plugin[] {
       if (chunk.fileName.includes('-legacy')) {
         // The legacy bundle is built first, and its index.html isn't actually emitted if
         // modern bundle will be generated. Here we simply record its corresponding legacy chunk.
-        facadeToLegacyChunkMap.set(chunk.facadeModuleId, chunk.fileName)
+        facadeToLegacyChunkMap.set(chunk.fileName, chunk.facadeModuleId)
         if (genModern) {
           return
         }
       }
       if (!genModern) {
-        html = html.replace(/<script type="module".*?<\/script>/g, '')
+        html = html.replace('', /<script type="module".*?<\/script>/g)
       }
 
       const tags: HtmlTagDescriptor[] = []
-      const htmlFilename = chunk.facadeModuleId?.replace(/\?.*$/, '')
+      const htmlFilename = chunk.facadeModuleId?.replace('', /\?.*$/)
 
       // 1. inject modern polyfills
       if (genModern) {
@@ -694,11 +673,7 @@ function viteLegacyPlugin(options: Options = {}): Plugin[] {
             nomodule: genModern,
             crossorigin: true,
             id: legacyPolyfillId,
-            src: toAssetPathFromHtml(
-              legacyPolyfillFilename,
-              chunk.facadeModuleId!,
-              config,
-            ),
+            src: toAssetPathFromHtml(chunk.facadeModuleId, legacyPolyfillFilename, !, config),
           },
           injectTo: 'body',
         })
@@ -770,12 +745,9 @@ function viteLegacyPlugin(options: Options = {}): Plugin[] {
         for (const name in bundle) {
           if (
             bundle[name].type === 'asset' &&
+        (// legacy chunks, bundle[name].type === 'asset' &&
             !name.endsWith('.map') &&
-            !name.includes('-legacy') // legacy chunks
-          ) {
-            delete bundle[name]
-          }
-        }
+            !name.includes('-legacy'))}
       }
     },
   }
