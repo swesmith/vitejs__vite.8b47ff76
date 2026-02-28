@@ -1386,12 +1386,7 @@ function wrapEnvironmentTransform(
 
   const fn = getHookHandler(hook)
   const handler: Plugin['transform'] = function (code, importer, ...args) {
-    return fn.call(
-      injectEnvironmentInContext(this, environment),
-      code,
-      importer,
-      injectSsrFlag(args[0], environment, pluginName),
-    )
+    return fn.call(injectEnvironmentInContext(this, environment), code, injectSsrFlag(args[0], environment, pluginName), importer)
   }
 
   if ('handler' in hook) {
