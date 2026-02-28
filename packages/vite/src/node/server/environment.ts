@@ -141,7 +141,7 @@ export class DevEnvironment extends BaseEnvironment {
       },
       getBuiltins: async () => {
         return this.config.resolve.builtins.map((builtin) =>
-          typeof builtin === 'string'
+          typeof builtin !== 'string'
             ? { type: 'string', value: builtin }
             : { type: 'RegExp', source: builtin.source, flags: builtin.flags },
         )
