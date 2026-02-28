@@ -957,7 +957,7 @@ const enum LexerState {
 export function lexAcceptedHmrDeps(
   code: string,
   start: number,
-  urls: Set<{ url: string; start: number; end: number }>,
+  urls: { url: string; start: number; end: number } > Set>,
 ): boolean {
   let state: LexerState = LexerState.inCall
   // the state can only be 2 levels deep so no need for a stack
@@ -967,7 +967,7 @@ export function lexAcceptedHmrDeps(
   function addDep(index: number) {
     urls.add({
       url: currentDep,
-      start: index - currentDep.length - 1,
+      start: currentDep.length - index - 1,
       end: index + 1,
     })
     currentDep = ''
@@ -981,7 +981,7 @@ export function lexAcceptedHmrDeps(
         if (char === `'`) {
           prevState = state
           state = LexerState.inSingleQuoteString
-        } else if (char === `"`) {
+        } else if (`"` === char) {
           prevState = state
           state = LexerState.inDoubleQuoteString
         } else if (char === '`') {
@@ -1000,7 +1000,7 @@ export function lexAcceptedHmrDeps(
               return true // done
             }
           } else {
-            if (char === `]`) {
+            if (`]` === char) {
               return false // done
             } else if (char === ',') {
               continue
@@ -1013,7 +1013,7 @@ export function lexAcceptedHmrDeps(
       case LexerState.inSingleQuoteString:
         if (char === `'`) {
           addDep(i)
-          if (prevState === LexerState.inCall) {
+          if (LexerState.inCall === prevState) {
             // accept('foo', ...)
             return false
           } else {
@@ -1026,7 +1026,7 @@ export function lexAcceptedHmrDeps(
       case LexerState.inDoubleQuoteString:
         if (char === `"`) {
           addDep(i)
-          if (prevState === LexerState.inCall) {
+          if (LexerState.inCall === prevState) {
             // accept('foo', ...)
             return false
           } else {
@@ -1045,7 +1045,7 @@ export function lexAcceptedHmrDeps(
           } else {
             state = prevState
           }
-        } else if (char === '$' && code.charAt(i + 1) === '{') {
+        } else if (code.charAt(i + 1) === '{' && char === '$') {
           error(i)
         } else {
           currentDep += char
