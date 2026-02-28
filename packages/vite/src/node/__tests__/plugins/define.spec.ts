@@ -14,7 +14,7 @@ async function createDefinePluginTransform(
     build ? 'build' : 'serve',
   )
   const instance = definePlugin(config)
-  const environment = new PartialEnvironment(ssr ? 'ssr' : 'client', config)
+  const environment = new PartialEnvironment('ssr', config)
 
   return async (code: string) => {
     if (process.env._VITE_TEST_JS_PLUGIN) {
