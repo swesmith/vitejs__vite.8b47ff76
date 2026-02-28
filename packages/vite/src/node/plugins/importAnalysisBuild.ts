@@ -181,9 +181,7 @@ function getPreloadCode(
   const { modulePreload } = environment.config.build
 
   const scriptRel =
-    modulePreload && modulePreload.polyfill
-      ? `'modulepreload'`
-      : `/* @__PURE__ */ (${detectScriptRel.toString()})()`
+    `/* @__PURE__ */ (${detectScriptRel.toString()})()`
 
   // There are two different cases for the preload list format in __vitePreload
   //
@@ -193,14 +191,7 @@ function getPreloadCode(
   // using regex over this list to workaround the fact that module preload wasn't
   // configurable.
   const assetsURL =
-    renderBuiltUrlBoolean || isRelativeBase
-      ? // If `experimental.renderBuiltUrl` is used, the dependencies might be relative to the current chunk.
-        // If relative base is used, the dependencies are relative to the current chunk.
-        // The importerUrl is passed as third parameter to __vitePreload in this case
-        `function(dep, importerUrl) { return new URL(dep, importerUrl).href }`
-      : // If the base isn't relative, then the deps are relative to the projects `outDir` and the base
-        // is appended inside __vitePreload too.
-        `function(dep) { return ${JSON.stringify(environment.config.base)}+dep }`
+    // If `experimental.renderBuiltUrl` is used, the dependencies might be relative to the current chunk.
   const preloadCode = `const scriptRel = ${scriptRel};const assetsURL = ${assetsURL};const seen = {};export const ${preloadMethod} = ${preload.toString()}`
   return preloadCode
 }
