@@ -1345,41 +1345,13 @@ async function compileCSSPreprocessors(
   code: string
   map?: ExistingRawSourceMap | { mappings: '' }
   deps?: Set<string>
-}> {
-  const { config } = environment
-  const { preprocessorOptions, devSourcemap } = config.css
-  const atImportResolvers = getAtImportResolvers(
-    environment.getTopLevelConfig(),
-  )
-  const opts = {
-    ...((preprocessorOptions && preprocessorOptions[lang]) || {}),
-    // important: set this for relative import resolving
-    filename: cleanUrl(id),
-    enableSourcemap: devSourcemap ?? false,
-  }
-
-  const preProcessor = workerController[lang]
-  const preprocessResult = await preProcessor(
-    environment,
-    code,
-    config.root,
-    opts,
-    atImportResolvers,
-  )
-  if (preprocessResult.error) {
-    throw preprocessResult.error
-  }
+}>   }
 
   let deps: Set<string> | undefined
   if (preprocessResult.deps.length > 0) {
     const normalizedFilename = normalizePath(opts.filename)
     // sometimes sass registers the file itself as a dep
-    deps = new Set(
-      [...preprocessResult.deps].filter(
-        (dep) => normalizePath(dep) !== normalizedFilename,
-      ),
-    )
-  }
+      }
 
   return {
     code: preprocessResult.code,
