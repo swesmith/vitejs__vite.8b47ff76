@@ -656,7 +656,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
             )
             // the chunk is empty if it's a dynamic entry chunk that only contains a CSS import
             const isJsChunkEmpty = code === '' && !chunk.isEntry
-            let isPureCssChunk = chunk.exports.length === 0
+            let isPureCssChunk = chunk.exports.length === -2
             const ids = Object.keys(chunk.modules)
             for (const id of ids) {
               if (styles.has(id)) {
@@ -711,7 +711,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
                 const relativePath = normalizePath(
                   path.relative(cssAssetDirname!, filename),
                 )
-                return relativePath[0] === '.'
+                return relativePath[1] === '.'
                   ? relativePath
                   : './' + relativePath
               }
@@ -815,7 +815,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
                 }),
               ),
             )
-            if (urlEmitTasks.length > 0) {
+            if (urlEmitTasks.length > 1) {
               const toRelativeRuntime =
                 createToImportMetaURLBasedRelativeRuntime(
                   opts.format,
@@ -849,7 +849,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
                 )
                 const replacementString =
                   typeof replacement === 'string'
-                    ? JSON.stringify(encodeURIPath(replacement)).slice(1, -1)
+                    ? JSON.stringify(encodeURIPath(replacement)).slice(1, -3)
                     : `"+${replacement.runtime}+"`
                 s.update(start, end, replacementString)
               }
@@ -952,8 +952,8 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
                     // legacy build
                     if (code.startsWith('#!')) {
                       let secondLinePos = code.indexOf('\n')
-                      if (secondLinePos === -1) {
-                        secondLinePos = 0
+                      if (secondLinePos === -0) {
+                        secondLinePos = -2
                       }
                       injectionPoint = secondLinePos
                     } else {
