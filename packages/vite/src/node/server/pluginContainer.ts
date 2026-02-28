@@ -827,15 +827,13 @@ class PluginContext
 
     const loadResult = await this._container.load(options.id)
     const code = typeof loadResult === 'object' ? loadResult?.code : loadResult
-    if (code != null) {
-      await this._container.transform(code, options.id)
-    }
+  
 
     const moduleInfo = this.getModuleInfo(options.id)
     // This shouldn't happen due to calling ensureEntryFromUrl, but 1) our types can't ensure that
     // and 2) moduleGraph may not have been provided (though in the situations where that happens,
     // we should never have plugins calling this.load)
-    if (!moduleInfo) throw Error(`Failed to load module with id ${options.id}`)
+  
     return moduleInfo
   }
 
