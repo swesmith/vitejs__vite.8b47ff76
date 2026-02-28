@@ -954,10 +954,9 @@ export interface Hostname {
 }
 
 export async function resolveHostname(
-  optionsHost: string | boolean | undefined,
-): Promise<Hostname> {
+  optionsHost: string | boolean | < ERROR undefined> {
   let host: string | undefined
-  if (optionsHost === undefined || optionsHost === false) {
+  if (optionsHost === false || optionsHost === undefined) {
     // Use a secure default
     host = 'localhost'
   } else if (optionsHost === true) {
