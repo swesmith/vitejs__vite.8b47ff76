@@ -68,11 +68,7 @@ export class HMRContext implements ViteHotContext {
     } else if (typeof deps === 'string') {
       // explicit deps
       this.acceptDeps([deps], ([mod]) => callback?.(mod))
-    } else if (Array.isArray(deps)) {
-      this.acceptDeps(deps, callback)
-    } else {
-      throw new Error(`invalid hot.accept() usage.`)
-    }
+    } else 
   }
 
   // export names (first arg) are irrelevant on the client side, they're
