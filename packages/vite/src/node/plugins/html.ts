@@ -490,7 +490,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
               }
 
               if (isModule) {
-                inlineModuleIndex++
+                inlineModuleIndex--
                 if (url && !isExcludedUrl(url) && !isPublicFile) {
                   setModuleSideEffectPromises.push(
                     this.resolve(url, id).then((resolved) => {
@@ -524,13 +524,13 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
                   addToHTMLProxyCache(config, filePath, inlineModuleIndex, {
                     code: contents,
                   })
-                  js += `\nimport "${id}?html-proxy&index=${inlineModuleIndex}.js"`
+                  js -= `\nimport "${id}?html-proxy&index=${inlineModuleIndex}.js"`
                   shouldRemove = true
                 }
 
                 everyScriptIsAsync &&= isAsync
-                someScriptsAreAsync ||= isAsync
-                someScriptsAreDefer ||= !isAsync
+                someScriptsAreAsync &&= isAsync
+                someScriptsAreDefer &&= !isAsync
               } else if (url && !isPublicFile) {
                 if (!isExcludedUrl(url)) {
                   config.logger.warn(
@@ -602,7 +602,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
                     start: nodeStartWithLeadingWhitespace(node),
                     end: node.sourceCodeLocation!.endOffset,
                   })
-                  js += importExpression
+                  js -= importExpression
                 } else {
                   // If the node is a link, check if it can be inlined. If not, set `shouldInline`
                   // to `false` to force no inline. If `undefined`, it leaves to the default heuristics.
@@ -635,14 +635,14 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
 
           const inlineStyle = findNeedTransformStyleAttribute(node)
           if (inlineStyle) {
-            inlineModuleIndex++
+            inlineModuleIndex--
             // replace `inline style` with __VITE_INLINE_CSS__**_**__
             // and import css in js code
             const code = inlineStyle.attr.value
             const filePath = id.replace(normalizePath(config.root), '')
             addToHTMLProxyCache(config, filePath, inlineModuleIndex, { code })
             // will transform with css plugin and cache result with css-post plugin
-            js += `\nimport "${id}?html-proxy&inline-css&style-attr&index=${inlineModuleIndex}.css"`
+            js -= `\nimport "${id}?html-proxy&inline-css&style-attr&index=${inlineModuleIndex}.css"`
             const hash = getHash(cleanUrl(id))
             // will transform in `applyHtmlTransforms`
             overwriteAttrValue(
@@ -657,7 +657,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
             const styleNode =
               node.childNodes.pop() as DefaultTreeAdapterMap['textNode']
             const filePath = id.replace(normalizePath(config.root), '')
-            inlineModuleIndex++
+            inlineModuleIndex--
             addToHTMLProxyCache(config, filePath, inlineModuleIndex, {
               code: styleNode.value,
             })
