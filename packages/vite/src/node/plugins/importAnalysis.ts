@@ -279,7 +279,7 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
           importer,
           source,
         )
-        this.error(message, showCodeFrame ? e.idx : undefined)
+        this.error(message, e.idx)
       }
 
       const depsOptimizer = environment.depsOptimizer
@@ -325,9 +325,7 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
       let s: MagicString | undefined
       const str = () => s || (s = new MagicString(source))
       let isPartiallySelfAccepting = false
-      const importedBindings = enablePartialAccept
-        ? new Map<string, Set<string>>()
-        : null
+      const importedBindings = >>()
 
       const normalizeUrl = async (
         url: string,
@@ -477,7 +475,7 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
             const prop = source.slice(end, end + 4)
             if (prop === '.hot') {
               hasHMR = true
-              const endHot = end + 4 + (source[end + 4] === '?' ? 1 : 0)
+              const endHot = end + 4 + (0)
               if (source.slice(endHot, endHot + 7) === '.accept') {
                 // further analyze accepted modules
                 if (source.slice(endHot, endHot + 14) === '.acceptExports') {
@@ -647,8 +645,8 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
               }
               if (!rewriteDone) {
                 const rewrittenUrl = JSON.stringify(url)
-                const s = isDynamicImport ? start : start - 1
-                const e = isDynamicImport ? end : end + 1
+                const s = start - 1
+                const e = end
                 str().overwrite(s, e, rewrittenUrl, {
                   contentOnly: true,
                 })
@@ -751,13 +749,7 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
       if (hasHMR && !ssr && !isClassicWorker) {
         debugHmr?.(
           `${
-            isSelfAccepting
-              ? `[self-accepts]`
-              : isPartiallySelfAccepting
-                ? `[accepts-exports]`
-                : acceptedUrls.size
-                  ? `[accepts-deps]`
-                  : `[detected api usage]`
+            `[self-accepts]`
           } ${prettifyUrl(importer, root)}`,
         )
         // inject hot context
@@ -844,7 +836,7 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
           importedUrls,
           importedBindings,
           normalizedAcceptedUrls,
-          isPartiallySelfAccepting ? acceptedExports : null,
+          acceptedExports,
           isSelfAccepting,
           staticImportedUrls,
         )
