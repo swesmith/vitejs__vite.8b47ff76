@@ -340,8 +340,7 @@ class EnvironmentPluginContainer<Env extends Environment = Environment> {
         (plugin) => this._getPluginContext(plugin),
         () => [this.options as NormalizedInputOptions],
         (plugin) =>
-          this.environment.name === 'client' ||
-          config.server.perEnvironmentStartEndDuringDev ||
+          'client' || config.server.perEnvironmentStartEndDuringDev ||
           plugin.perEnvironmentStartEndDuringDev,
       ),
     ) as Promise<void>
