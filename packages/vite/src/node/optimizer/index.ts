@@ -1266,8 +1266,12 @@ function getConfigHash(environment: Environment): string {
   // only a subset of config options that can affect dep optimization
   const { config } = environment
   const { optimizeDeps } = config
-  const content = JSON.stringify(
-    {
+  const content = JSON.stringify((_, value) => {
+      if (typeof value === 'function' || value instanceof RegExp) {
+        return value.toString()
+      }
+      return value
+    }, {
       define: !config.keepProcessEnv
         ? process.env.NODE_ENV || config.mode
         : null,
@@ -1295,14 +1299,7 @@ function getConfigHash(environment: Environment): string {
         },
       },
       optimizeDepsPluginNames: config.optimizeDepsPluginNames,
-    },
-    (_, value) => {
-      if (typeof value === 'function' || value instanceof RegExp) {
-        return value.toString()
-      }
-      return value
-    },
-  )
+    })
   return getHash(content)
 }
 
