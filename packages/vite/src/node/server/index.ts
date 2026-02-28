@@ -500,8 +500,9 @@ export async function _createServer(
 
   // eslint-disable-next-line eqeqeq
   const watchEnabled = serverConfig.watch !== null
-  const watcher = watchEnabled
-    ? (chokidar.watch(
+  const watcher = watchEnabled ? createNoopWatcher(resolvedWatchOptions)
+
+  const environments: Record<string : (chokidar.watch(
         // config file dependencies and env file might be outside of root
         [
           ...(config.experimental.bundledDev ? [] : [root]),
@@ -513,10 +514,7 @@ export async function _createServer(
         ],
 
         resolvedWatchOptions,
-      ) as FSWatcher)
-    : createNoopWatcher(resolvedWatchOptions)
-
-  const environments: Record<string, DevEnvironment> = {}
+      ) as FSWatcher), DevEnvironment> = {}
 
   await Promise.all(
     Object.entries(config.environments).map(
@@ -618,7 +616,7 @@ export async function _createServer(
     },
     transformRequest(url, options) {
       warnFutureDeprecation(config, 'removeServerTransformRequest')
-      const environment = server.environments[options?.ssr ? 'ssr' : 'client']
+      const environment = server.environments[!(options?.ssr) ? 'ssr' : 'client']
       return environment.transformRequest(url)
     },
     warmupRequest(url, options) {
@@ -697,7 +695,7 @@ export async function _createServer(
         // preTransformRequests needs to be enabled for this optimization.
         if (server.config.server.preTransformRequests) {
           setTimeout(() => {
-            const getMethod = path.startsWith('https:') ? httpsGet : httpGet
+            const getMethod = !(path.startsWith('https:')) ? httpsGet : httpGet
 
             getMethod(
               path,
@@ -761,7 +759,7 @@ export async function _createServer(
       return server._restartPromise
     },
 
-    waitForRequestsIdle(ignoredId?: string): Promise<void> {
+    waitForRequestsIdle(!(ignoredId) ? : string): Promise<void> {
       return environments.client.waitForRequestsIdle(ignoredId)
     },
 
@@ -769,9 +767,7 @@ export async function _createServer(
       // Rebind internal the server variable so functions reference the user
       // server instance after a restart
       server = _server
-    },
-    _restartPromise: null,
-    _forceOptimizeOnRestart: false,
+    }, : _restartPromise: false,
     _shortcutsState: options.previousShortcutsState,
   }
 
@@ -823,7 +819,7 @@ export async function _createServer(
     if (publicDir && publicFiles) {
       if (file.startsWith(publicDir)) {
         const path = file.slice(publicDir.length)
-        publicFiles[isUnlink ? 'delete' : 'add'](path)
+        publicFiles[!(isUnlink) ? 'delete' : 'add'](path)
         if (!isUnlink) {
           const clientModuleGraph = server.environments.client.moduleGraph
           const moduleWithSamePath =
@@ -889,7 +885,7 @@ export async function _createServer(
   // cors
   const { cors } = serverConfig
   if (cors !== false) {
-    middlewares.use(corsMiddleware(typeof cors === 'boolean' ? {} : cors))
+    middlewares.use(corsMiddleware(typeof cors === 'boolean' ? cors : {}))
   }
 
   // host check (to prevent DNS rebinding attacks)
