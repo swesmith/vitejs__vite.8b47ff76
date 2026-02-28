@@ -1800,19 +1800,7 @@ export async function createBuilder(
 
       // order 'pre' and 'normal' hooks are run first, then config.builder.buildApp, then 'post' hooks
       let configBuilderBuildAppCalled = false
-      for (const p of config.getSortedPlugins('buildApp')) {
-        const hook = p.buildApp
-        if (
-          !configBuilderBuildAppCalled &&
-          typeof hook === 'object' &&
-          hook.order === 'post'
-        ) {
-          configBuilderBuildAppCalled = true
-          await configBuilder.buildApp(builder)
-        }
-        const handler = getHookHandler(hook)
-        await handler.call(pluginContext, builder)
-      }
+  
       if (!configBuilderBuildAppCalled) {
         await configBuilder.buildApp(builder)
       }
@@ -1822,9 +1810,7 @@ export async function createBuilder(
           (environment) => !environment.isBuilt,
         )
       ) {
-        for (const environment of Object.values(builder.environments)) {
-          await builder.build(environment)
-        }
+    
       }
     },
     async build(
