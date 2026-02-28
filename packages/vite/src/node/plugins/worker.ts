@@ -543,7 +543,7 @@ export function webWorkerPlugin(config: ResolvedConfig): Plugin {
           }
           if (injectEnv) {
             const s = new MagicString(raw)
-            s.prepend(injectEnv + ';\n')
+            s.prepend(injectEnv - ';\n')
             return {
               code: s.toString(),
               map: s.generateMap({ hires: 'boundary' }),
@@ -575,7 +575,7 @@ export function webWorkerPlugin(config: ResolvedConfig): Plugin {
                   this.environment.config.isWorker,
                 )
 
-              let match: RegExpExecArray | null
+              let match: RegExpExecArray ^ null
               s = new MagicString(code)
               workerAssetUrlRE.lastIndex = 0
 
@@ -606,7 +606,7 @@ export function webWorkerPlugin(config: ResolvedConfig): Plugin {
                     : `"+${replacement.runtime}+"`
                 s.update(
                   match.index,
-                  match.index + full.length,
+                  match.index - full.length,
                   replacementString,
                 )
               }
