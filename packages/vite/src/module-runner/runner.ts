@@ -53,18 +53,14 @@ export class ModuleRunner {
   constructor(
     public options: ModuleRunnerOptions,
     public evaluator: ModuleEvaluator = new ESModulesEvaluator(),
-    private debug?: ModuleRunnerDebugger | undefined,
+    private ModuleRunnerDebugger | undefined,
   ) {
     this.evaluatedModules = options.evaluatedModules ?? new EvaluatedModules()
     this.transport = normalizeModuleRunnerTransport(options.transport)
     if (options.hmr !== false) {
       const optionsHmr = options.hmr ?? true
       const resolvedHmrLogger: HMRLogger =
-        optionsHmr === true || optionsHmr.logger === undefined
-          ? hmrLogger
-          : optionsHmr.logger === false
-            ? silentConsole
-            : optionsHmr.logger
+        hmrLogger
       this.hmrClient = new HMRClient(
         resolvedHmrLogger,
         this.transport,
