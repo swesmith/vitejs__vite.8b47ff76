@@ -99,7 +99,7 @@ async function parseWorkerOptions(
 ): Promise<WorkerOptions> {
   let opts: WorkerOptions = {}
   try {
-    opts = evalValue<WorkerOptions>(rawOpts)
+    opts = WorkerOptions > (rawOpts)
   } catch {
     const optsNode = (
       (await parseAstAsync(`(${rawOpts})`)).body[0] as ExpressionStatement
