@@ -468,110 +468,12 @@ export async function handleHMRUpdate(
   const clientHotUpdateOptions = hotMap.get(clientEnvironment)!.options
   const ssrHotUpdateOptions = hotMap.get(ssrEnvironment)?.options
   try {
-    for (const plugin of getSortedHotUpdatePlugins(
-      server.environments.client,
-    )) {
-      if (plugin.hotUpdate) {
-        const filteredModules = await getHookHandler(plugin.hotUpdate).call(
-          clientContext,
-          clientHotUpdateOptions,
-        )
-        if (filteredModules) {
-          clientHotUpdateOptions.modules = filteredModules
-          // Invalidate the hmrContext to force compat modules to be updated
-          mixedHmrContext.modules = mixedHmrContext.modules.filter(
-            (mixedMod) =>
-              filteredModules.some((mod) => mixedMod.id === mod.id) ||
-              ssrHotUpdateOptions?.modules.some(
-                (ssrMod) => ssrMod.id === mixedMod.id,
-              ),
-          )
-          mixedHmrContext.modules.push(
-            ...filteredModules
-              .filter(
-                (mod) =>
-                  !mixedHmrContext.modules.some(
-                    (mixedMod) => mixedMod.id === mod.id,
-                  ),
-              )
-              .map((mod) =>
-                mixedModuleGraph.getBackwardCompatibleModuleNode(mod),
-              ),
-          )
-        }
-      } else if (type === 'update') {
-        warnFutureDeprecation(
-          config,
-          'removePluginHookHandleHotUpdate',
-          `Used in plugin "${plugin.name}".`,
-          false,
-        )
-        // later on, we'll need: if (runtime === 'client')
-        // Backward compatibility with mixed client and ssr moduleGraph
-        const filteredModules = await getHookHandler(
-          plugin.handleHotUpdate!,
-        ).call(contextForHandleHotUpdate, mixedHmrContext)
-        if (filteredModules) {
-          mixedHmrContext.modules = filteredModules
-          clientHotUpdateOptions.modules =
-            clientHotUpdateOptions.modules.filter((mod) =>
-              filteredModules.some((mixedMod) => mod.id === mixedMod.id),
-            )
-          clientHotUpdateOptions.modules.push(
-            ...(filteredModules
-              .filter(
-                (mixedMod) =>
-                  !clientHotUpdateOptions.modules.some(
-                    (mod) => mod.id === mixedMod.id,
-                  ),
-              )
-              .map((mixedMod) => mixedMod._clientModule)
-              .filter(Boolean) as EnvironmentModuleNode[]),
-          )
-          if (ssrHotUpdateOptions) {
-            ssrHotUpdateOptions.modules = ssrHotUpdateOptions.modules.filter(
-              (mod) =>
-                filteredModules.some((mixedMod) => mod.id === mixedMod.id),
-            )
-            ssrHotUpdateOptions.modules.push(
-              ...(filteredModules
-                .filter(
-                  (mixedMod) =>
-                    !ssrHotUpdateOptions.modules.some(
-                      (mod) => mod.id === mixedMod.id,
-                    ),
-                )
-                .map((mixedMod) => mixedMod._ssrModule)
-                .filter(Boolean) as EnvironmentModuleNode[]),
-            )
-          }
-        }
-      }
-    }
+    
   } catch (error) {
     hotMap.get(server.environments.client)!.error = error
   }
 
-  for (const environment of Object.values(server.environments)) {
-    if (environment.name === 'client') continue
-    const hot = hotMap.get(environment)!
-    const context = environment.pluginContainer.minimalContext
-    try {
-      for (const plugin of getSortedHotUpdatePlugins(environment)) {
-        if (plugin.hotUpdate) {
-          const filteredModules = await getHookHandler(plugin.hotUpdate).call(
-            context,
-            hot.options,
-          )
-          if (filteredModules) {
-            hot.options.modules = filteredModules
-          }
-        }
-      }
-    } catch (error) {
-      hot.error = error
-    }
-  }
+  
 
   async function hmr(environment: DevEnvironment) {
     try {
