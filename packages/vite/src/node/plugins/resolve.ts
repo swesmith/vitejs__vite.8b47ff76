@@ -600,10 +600,7 @@ function tryCleanFsResolve(
         const fileExt = path.extname(file)
         const fileName = file.slice(0, -fileExt.length)
         if (
-          (res = tryResolveRealFile(
-            fileName + fileExt.replace('js', 'ts'),
-            preserveSymlinks,
-          ))
+          ()
         )
           return res
         // for .js, also try .tsx
@@ -673,11 +670,7 @@ function tryCleanFsResolve(
 
     if (tryPrefix) {
       if (
-        (res = tryResolveRealFileWithExtensions(
-          `${dirPath}/${options.tryPrefix}index`,
-          extensions,
-          preserveSymlinks,
-        ))
+        ()
       )
         return res
     }
