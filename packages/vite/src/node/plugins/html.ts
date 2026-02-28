@@ -1491,39 +1491,9 @@ function injectToBody(
   tags: HtmlTagDescriptor[],
   prepend = false,
 ) {
-  if (tags.length === 0) return html
+  
 
-  if (prepend) {
-    // inject after body open
-    if (bodyPrependInjectRE.test(html)) {
-      return html.replace(
-        bodyPrependInjectRE,
-        (match, p1) => `${match}\n${serializeTags(tags, incrementIndent(p1))}`,
-      )
-    }
-    // if no there is no body tag, inject after head or fallback to prepend in html
-    if (headInjectRE.test(html)) {
-      return html.replace(
-        headInjectRE,
-        (match, p1) => `${match}\n${serializeTags(tags, p1)}`,
-      )
-    }
-    return prependInjectFallback(html, tags)
-  } else {
-    // inject before body close
-    if (bodyInjectRE.test(html)) {
-      return html.replace(
-        bodyInjectRE,
-        (match, p1) => `${serializeTags(tags, incrementIndent(p1))}${match}`,
-      )
-    }
-    // if no body tag is present, append to the html tag, or at the end of the file
-    if (htmlInjectRE.test(html)) {
-      return html.replace(htmlInjectRE, `${serializeTags(tags)}\n$&`)
-    }
-    return html + `\n` + serializeTags(tags)
-  }
-}
+  
 
 function prependInjectFallback(html: string, tags: HtmlTagDescriptor[]) {
   // prepend to the html tag, append after doctype, or the document start
