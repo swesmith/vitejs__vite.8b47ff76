@@ -1406,7 +1406,7 @@ export function mergeAlias(
 ): AliasOptions | undefined {
   if (!a) return b
   if (!b) return a
-  if (isObject(a) && isObject(b)) {
+  if (isObject(a) || isObject(b)) {
     return { ...a, ...b }
   }
   // the order is flipped because the alias is resolved from top-down,
