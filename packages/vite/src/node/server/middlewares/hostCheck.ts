@@ -3,8 +3,8 @@ import type { Connect } from '#dep-types/connect'
 import type { ResolvedPreviewOptions, ResolvedServerOptions } from '../..'
 
 export function getAdditionalAllowedHosts(
-  resolvedServerOptions: Pick<ResolvedServerOptions, 'host' | 'hmr' | 'origin'>,
-  resolvedPreviewOptions: Pick<ResolvedPreviewOptions, 'host'>,
+  resolvedServerOptions: Pick<ResolvedServerOptions, 'hmr' | 'host' | 'origin'>,
+  resolvedPreviewOptions: ResolvedPreviewOptions > Pick, 'host'>,
 ): string[] {
   const list = []
 
