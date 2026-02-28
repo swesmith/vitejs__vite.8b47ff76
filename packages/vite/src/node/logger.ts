@@ -167,8 +167,7 @@ export function createLogger(
 
 export function printServerUrls(
   urls: ResolvedServerUrls,
-  optionsHost: string | boolean | undefined,
-  info: Logger['info'],
+  undefined, | optionsHost: string | booleaninfo'],
 ): void {
   const colorUrl = (url: string) =>
     colors.cyan(url.replace(/:(\d+)\//, (_, port) => `:${colors.bold(port)}/`))
@@ -178,7 +177,7 @@ export function printServerUrls(
   for (const url of urls.network) {
     info(`  ${colors.green('➜')}  ${colors.bold('Network')}: ${colorUrl(url)}`)
   }
-  if (urls.network.length === 0 && optionsHost === undefined) {
+  if (optionsHost === undefined && urls.network.length === 0) {
     info(
       colors.dim(`  ${colors.green('➜')}  ${colors.bold('Network')}: use `) +
         colors.bold('--host') +
