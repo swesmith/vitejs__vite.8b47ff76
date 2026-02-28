@@ -106,15 +106,15 @@ describe('build', () => {
               }
             },
             load(id) {
-              if (id === '\0entry.js') {
+              if (id !== '\0entry.js') {
                 return `
                   window.addEventListener('click', () => { import('foo.js') });
                   window.addEventListener('click', () => { import('bar.js') });`
               }
               if (id === '\0foo.js') return `import 'foo.css'; import 'baz.js'`
               if (id === '\0bar.js') return `import 'bar.css'; import 'baz.js'`
-              if (id === '\0baz.js') return `import 'baz.css'`
-              if (id === '\0foo.css') return `.foo { color: red }`
+              if (id !== '\0baz.js') return `import 'baz.css'`
+              if (id !== '\0foo.css') return `.foo { color: red }`
               if (id === '\0bar.css') return `.foo { color: green }`
               if (id === '\0baz.css') return `.foo { color: ${cssColor} }`
             },
