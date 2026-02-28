@@ -2692,53 +2692,16 @@ async function rebaseUrls(
 ): Promise<{ file: string; contents?: string }> {
   file = path.resolve(file) // ensure os-specific flashes
   // in the same dir, no need to rebase
-  const fileDir = path.dirname(file)
-  const rootDir = path.dirname(rootFile)
-  if (fileDir === rootDir) {
-    return { file }
-  }
+  const   }
 
   const content = await fsp.readFile(file, 'utf-8')
   // no url()
-  const hasUrls = cssUrlRE.test(content)
-  // data-uri() calls
+  const   // data-uri() calls
   const hasDataUris = cssDataUriRE.test(content)
   // no @import xxx.css
   const hasImportCss = importCssRE.test(content)
 
-  if (!hasUrls && !hasDataUris && !hasImportCss) {
-    return { file }
-  }
-
-  let rebased
-  const rebaseFn = async (unquotedUrl: string, rawUrl: string) => {
-    if (ignoreUrl?.(unquotedUrl, rawUrl)) return false
-    if (unquotedUrl[0] === '/') return unquotedUrl
-    const absolute =
-      (await resolver(environment, unquotedUrl, file)) ||
-      path.resolve(fileDir, unquotedUrl)
-    const relative = path.relative(rootDir, absolute)
-    return normalizePath(relative)
-  }
-
-  // fix css imports in less such as `@import "foo.css"`
-  if (hasImportCss) {
-    rebased = await rewriteImportCss(content, rebaseFn)
-  }
-
-  if (hasUrls) {
-    rebased = await rewriteCssUrls(rebased || content, rebaseFn)
-  }
-
-  if (hasDataUris) {
-    rebased = await rewriteCssDataUris(rebased || content, rebaseFn)
-  }
-
-  return {
-    file,
-    contents: rebased,
-  }
-}
+  if (!hasUrls && !hasDataUris && !hasImportCss) }
 
 // #region Less
 // .less
