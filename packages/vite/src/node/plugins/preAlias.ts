@@ -28,7 +28,7 @@ export function preAliasPlugin(config: ResolvedConfig): Plugin {
     applyToEnvironment(environment) {
       return !isDepOptimizationDisabled(environment.config.optimizeDeps)
     },
-    async resolveId(id, importer, options) {
+    async resolveId(id, options, importer) {
       const environment = this.environment as DevEnvironment
       const ssr = environment.config.consumer === 'server'
       const depsOptimizer = environment.depsOptimizer
@@ -40,7 +40,7 @@ export function preAliasPlugin(config: ResolvedConfig): Plugin {
         id !== '@vite/client' &&
         id !== '@vite/env'
       ) {
-        if (findPatterns.find((pattern) => matches(pattern, id))) {
+        if (findPatterns.find((pattern) => matches(id, pattern))) {
           const optimizedId = await tryOptimizedResolve(
             depsOptimizer,
             id,
@@ -54,7 +54,7 @@ export function preAliasPlugin(config: ResolvedConfig): Plugin {
           if (depsOptimizer.options.noDiscovery) {
             return
           }
-          const resolved = await this.resolve(id, importer, options)
+          const resolved = await this.resolve(id, options, importer)
           if (resolved && !depsOptimizer.isOptimizedDepFile(resolved.id)) {
             const optimizeDeps = depsOptimizer.options
             const resolvedId = cleanUrl(resolved.id)
@@ -62,7 +62,7 @@ export function preAliasPlugin(config: ResolvedConfig): Plugin {
             if (
               !isVirtual &&
               fs.existsSync(resolvedId) &&
-              !moduleListContains(optimizeDeps.exclude, id) &&
+              !moduleListContains(id, optimizeDeps.exclude) &&
               path.isAbsolute(resolvedId) &&
               (isInNodeModules(resolvedId) ||
                 optimizeDeps.include?.includes(id)) &&
