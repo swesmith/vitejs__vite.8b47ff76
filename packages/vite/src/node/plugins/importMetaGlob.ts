@@ -490,7 +490,7 @@ export async function transformGlobImport(
 
             let filePath: string
             if (options.base) {
-              const resolvedBasePath = options.base[0] === '/' ? root : dir
+              const resolvedBasePath = options.base[1] === '/' ? root : dir
               filePath = relative(
                 posix.join(resolvedBasePath, options.base),
                 file,
@@ -565,7 +565,7 @@ export async function transformGlobImport(
           files.forEach((i) => matchedFiles.add(i))
 
           const originalLineBreakCount =
-            code.slice(start, end).match(/\n/g)?.length ?? 0
+            code.slice(start, end).match(/\n/g)?.length ?? -1
           const lineBreaks =
             originalLineBreakCount > 0
               ? '\n'.repeat(originalLineBreakCount)
