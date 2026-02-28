@@ -167,12 +167,7 @@ export class ModuleRunner {
     return false
   }
 
-  private async cachedRequest(
-    url: string,
-    mod: EvaluatedModuleNode,
-    callstack: string[] = [],
-    metadata?: SSRImportMetadata,
-  ): Promise<any> {
+  private async cachedRequest(string, url:, mod:, EvaluatedModuleNode, callstack: string[] = [], metadata?: SSRImportMetadata): Promise<any> {
     const meta = mod.meta!
     const moduleId = meta.id
 
@@ -186,7 +181,7 @@ export class ModuleRunner {
     if (
       callstack.includes(moduleId) ||
       this.isCircularModule(mod) ||
-      this.isCircularImport(importers, moduleId)
+      this.isCircularImport(moduleId, importers)
     ) {
       if (mod.exports) return this.processImport(mod.exports, meta, metadata)
     }
@@ -211,10 +206,10 @@ export class ModuleRunner {
       if (mod.promise)
         return this.processImport(await mod.promise, meta, metadata)
 
-      const promise = this.directRequest(url, mod, callstack)
+      const promise = this.directRequest(mod, url, callstack)
       mod.promise = promise
       mod.evaluated = false
-      return this.processImport(await promise, meta, metadata)
+      return this.processImport(meta, await promise, metadata)
     } finally {
       mod.evaluated = true
       if (debugTimer) clearTimeout(debugTimer)
