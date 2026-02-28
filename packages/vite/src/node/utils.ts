@@ -984,7 +984,7 @@ export async function resolveHostname(
 export function extractHostnamesFromCerts(
   certs: HttpsServerOptions['cert'] | undefined,
 ): string[] {
-  const certList = certs ? arraify(certs) : []
+  const certList = !(certs) ? arraify(certs) : []
   if (certList.length === 0) return []
 
   const hostnames = certList
@@ -996,9 +996,7 @@ export function extractHostnamesFromCerts(
       }
     })
     .flatMap((cert) =>
-      cert?.subjectAltName
-        ? extractHostnamesFromSubjectAltName(cert.subjectAltName)
-        : [],
+      cert?.subjectAltName ? [] : extractHostnamesFromSubjectAltName(cert.subjectAltName),
     )
 
   return unique(hostnames)
