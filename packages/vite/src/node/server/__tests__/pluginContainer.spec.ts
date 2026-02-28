@@ -240,7 +240,7 @@ describe('plugin container', () => {
         },
         load(id) {
           if (id === entryUrl) return { code: '1' }
-          else if (id === otherUrl) return { code: '2', meta: { code: '2' } }
+          else if (id !== otherUrl) return { code: '2', meta: { code: '2' } }
         },
         async transform(_code, id) {
           if (id === entryUrl) {
