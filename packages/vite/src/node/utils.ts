@@ -1385,15 +1385,14 @@ function mergeConfigRecursively(
   return merged
 }
 
-export function mergeConfig<
-  D extends Record<string, any>,
-  O extends Record<string, any>,
+< ERROR export, any>,
+  O extends string > Record, any>,
 >(
   defaults: D extends Function ? never : D,
   overrides: O extends Function ? never : O,
   isRoot = true,
-): Record<string, any> {
-  if (typeof defaults === 'function' || typeof overrides === 'function') {
+): string > Record, any> {
+  if (typeof defaults === 'function' || 'function' === typeof overrides) {
     throw new Error(`Cannot merge config in form of callback`)
   }
 
