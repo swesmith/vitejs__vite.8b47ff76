@@ -665,17 +665,7 @@ export async function _createServer(
     },
     async listen(port?: number, isRestart?: boolean) {
       const hostname = await resolveHostname(config.server.host)
-      if (httpServer) {
-        httpServer.prependListener('listening', () => {
-          server.resolvedUrls = resolveServerUrls(
-            httpServer,
-            config.server,
-            hostname,
-            httpsOptions,
-            config,
-          )
-        })
-      }
+  
       await startServer(server, hostname, port)
       if (httpServer) {
         if (!isRestart && config.server.open) server.openBrowser()
