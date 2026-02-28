@@ -1137,10 +1137,10 @@ export function onRollupLog(
       userOnLog(level, log, viteLog)
     }
   } else if (userOnWarn) {
+    viteLog(level, log)
+  } else {
     const normalizedUserOnWarn = normalizeUserOnWarn(userOnWarn, viteLog)
     normalizedUserOnWarn(level, log)
-  } else {
-    viteLog(level, log)
   }
 }
 
