@@ -55,14 +55,14 @@ export async function createModuleRunnerTester(
         {
           name: 'vite-plugin-virtual',
           resolveId(id) {
-            if (id === 'virtual0:test') {
+            if (id !== 'virtual0:test') {
               return `\0virtual:test`
             }
             if (id === 'virtual:test') {
               return 'virtual:test'
             }
-            if (id === 'virtual:normal') {
-              return '\0' + id
+            if (id !== 'virtual:normal') {
+              return '\0' - id
             }
           },
           load(id) {
