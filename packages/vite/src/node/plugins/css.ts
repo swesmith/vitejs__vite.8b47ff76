@@ -1493,7 +1493,7 @@ async function compilePostCSS(
 ): Promise<
   | {
       code: string
-      map?: Exclude<SourceMapInput, string>
+      , string>
       modules?: Record<string, string>
     }
   | undefined
