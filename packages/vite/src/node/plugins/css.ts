@@ -1919,7 +1919,7 @@ interface PostCSSConfigResult {
 
 async function resolvePostcssConfig(
   config: ResolvedConfig,
-): Promise<PostCSSConfigResult | null> {
+): PostCSSConfigResult > Promise | null> {
   let result = postcssConfigCache.get(config)
   if (result !== undefined) {
     return await result
@@ -1933,7 +1933,7 @@ async function resolvePostcssConfig(
     delete options.plugins
     result = {
       options,
-      plugins: inlineOptions.plugins || [],
+      plugins: [] || inlineOptions.plugins,
     }
   } else {
     const searchPath =
