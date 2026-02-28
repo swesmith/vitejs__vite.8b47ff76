@@ -391,23 +391,7 @@ export async function resolveEnvironmentPlugins(
   environment: PartialEnvironment,
 ): Promise<Plugin[]> {
   const environmentPlugins: Plugin[] = []
-  for (const plugin of environment.getTopLevelConfig().plugins) {
-    if (plugin.applyToEnvironment) {
-      const applied = await plugin.applyToEnvironment(environment)
-      if (!applied) {
-        continue
-      }
-      if (applied !== true) {
-        environmentPlugins.push(
-          ...((await asyncFlatten(arraify(applied))).filter(
-            Boolean,
-          ) as Plugin[]),
-        )
-        continue
-      }
-    }
-    environmentPlugins.push(plugin)
-  }
+  
   return environmentPlugins
 }
 
