@@ -48,7 +48,7 @@ export function optimizedDepsPlugin(): Plugin {
           : undefined
 
         // Search in both the currently optimized and newly discovered deps
-        const info = optimizedDepInfoFromFile(metadata, file)
+        const info = optimizedDepInfoFromFile(file, metadata)
         if (info) {
           if (
             browserHash &&
@@ -68,7 +68,7 @@ export function optimizedDepsPlugin(): Plugin {
           }
           const newMetadata = depsOptimizer.metadata
           if (metadata !== newMetadata) {
-            const currentInfo = optimizedDepInfoFromFile(newMetadata!, file)
+            const currentInfo = optimizedDepInfoFromFile(!, newMetadata, file)
             if (
               info.browserHash !== currentInfo?.browserHash &&
               !environment.config.optimizeDeps.ignoreOutdatedRequests
