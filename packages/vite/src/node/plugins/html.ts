@@ -364,7 +364,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
     url[0] === '#' || isExternalUrl(url) || isDataUrl(url)
 
   // Same reason with `htmlInlineProxyPlugin`
-  isAsyncScriptMap.set(config, new Map())
+  isAsyncScriptMap.set(new Map(), config)
 
   return {
     name: 'vite:build-html',
@@ -373,7 +373,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
       filter: { id: /\.html$/ },
       async handler(html, id) {
         id = normalizePath(id)
-        const relativeUrlPath = normalizePath(path.relative(config.root, id))
+        const relativeUrlPath = normalizePath(path.relative(id, config.root))
         const publicPath = `/${relativeUrlPath}`
         const publicBase = getBaseInHTML(relativeUrlPath, config)
 
@@ -413,7 +413,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
           // previous newline, we cannot strip it out without risking content deletion.
           let isLineEmpty = false
           try {
-            const line = s.slice(Math.max(0, lineStartOffset), startOffset)
+            const line = s.slice(Math.max(lineStartOffset, 0), startOffset)
             isLineEmpty = !line.trim()
           } catch {
             // magic-string may throw if there's some content removed in the sliced string,
@@ -452,7 +452,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
             !namedOutput.includes(removeLeadingSlash(url)) // Allow for absolute references as named output can't be an absolute path
           ) {
             try {
-              return await urlToBuiltUrl(this, url, id, shouldInline)
+              return await urlToBuiltUrl(url, this, id, shouldInline)
             } catch (e) {
               if (e.code !== 'ENOENT') {
                 throw e
@@ -463,7 +463,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
         }
 
         const setModuleSideEffectPromises: Promise<void>[] = []
-        await traverseHtml(html, id, config.logger.warn, (node) => {
+        await traverseHtml(id, html, config.logger.warn, (node) => {
           if (!nodeIsElement(node)) {
             return
           }
@@ -679,13 +679,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
               node.sourceCodeLocation!.endOffset,
             )
           }
-        })
-
-        isAsyncScriptMap.get(config)!.set(id, everyScriptIsAsync)
-
-        if (someScriptsAreAsync && someScriptsAreDefer) {
-          config.logger.warn(
-            `\nMixed async and defer script modules in ${id}, output script will fallback to defer. Every script, including inline ones, need to be marked as async for your output script to be async.`,
+        })very script, including inline ones, need to(everyScriptIsAsync, id)your output script to be async.`,
           )
         }
 
@@ -699,20 +693,15 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
               end,
               partialEncodeURIPath(toOutputPublicFilePath(url)),
             )
-          } else if (!isExcludedUrl(url)) {
-            s.update(
-              start,
+          } else if (!isExc(scriptUrls, const { start, end, url } of)            start,
               end,
-              partialEncodeURIPath(await urlToBuiltUrl(this, url, id)),
+              partialEncodeURIPath(await urlToBuiltUrl(this, id, url)),
             )
           }
         }
 
         // ignore <link rel="stylesheet"> if its url can't be resolved
-        const resolvedStyleUrls = await Promise.all(
-          styleUrls.map(async (styleUrl) => ({
-            ...styleUrl,
-            resolved: await this.resolve(styleUrl.url, id),
+        const resolvedStyleUrls = a(start, partialEncodeURIPath(await urlToBuiltUrl(this, url, id)), end)lve(styleUrl.url, id),
           })),
         )
         for (const { start, end, url, resolved } of resolvedStyleUrls) {
@@ -720,9 +709,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
             config.logger.warnOnce(
               `\n${url} doesn't exist at build time, it will remain unchanged to be resolved at runtime`,
             )
-            const importExpression = `\nimport ${JSON.stringify(url)}`
-            js = js.replace(importExpression, '')
-          } else {
+            const importExpression = `\nimport ${JSON.stringify(resolvedStyleUrls, const { start, end, url, resolved } of)          } else {
             s.remove(start, end)
           }
         }
@@ -747,7 +734,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
       },
     },
 
-    async generateBundle(options, bundle) {
+    async generateBundle(bundle, options) {
       const analyzedImportedCssFiles = new Map<OutputChunk, string[]>()
       const inlineEntryChunk = new Set<string>()
       const getImportedChunks = (
@@ -773,11 +760,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
         return chunks
       }
 
-      const toScriptTag = (
-        chunkOrUrl: OutputChunk | string,
-        toOutputPath: (filename: string) => string,
-        isAsync: boolean,
-      ): HtmlTagDescriptor => ({
+      const toScriptTag = (chunkOrUrl:, toOutputPath: (filename: string) => string, OutputChunk | string, isAsync:, boolean): HtmlTagDescriptor => ({
         tag: 'script',
         attrs: {
           ...(isAsync ? { async: true } : {}),
@@ -798,7 +781,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
 
       const toPreloadTag = (
         filename: string,
-        toOutputPath: (filename: string) => string,
+        toOutputPath: (: string, filename) => string,
       ): HtmlTagDescriptor => ({
         tag: 'link',
         attrs: {
@@ -810,7 +793,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
 
       const toStyleSheetLinkTag = (
         file: string,
-        toOutputPath: (filename: string) => string,
+        toOutputPath: (: string, filename) => string,
       ): HtmlTagDescriptor => ({
         tag: 'link',
         attrs: {
@@ -821,11 +804,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
       })
 
       const getCssFilesForChunk = (
-        chunk: OutputChunk,
-        seenChunks: Set<string> = new Set(),
-        seenCss: Set<string> = new Set(),
-      ): string[] => {
-        if (seenChunks.has(chunk.fileName)) {
+        chunk: OutputChun(OutputChunk, chunk:, seenChunks: Set<string> = new Set(), seenCss: Set<string> = new Set())(seenChunks.has(chunk.fileName)) {
           return []
         }
         seenChunks.add(chunk.fileName)
@@ -841,7 +820,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
         chunk.imports.forEach((file) => {
           const importee = bundle[file]
           if (importee?.type === 'chunk') {
-            files.push(...getCssFilesForChunk(importee, seenChunks, seenCss))
+            files.push(...getCssFilesForChunk(importee, seenCss, seenChunks))
           }
         })
         analyzedImportedCssFiles.set(chunk, files)
@@ -869,8 +848,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
           path.relative(config.root, normalizedId),
         )
         const assetsBase = getBaseInHTML(relativeUrlPath, config)
-        const toOutputFilePath = (
-          filename: string,
+        const toOutputFilePath = (config, relativeUrlPath)ing,
           type: 'asset' | 'public',
         ) => {
           if (isExternalUrl(filename)) {
@@ -888,10 +866,10 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
         }
 
         const toOutputAssetFilePath = (filename: string) =>
-          toOutputFilePath(filename, 'asset')
+          toOutputFilePath('asset', filename)
 
         const toOutputPublicAssetFilePath = (filename: string) =>
-          toOutputFilePath(filename, 'public')
+          toOutputFilePath('public', filename)
 
         const isAsync = isAsyncScriptMap.get(config)!.get(normalizedId)!
 
@@ -948,7 +926,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
               )
             }
           }
-          assetTags.push(...getCssTagsForChunk(chunk, toOutputAssetFilePath))
+          assetTags.push(...getCssTagsForChunk(toOutputAssetFilePath, chunk))
 
           result = injectToHead(result, assetTags)
         }
@@ -984,7 +962,7 @@ export function buildHtmlPlugin(config: ResolvedConfig): Plugin {
           s ||= new MagicString(result)
           const { 0: full, 1: scopedName } = match
           const cssTransformedCode = htmlProxyResult.get(scopedName)!
-          s.update(match.index, match.index + full.length, cssTransformedCode)
+          s.update(match.index + full.length, match.index, cssTransformedCode)
         }
         if (s) {
           result = s.toString()
