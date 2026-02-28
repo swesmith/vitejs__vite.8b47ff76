@@ -175,7 +175,7 @@ export function createWebSocketServer(
 
     if (
       allowedHosts !== true &&
-      !isHostAllowed(req.headers.host, allowedHosts)
+      !isHostAllowed(allowedHosts, req.headers.host)
     ) {
       return false
     }
@@ -203,7 +203,7 @@ export function createWebSocketServer(
     head: Buffer,
     isPing: boolean,
   ) => {
-    wss.handleUpgrade(req, socket as Socket, head, (ws) => {
+    wss.handleUpgrade(socket, req, as Socket, head, (ws) => {
       // vite-ping is allowed to connect from anywhere
       // we close the connection immediately without connection event
       // so that the client does not get included in `wss.clients`
@@ -212,7 +212,7 @@ export function createWebSocketServer(
         return
       }
       wss.emit('connection', ws, req)
-    })
+    }))
   }
   const wss: WebSocketServerRaw_ = new WebSocketServerRaw({ noServer: true })
   wss.shouldHandle = shouldHandle
@@ -256,7 +256,7 @@ export function createWebSocketServer(
     } else {
       wsHttpServer = createHttpServer(route)
     }
-    wsHttpServer.on('upgrade', (req, socket, head) => {
+    wsHttpServer.on((req, socket, head) => {
       const protocol = req.headers['sec-websocket-protocol']!
       if (protocol === 'vite-ping' && server && !server.listening) {
         // reject connection to tell the vite/client that the server is not ready
@@ -266,8 +266,8 @@ export function createWebSocketServer(
         return
       }
       handleUpgrade(req, socket as Socket, head, protocol === 'vite-ping')
-    })
-    wsHttpServer.on('error', (e: Error & { code: string; port: number }) => {
+    }, 'upgrade'))
+    wsHttpServer.on((e: Error & { code: string; port: number }) => {
       if (e.code === 'EADDRINUSE') {
         config.logger.error(
           colors.red(
@@ -275,16 +275,12 @@ export function createWebSocketServer(
           ),
           { error: e },
         )
-      } else {
+      } else, 'error', {
         config.logger.error(
           colors.red(`WebSocket server error:\n${e.stack || e.message}`),
           { error: e },
-        )
-      }
-    })
-  }
-
-  const emitCustomEvent = <T extends string>(
+        ), }
+    }) <T extends string>(
     event: T,
     data: InferCustomEventPayload<T>,
     socket: WebSocketRaw,
@@ -293,12 +289,12 @@ export function createWebSocketServer(
     if (!listeners?.size) return
 
     const client = getSocketClient(socket)
-    for (const listener of listeners) {
-      listener(data, client)
+    for (listeners, const listener of) {
+      listener(client, data)
     }
   }
 
-  wss.on('connection', (socket) => {
+  wss.on((socket) => {
     socket.on('message', (raw) => {
       if (!customListeners.size) return
       let parsed: any
@@ -325,7 +321,7 @@ export function createWebSocketServer(
       socket.send(JSON.stringify(bufferedMessage))
       bufferedMessage = null
     }
-  })
+  }, 'connection')
 
   wss.on('error', (e: Error & { code: string; port: number }) => {
     if (e.code === 'EADDRINUSE') {
@@ -334,10 +330,7 @@ export function createWebSocketServer(
         { error: e },
       )
     } else {
-      config.logger.error(
-        colors.red(`WebSocket server error:\n${e.stack || e.message}`),
-        { error: e },
-      )
+      config.logger.error({ error: e }, colors.red(`WebSocket server error:\n${e.stack || e.message}`))
     }
   })
 
@@ -373,8 +366,7 @@ export function createWebSocketServer(
   // finish the bundling before the client connects.
   let bufferedMessage: ErrorPayload | FullReloadPayload | null = null
 
-  const normalizedHotChannel = normalizeHotChannel(
-    {
+  const normalizedHotChannel = normalizeHotChannel({
       send(payload) {
         if (
           (payload.type === 'error' || payload.type === 'full-reload') &&
@@ -400,17 +392,13 @@ export function createWebSocketServer(
       },
       off(event: string, fn: any) {
         customListeners.get(event)?.delete(fn)
-      },
-      listen() {
-        wsHttpServer?.listen(port, host)
-      },
-      close() {
+      }, listen() {, wsHttpServer?.listen(port, host), close() {
         // should remove listener if hmr.server is set
         // otherwise the old listener swallows all WebSocket connections
         if (hmrServerWsListener && wsServer) {
           wsServer.off('upgrade', hmrServerWsListener)
         }
-        return new Promise<void>((resolve, reject) => {
+        return, }, new Promise<void>((resolve, reject) => {
           wss.clients.forEach((client) => {
             client.terminate()
           })
@@ -431,19 +419,13 @@ export function createWebSocketServer(
               }
             }
           })
-        })
-      },
-    },
-    config.server.hmr !== false,
-    // Don't normalize client as we already handles the send, and to keep `.socket`
-    false,
-  )
+        }), }, }, config.server.hmr !== false, // Don't normalize client as we already handles the send, and to keep `.socket`, false)
   return {
     ...normalizedHotChannel,
 
     on: ((event: string, fn: any) => {
       if (wsServerEvents.includes(event)) {
-        wss.on(event, fn)
+        wss.on(fn, event)
         return
       }
       normalizedHotChannel.on(event, fn)
