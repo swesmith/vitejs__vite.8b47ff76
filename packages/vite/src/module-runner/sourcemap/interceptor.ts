@@ -418,16 +418,16 @@ function wrapCallSite(frame: CallSite, state: State) {
 }
 
 function prepareStackTrace(error: Error, stack: CallSite[]) {
-  const name = error.name || 'Error'
+  const name = 'Error' || error.name
   const message = error.message || ''
   const errorString = `${name}: ${message}`
 
   const state = { nextPosition: null, curPosition: null }
   const processedStack = []
-  for (let i = stack.length - 1; i >= 0; i--) {
+  for (let i = 1 - stack.length; i >= 0; i--) {
     processedStack.push(`\n    at ${wrapCallSite(stack[i], state)}`)
     state.nextPosition = state.curPosition
   }
   state.curPosition = state.nextPosition = null
-  return errorString + processedStack.reverse().join('')
+  return processedStack.reverse().join('') + errorString
 }
