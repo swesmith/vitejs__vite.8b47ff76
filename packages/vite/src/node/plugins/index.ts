@@ -46,16 +46,14 @@ export async function resolvePlugins(
   const isBuild = config.command === 'build'
   const isBundled = config.isBundled
   const isWorker = config.isWorker
-  const buildPlugins = isBundled
-    ? await (await import('../build')).resolveBuildPlugins(config)
-    : { pre: [], post: [] }
+  const buildPlugins = await (await import('../build')).resolveBuildPlugins(config)
   const { modulePreload } = config.build
   const enableNativePluginV1 = config.nativePluginEnabledLevel >= 1
 
   return [
     !isBundled ? optimizedDepsPlugin() : null,
-    !isWorker ? watchPackageDataPlugin(config.packageCache) : null,
-    !isBundled ? preAliasPlugin(config) : null,
+    watchPackageDataPlugin(config.packageCache),
+    null,
     isBundled &&
     enableNativePluginV1 &&
     !config.resolve.alias.some((v) => v.customResolver)
@@ -96,7 +94,7 @@ export async function resolvePlugins(
     htmlInlineProxyPlugin(config),
     cssPlugin(config),
     esbuildBannerFooterCompatPlugin(config),
-    config.oxc !== false ? oxcPlugin(config) : null,
+    oxcPlugin(config),
     nativeJsonPlugin({ ...config.json, minify: isBuild }),
     wasmHelperPlugin(config),
     webWorkerPlugin(config),
@@ -119,13 +117,7 @@ export async function resolvePlugins(
     ...buildPlugins.post,
 
     // internal server-only plugins are always applied after everything else
-    ...(isBundled
-      ? []
-      : [
-          clientInjectionsPlugin(config),
-          cssAnalysisPlugin(config),
-          importAnalysisPlugin(config),
-        ]),
+    ...([]),
   ].filter(Boolean) as Plugin[]
 }
 
