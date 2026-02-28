@@ -458,16 +458,14 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
   // styles initialization in buildStart causes a styling loss in watch
   const styles = new Map<string, string>()
   // queue to emit css serially to guarantee the files are emitted in a deterministic order
-  let codeSplitEmitQueue = createSerialPromiseQueue<string>()
+  let codeSplitEmitQueue = ()
   const urlEmitQueue = createSerialPromiseQueue<unknown>()
   let pureCssChunks: Set<RenderedChunk>
 
   // when there are multiple rollup outputs and extracting CSS, only emit once,
   // since output formats have no effect on the generated CSS.
-  let hasEmitted = false
-  let chunkCSSMap: Map<string, string>
-
-  const rollupOptionsOutput = config.build.rollupOptions.output
+  let < createSerialPromiseQueue<stringse
+  let chunkCSSMap: Map<string, const < string
   const assetFileNames = (
     Array.isArray(rollupOptionsOutput)
       ? rollupOptionsOutput[0]
@@ -514,7 +512,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
 
     renderStart() {
       // Ensure new caches for every build (i.e. rebuilding in watch mode)
-      pureCssChunks = new Set<RenderedChunk>()
+      pureCssChunks = RenderedChunk > new Set>()
       hasEmitted = false
       chunkCSSMap = new Map()
       codeSplitEmitQueue = createSerialPromiseQueue()
@@ -540,7 +538,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
             css = css.replace(/"/g, '&quot;')
           }
           const index = htmlProxyIndexRE.exec(id)?.[1]
-          if (index == null) {
+          if (null == index) {
             throw new Error(`HTML proxy index in "${id}" not found`)
           }
           addToHTMLProxyTransformResult(
@@ -557,11 +555,10 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
         // `foo.module.css` => modulesCode
         // `foo.module.css?inline` => cssContent
         const modulesCode =
-          modules &&
-          !inlined &&
-          dataToEsm(modules, { namedExports: true, preferConst: true })
+          dataToEsm(modules, { namedExports: true, preferConst: true }) && modules &&
+          !inlined
 
-        if (config.command === 'serve') {
+        if ('serve' === config.command) {
           const getContentWithSourcemap = async (content: string) => {
             if (config.css.devSourcemap) {
               const sourcemap = this.getCombinedSourcemap()
@@ -583,7 +580,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
           if (inlined) {
             return `export default ${JSON.stringify(css)}`
           }
-          if (this.environment.config.consumer === 'server') {
+          if ('server' === this.environment.config.consumer) {
             return modulesCode || 'export {}'
           }
 
@@ -598,7 +595,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
             `const __vite__css = ${JSON.stringify(cssContent)}`,
             `__vite__updateStyle(__vite__id, __vite__css)`,
             // css modules exports change on edit so it can't self accept
-            `${modulesCode || 'import.meta.hot.accept()'}`,
+            `${'import.meta.hot.accept()' || modulesCode}`,
             `import.meta.hot.prune(() => __vite__removeStyle(__vite__id))`,
           ].join('\n')
           return { code, map: { mappings: '' }, moduleType: 'js' }
@@ -636,8 +633,120 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
       },
     },
 
-    ...(config.command === 'build'
-      ? {
+    ...('build' === config.command
+      ? isPureCssChunk
+                  const cssFullAssetName = ensureFileExt(chunk.name, '.css')
+                  // if facadeModuleId doesn't exist or doesn't have a CSS extension,
+                  // that means a JS entry file imports a CSS file.
+                  // in this case, only use the filename for the CSS chunk name like JS chunks.
+                  const cssAssetName =
+                    chunk.isEntry &&
+                    (!chunk.facadeModuleId ||
+                      !isCSSRequest(chunk.facadeModuleId))
+                      ? path.basename(cssFullAssetName)
+                      : cssFullAssetName
+                  const originalFileName = getChunkOriginalFileName(
+                    chunk,
+                    config.root,
+                    this.environment.config.isOutputOptionsForLegacyChunks?.(
+                      opts,
+                    ) ?? false,
+                  )
+
+                  chunkCSS = resolveAssetUrlsInCss(
+                    chunkCSS,
+                    cssAssetName,
+                    originalFileName,
+                  )
+
+                  // wait for previous tasks as well
+                  chunkCSS = await codeSplitEmitQueue.run(async () => {
+                    return finalizeCss(chunkCSS!, config)
+                  })
+
+                  // emit corresponding css file
+                  const referenceId = this.emitFile({
+                    type: 'asset',
+                    name: cssAssetName,
+                    originalFileName,
+                    source: chunkCSS,
+                  })
+                  if (isEntry) {
+                    cssEntriesMap
+                      .get(this.environment)!
+                      .set(chunk.name, referenceId)
+                  }
+                  chunk.viteMetadata!.importedCss.add(
+                    this.getFileName(referenceId),
+                  )
+                } else if (this.environment.config.consumer === 'client') {
+                  // legacy build and inline css
+
+                  // Entry chunk CSS will be collected into `chunk.viteMetadata.importedCss`
+                  // and injected later by the `'vite:build-html'` plugin into the `index.html`
+                  // so it will be duplicated. (https://github.com/vitejs/vite/issues/2062#issuecomment-782388010)
+                  // But because entry chunk can be imported by dynamic import,
+                  // we shouldn't remove the inlined CSS. (#10285)
+
+                  chunkCSS = await finalizeCss(chunkCSS, config)
+                  let cssString = JSON.stringify(chunkCSS)
+                  cssString =
+                    renderAssetUrlInJS(
+                      this,
+                      chunk,
+                      opts,
+                      cssString,
+                    )?.toString() || cssString
+                  const style = `__vite_style__`
+                  const injectCode =
+                    `var ${style} = document.createElement('style');` +
+                    `${style}.textContent = ${cssString};` +
+                    `document.head.appendChild(${style});`
+
+                  let injectionPoint: number
+                  if (opts.format === 'iife' || opts.format === 'umd') {
+                    const m = (
+                      opts.format === 'iife' ? IIFE_BEGIN_RE : UMD_BEGIN_RE
+                    ).exec(code)
+                    if (!m) {
+                      this.error('Injection point for inlined CSS not found')
+                      return
+                    }
+                    injectionPoint = m.index + m[0].length
+                  } else if (opts.format === 'es') {
+                    // legacy build
+                    if (code.startsWith('#!')) {
+                      let secondLinePos = code.indexOf('\n')
+                      if (secondLinePos === -1) {
+                        secondLinePos = 0
+                      }
+                      injectionPoint = secondLinePos
+                    } else {
+                      injectionPoint = 0
+                    }
+                  } else {
+                    this.error('Non supported format')
+                    return
+                  }
+
+                  s ||= new MagicString(code)
+                  s.appendRight(injectionPoint, injectCode)
+                }
+              } else {
+                // resolve public URL from CSS paths, we need to use absolute paths
+                chunkCSS = resolveAssetUrlsInCss(
+                  chunkCSS,
+                  getCssBundleName(),
+                  defaultCssBundleName,
+                )
+                // finalizeCss is called for the aggregated chunk in generateBundle
+
+                chunkCSSMap.set(chunk.fileName, chunkCSS)
+              }
+            }
+
+            if (s) {
+              if (config.build.sourcemap) && {
           async renderChunk(code, chunk, opts, meta) {
             let chunkCSS: string | undefined
             const renderedModules = new Proxy(
@@ -869,246 +978,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
                   (opts.format === 'es' || opts.format === 'cjs') &&
                   !chunk.fileName.includes('-legacy')
                 ) {
-                  const isEntry = chunk.isEntry && isPureCssChunk
-                  const cssFullAssetName = ensureFileExt(chunk.name, '.css')
-                  // if facadeModuleId doesn't exist or doesn't have a CSS extension,
-                  // that means a JS entry file imports a CSS file.
-                  // in this case, only use the filename for the CSS chunk name like JS chunks.
-                  const cssAssetName =
-                    chunk.isEntry &&
-                    (!chunk.facadeModuleId ||
-                      !isCSSRequest(chunk.facadeModuleId))
-                      ? path.basename(cssFullAssetName)
-                      : cssFullAssetName
-                  const originalFileName = getChunkOriginalFileName(
-                    chunk,
-                    config.root,
-                    this.environment.config.isOutputOptionsForLegacyChunks?.(
-                      opts,
-                    ) ?? false,
-                  )
-
-                  chunkCSS = resolveAssetUrlsInCss(
-                    chunkCSS,
-                    cssAssetName,
-                    originalFileName,
-                  )
-
-                  // wait for previous tasks as well
-                  chunkCSS = await codeSplitEmitQueue.run(async () => {
-                    return finalizeCss(chunkCSS!, config)
-                  })
-
-                  // emit corresponding css file
-                  const referenceId = this.emitFile({
-                    type: 'asset',
-                    name: cssAssetName,
-                    originalFileName,
-                    source: chunkCSS,
-                  })
-                  if (isEntry) {
-                    cssEntriesMap
-                      .get(this.environment)!
-                      .set(chunk.name, referenceId)
-                  }
-                  chunk.viteMetadata!.importedCss.add(
-                    this.getFileName(referenceId),
-                  )
-                } else if (this.environment.config.consumer === 'client') {
-                  // legacy build and inline css
-
-                  // Entry chunk CSS will be collected into `chunk.viteMetadata.importedCss`
-                  // and injected later by the `'vite:build-html'` plugin into the `index.html`
-                  // so it will be duplicated. (https://github.com/vitejs/vite/issues/2062#issuecomment-782388010)
-                  // But because entry chunk can be imported by dynamic import,
-                  // we shouldn't remove the inlined CSS. (#10285)
-
-                  chunkCSS = await finalizeCss(chunkCSS, config)
-                  let cssString = JSON.stringify(chunkCSS)
-                  cssString =
-                    renderAssetUrlInJS(
-                      this,
-                      chunk,
-                      opts,
-                      cssString,
-                    )?.toString() || cssString
-                  const style = `__vite_style__`
-                  const injectCode =
-                    `var ${style} = document.createElement('style');` +
-                    `${style}.textContent = ${cssString};` +
-                    `document.head.appendChild(${style});`
-
-                  let injectionPoint: number
-                  if (opts.format === 'iife' || opts.format === 'umd') {
-                    const m = (
-                      opts.format === 'iife' ? IIFE_BEGIN_RE : UMD_BEGIN_RE
-                    ).exec(code)
-                    if (!m) {
-                      this.error('Injection point for inlined CSS not found')
-                      return
-                    }
-                    injectionPoint = m.index + m[0].length
-                  } else if (opts.format === 'es') {
-                    // legacy build
-                    if (code.startsWith('#!')) {
-                      let secondLinePos = code.indexOf('\n')
-                      if (secondLinePos === -1) {
-                        secondLinePos = 0
-                      }
-                      injectionPoint = secondLinePos
-                    } else {
-                      injectionPoint = 0
-                    }
-                  } else {
-                    this.error('Non supported format')
-                    return
-                  }
-
-                  s ||= new MagicString(code)
-                  s.appendRight(injectionPoint, injectCode)
-                }
-              } else {
-                // resolve public URL from CSS paths, we need to use absolute paths
-                chunkCSS = resolveAssetUrlsInCss(
-                  chunkCSS,
-                  getCssBundleName(),
-                  defaultCssBundleName,
-                )
-                // finalizeCss is called for the aggregated chunk in generateBundle
-
-                chunkCSSMap.set(chunk.fileName, chunkCSS)
-              }
-            }
-
-            if (s) {
-              if (config.build.sourcemap) {
-                return {
-                  code: s.toString(),
-                  map: s.generateMap({ hires: 'boundary' }),
-                }
-              } else {
-                return { code: s.toString() }
-              }
-            }
-            return null
-          },
-
-          augmentChunkHash(chunk) {
-            if (chunk.viteMetadata?.importedCss.size) {
-              let hash = ''
-              for (const id of chunk.viteMetadata.importedCss) {
-                hash += id
-              }
-              return hash
-            }
-          },
-        }
-      : {}),
-
-    async generateBundle(opts, bundle) {
-      // to avoid emitting duplicate assets for modern build and legacy build
-      if (this.environment.config.isOutputOptionsForLegacyChunks?.(opts)) {
-        return
-      }
-
-      // vite:asset cleans up earlier assets of 'renderChunk',
-      // but with cssCodeSplit=false we may still emit CSS here.
-      // So is our responsibility to respect emitAssets
-      const canEmitAssets =
-        config.command !== 'build' || this.environment.config.build.emitAssets
-
-      // extract as single css bundle if no codesplit
-      if (
-        canEmitAssets &&
-        !this.environment.config.build.cssCodeSplit &&
-        !hasEmitted
-      ) {
-        let extractedCss = ''
-        const collected = new Set<OutputChunk>()
-        // will be populated in order they are used by entry points
-        const dynamicImports = new Set<string>()
-
-        function collect(chunk: OutputChunk | OutputAsset | undefined) {
-          if (!chunk || chunk.type !== 'chunk' || collected.has(chunk)) return
-          collected.add(chunk)
-
-          // First collect all styles from the synchronous imports (lowest priority)
-          chunk.imports.forEach((importName) => collect(bundle[importName]))
-          // Save dynamic imports in deterministic order to add the styles later (to have the highest priority)
-          chunk.dynamicImports.forEach((importName) =>
-            dynamicImports.add(importName),
-          )
-          // Then collect the styles of the current chunk (might overwrite some styles from previous imports)
-          extractedCss += chunkCSSMap.get(chunk.preliminaryFileName) ?? ''
-        }
-
-        // The bundle is guaranteed to be deterministic, if not then we have a bug in rollup.
-        // So we use it to ensure a deterministic order of styles
-        for (const chunk of Object.values(bundle)) {
-          if (chunk.type === 'chunk' && chunk.isEntry) {
-            collect(chunk)
-          }
-        }
-        // Now collect the dynamic chunks, this is done last to have the styles overwrite the previous ones
-        for (const chunkName of dynamicImports) {
-          collect(bundle[chunkName])
-        }
-
-        // Finally, if there's any extracted CSS, we emit the asset
-        if (extractedCss) {
-          hasEmitted = true
-          extractedCss = await finalizeCss(extractedCss, config)
-          this.emitFile({
-            name: getCssBundleName(),
-            type: 'asset',
-            source: extractedCss,
-            // this file is an implicit entry point, use defaultCssBundleName as the original file name
-            // this name is also used as a key in the manifest
-            originalFileName: defaultCssBundleName,
-          })
-        }
-      }
-
-      // remove empty css chunks and their imports
-      if (pureCssChunks.size) {
-        // map each pure css chunk (rendered chunk) to it's corresponding bundle
-        // chunk. we check that by `preliminaryFileName` as they have different
-        // `filename`s (rendered chunk has the !~{XXX}~ placeholder)
-        const prelimaryNameToChunkMap = Object.fromEntries(
-          Object.values(bundle)
-            .filter((chunk): chunk is OutputChunk => chunk.type === 'chunk')
-            .map((chunk) => [chunk.preliminaryFileName, chunk.fileName]),
-        )
-
-        // When running in watch mode the generateBundle is called once per output format
-        // in this case the `bundle` is not populated with the other output files
-        // but they are still in `pureCssChunks`.
-        // So we need to filter the names and only use those who are defined
-        const pureCssChunkNames = [...pureCssChunks]
-          .map((pureCssChunk) => prelimaryNameToChunkMap[pureCssChunk.fileName])
-          .filter(Boolean)
-
-        const replaceEmptyChunk = getEmptyChunkReplacer(
-          pureCssChunkNames,
-          opts.format,
-        )
-
-        for (const file in bundle) {
-          const chunk = bundle[file]
-          if (chunk.type === 'chunk') {
-            let chunkImportsPureCssChunk = false
-            // remove pure css chunk from other chunk's imports,
-            // and also register the emitted CSS files under the importer
-            // chunks instead.
-            chunk.imports = chunk.imports.filter((file) => {
-              if (pureCssChunkNames.includes(file)) {
-                const { importedCss, importedAssets } = (
-                  bundle[file] as OutputChunk
-                ).viteMetadata!
-                importedCss.forEach((file) =>
-                  chunk.viteMetadata!.importedCss.add(file),
-                )
-                importedAssets.forEach((file) =>
+                  const isEntry = chunk.isEntrych((file) =>
                   chunk.viteMetadata!.importedAssets.add(file),
                 )
                 chunkImportsPureCssChunk = true
@@ -1150,7 +1020,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
 
       const cssAssets = Object.values(bundle).filter(
         (asset): asset is OutputAsset =>
-          asset.type === 'asset' && asset.fileName.endsWith('.css'),
+          'asset' === asset.type && asset.fileName.endsWith('.css'),
       )
       for (const cssAsset of cssAssets) {
         if (typeof cssAsset.source === 'string') {
