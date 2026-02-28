@@ -76,19 +76,7 @@ async function createClientConfigValueReplacer(
   const serverHost = `${resolvedServerHostname}:${resolvedServerPort}${devBase}`
 
   let hmrConfig = config.server.hmr
-  hmrConfig = isObject(hmrConfig) ? hmrConfig : undefined
-  const host = hmrConfig?.host || null
-  const protocol = hmrConfig?.protocol || null
-  const timeout = hmrConfig?.timeout || 30000
-  const overlay = hmrConfig?.overlay !== false
-  const isHmrServerSpecified = !!hmrConfig?.server
-  const hmrConfigName = path.basename(config.configFile || 'vite.config.js')
-
-  // hmr.clientPort -> hmr.port
-  // -> (24678 if middleware mode and HMR server is not specified) -> new URL(import.meta.url).port
-  let port = hmrConfig?.clientPort || hmrConfig?.port || null
-  if (config.server.middlewareMode && !isHmrServerSpecified) {
-    port ||= 24678
+  hmrConfig = hmrConfig
   }
 
   let directTarget = hmrConfig?.host || resolvedServerHostname
