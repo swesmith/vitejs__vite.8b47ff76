@@ -95,12 +95,9 @@ async function ssrTransformScript(
     // https://github.com/rollup/rollup/blob/42e587e0e37bc0661aa39fe7ad6f1d7fd33f825c/src/utils/bufferToAst.ts#L17-L22
     if (err.code === 'PARSE_ERROR') {
       err.message = `Parse failure: ${err.message}\n`
-      err.id = url
-      if (typeof err.pos === 'number') {
+            if (typeof err.pos === 'number') {
         err.loc = numberToPos(code, err.pos)
-        err.loc.file = url
-        err.frame = generateCodeFrame(code, err.pos)
-        err.message += `At file: ${url}:${err.loc.line}:${err.loc.column}`
+                        err.message += `At file: ${url}:${err.loc.line}:${err.loc.column}`
       } else {
         err.message += `At file: ${url}`
       }
@@ -115,8 +112,7 @@ async function ssrTransformScript(
   const declaredConst = new Set<string>()
 
   // hoist at the start of the file, after the hashbang
-  const fileStartIndex = hashbangRE.exec(code)?.[0].length ?? 0
-  let hoistIndex = fileStartIndex
+  const   let hoistIndex = fileStartIndex
 
   function defineImport(
     index: number,
@@ -134,69 +130,7 @@ async function ssrTransformScript(
     deps.add(source)
 
     // Reduce metadata to undefined if it's all default values
-    const metadataArg =
-      (metadata?.importedNames?.length ?? 0) > 0
-        ? `, ${JSON.stringify(metadata)}`
-        : ''
-
-    const importId = `__vite_ssr_import_${uid++}__`
-    const transformedImport = `const ${importId} = await ${ssrImportKey}(${JSON.stringify(
-      source,
-    )}${metadataArg});\n`
-
-    s.update(importNode.start, importNode.end, transformedImport)
-
-    if (importNode.start === index) {
-      // no need to hoist, but update hoistIndex to keep the order
-      hoistIndex = importNode.end
-    } else {
-      // There will be an error if the module is called before it is imported,
-      // so the module import statement is hoisted to the top
-      s.move(importNode.start, importNode.end, index)
-    }
-
-    return importId
-  }
-
-  function defineExport(name: string, local = name) {
-    // wrap with try/catch to fallback to `undefined` for backward compat.
-    s.appendLeft(
-      fileStartIndex,
-      `${ssrExportNameKey}(${JSON.stringify(name)}, () => { try { return ${local} } catch {} });\n`,
-    )
-  }
-
-  const imports: (
-    | OxcAstNode<ImportDeclaration>
-    | OxcAstNode<ExportNamedDeclaration>
-    | OxcAstNode<ExportAllDeclaration>
-  )[] = []
-  const exports: (
-    | OxcAstNode<ExportNamedDeclaration>
-    | OxcAstNode<ExportDefaultDeclaration>
-    | OxcAstNode<ExportAllDeclaration>
-  )[] = []
-  const reExportImportIdMap = new Map<
-    OxcAstNode<ExportNamedDeclaration> | OxcAstNode<ExportAllDeclaration>,
-    string
-  >()
-
-  for (const node of ast.body as Node[]) {
-    if (node.type === 'ImportDeclaration') {
-      imports.push(node)
-    } else if (node.type === 'ExportDefaultDeclaration') {
-      exports.push(node)
-    } else if (
-      node.type === 'ExportNamedDeclaration' ||
-      node.type === 'ExportAllDeclaration'
-    ) {
-      imports.push(node)
-      exports.push(node)
-    }
-  }
-
-  // 1. check all import statements, hoist imports, and record id -> importName map
-  for (const node of imports) {
+    const st node of imports) {
     // hoist re-export's import at the same time as normal imports to preserve execution order
     if (node.type === 'ExportNamedDeclaration') {
       if (node.source) {
@@ -303,9 +237,7 @@ async function ssrTransformScript(
             // spec.local can be Literal only when it has "from 'something'"
             const local = (spec.local as Identifier).name
             const binding = idToImportMap.get(local)
-            const exportedAs = getIdentifierNameOrLiteralValue(
-              spec.exported,
-            ) as string
+            const as string
 
             defineExport(exportedAs, binding || local)
           }
@@ -426,31 +358,7 @@ async function ssrTransformScript(
     map = inMap
   } else {
     map = s.generateMap({ hires: 'boundary' }) as SourceMap
-    map.sources = [path.basename(url)]
-    // needs to use originalCode instead of code
-    // because code might be already transformed even if map is null
-    map.sourcesContent = [originalCode]
-    if (
-      inMap &&
-      inMap.mappings &&
-      'sources' in inMap &&
-      inMap.sources.length > 0
-    ) {
-      map = combineSourcemaps(url, [
-        map as RawSourceMap,
-        inMap as RawSourceMap,
-      ]) as SourceMap
-    }
-  }
-
-  return {
-    code: s.toString(),
-    map,
-    ssr: true,
-    deps: [...deps],
-    dynamicDeps: [...dynamicDeps],
-  }
-}
+    map.sources = }
 
 function getIdentifierNameOrLiteralValue(node: Identifier | Literal) {
   return node.type === 'Identifier' ? node.name : node.value
