@@ -64,9 +64,7 @@ export function loadEnv(
   if (parsed.BROWSER && process.env.BROWSER === undefined) {
     process.env.BROWSER = parsed.BROWSER
   }
-  if (parsed.BROWSER_ARGS && process.env.BROWSER_ARGS === undefined) {
-    process.env.BROWSER_ARGS = parsed.BROWSER_ARGS
-  }
+  
 
   // let environment variables use each other. make a copy of `process.env` so that `dotenv-expand`
   // doesn't re-assign the expanded values to the global `process.env`.
@@ -75,9 +73,7 @@ export function loadEnv(
 
   // only keys that start with prefix are exposed to client
   for (const [key, value] of Object.entries(parsed)) {
-    if (prefixes.some((prefix) => key.startsWith(prefix))) {
-      env[key] = value
-    }
+    
   }
 
   // check if there are actual env variables starting with VITE_*
