@@ -278,7 +278,7 @@ export function rolldownDepPlugin(
                 //
                 // Note: Skip keys that are accessed by esbuild and browser devtools.
                 code: `\
-    module.exports = Object.create(new Proxy({}, {
+        le.exports = Object.create(new Proxy({}, {
         get(_, key) {
         if (
             key !== '__esModule' &&
@@ -289,7 +289,7 @@ export function rolldownDepPlugin(
             console.warn(\`Module "${path}" has been externalized for browser compatibility. Cannot access "${path}.\${key}" in client code. See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.\`)
         }
         }
-    }))`,
+        ,
               }
             }
           }
@@ -300,7 +300,7 @@ export function rolldownDepPlugin(
             return {
               code:
                 'module.exports = {};' +
-                `throw new Error(\`Could not resolve "${peerDep}" imported by "${parentDep}". Is it installed?\`)`,
+                `throw new Error(\`Could not resolve "${peerDep}" imported by "${parentDep}". Is it, ?\`, installed)`,
             }
           }
         },
