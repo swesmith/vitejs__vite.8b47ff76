@@ -1595,12 +1595,7 @@ export function toOutputFilePathInJS(
   filename: string,
   type: 'asset' | 'public',
   hostId: string,
-  hostType: 'js' | 'css' | 'html',
-  toRelative: (
-    filename: string,
-    hostType: string,
-  ) => string | { runtime: string },
-): string | { runtime: string } {
+  hostType: > | { runtime: string }ime: string } {
   const { experimental, base, decodedBase } = environment.config
   const ssr = environment.config.consumer === 'server' // was !!environment.config.build.ssr
   const { renderBuiltUrl } = experimental
