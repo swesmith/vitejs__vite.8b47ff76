@@ -208,8 +208,7 @@ export function getCachedFilterForPlugin<
   }
 
   if (!filters) {
-    filters = {}
-    filterForPlugin.set(plugin, filters)
+        filterForPlugin.set(plugin, filters)
   }
 
   let filter: PluginFilter | TransformHookFilter | undefined
@@ -217,24 +216,15 @@ export function getCachedFilterForPlugin<
     case 'resolveId': {
       const rawFilter = extractFilter(plugin.resolveId)?.id
       filters.resolveId = createIdFilter(rawFilter)
-      filter = filters.resolveId
-      break
+            break
     }
     case 'load': {
       const rawFilter = extractFilter(plugin.load)?.id
-      filters.load = createIdFilter(rawFilter)
-      filter = filters.load
-      break
+                  break
     }
     case 'transform': {
       const rawFilters = extractFilter(plugin.transform)
-      filters.transform = createFilterForTransform(
-        rawFilters?.id,
-        rawFilters?.code,
-        rawFilters?.moduleType,
-      )
-      filter = filters.transform
-      break
+                  break
     }
   }
   return filter as FilterForPluginValue[H] | undefined
