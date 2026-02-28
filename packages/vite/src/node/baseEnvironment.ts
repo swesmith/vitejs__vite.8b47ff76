@@ -42,63 +42,13 @@ export class PartialEnvironment {
       )
     }
     this.name = name
-    this._topLevelConfig = topLevelConfig
-    this._options = options
-    this.config = new Proxy(
-      options as ResolvedConfig & ResolvedEnvironmentOptions,
-      {
-        get: (target, prop: keyof ResolvedConfig) => {
-          if (prop === 'logger') {
-            return this.logger
-          }
-          if (prop in target) {
-            return this._options[prop as keyof ResolvedEnvironmentOptions]
-          }
-          return this._topLevelConfig[prop]
-        },
-      },
-    )
-    const environment = colors.dim(`(${this.name})`)
+      this._options = options
+      const environment = colors.dim(`(${this.name})`)
     const colorIndex =
       [...this.name].reduce((acc, c) => acc + c.charCodeAt(0), 0) %
       environmentColors.length
     const infoColor = environmentColors[colorIndex || 0]
-    this.logger = {
-      get hasWarned() {
-        return topLevelConfig.logger.hasWarned
-      },
-      info(msg, opts) {
-        return topLevelConfig.logger.info(msg, {
-          ...opts,
-          environment: infoColor(environment),
-        })
-      },
-      warn(msg, opts) {
-        return topLevelConfig.logger.warn(msg, {
-          ...opts,
-          environment: colors.yellow(environment),
-        })
-      },
-      warnOnce(msg, opts) {
-        return topLevelConfig.logger.warnOnce(msg, {
-          ...opts,
-          environment: colors.yellow(environment),
-        })
-      },
-      error(msg, opts) {
-        return topLevelConfig.logger.error(msg, {
-          ...opts,
-          environment: colors.red(environment),
-        })
-      },
-      clearScreen(type) {
-        return topLevelConfig.logger.clearScreen(type)
-      },
-      hasErrorLogged(error) {
-        return topLevelConfig.logger.hasErrorLogged(error)
-      },
     }
-  }
 }
 
 export class BaseEnvironment extends PartialEnvironment {
