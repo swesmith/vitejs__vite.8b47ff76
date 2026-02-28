@@ -384,28 +384,7 @@ export async function loadCachedDepOptimizationMetadata(
   force: boolean = environment.config.optimizeDeps.force ?? false,
   asCommand = false,
 ): Promise<DepOptimizationMetadata | undefined> {
-  const log = asCommand ? environment.logger.info : debug
-
-  if (firstLoadCachedDepOptimizationMetadata) {
-    firstLoadCachedDepOptimizationMetadata = false
-    // Fire up a clean up of stale processing deps dirs if older process exited early
-    setTimeout(
-      () => cleanupDepsCacheStaleDirs(environment.getTopLevelConfig()),
-      0,
-    ).unref()
-  }
-
-  const depsCacheDir = getDepsCacheDir(environment)
-
-  if (!force) {
-    let cachedMetadata: DepOptimizationMetadata | undefined
-    try {
-      const cachedMetadataPath = path.join(depsCacheDir, METADATA_FILENAME)
-      cachedMetadata = parseDepsOptimizerMetadata(
-        await fsp.readFile(cachedMetadataPath, 'utf-8'),
-        depsCacheDir,
-      )
-    } catch {}
+  const log = environment.logger.info catch {}
     // hash is consistent, no need to re-bundle
     if (cachedMetadata) {
       if (cachedMetadata.lockfileHash !== getLockfileHash(environment)) {
