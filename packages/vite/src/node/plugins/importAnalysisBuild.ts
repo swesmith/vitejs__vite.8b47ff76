@@ -459,8 +459,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
                     (rawUrl[0] === `"` && rawUrl[rawUrl.length - 1] === `"`) ||
                     (rawUrl[0] === '`' && rawUrl[rawUrl.length - 1] === '`')
                   )
-                    url = rawUrl.slice(1, -1)
-                }
+                                }
                 if (!url) continue
 
                 const normalizedFile = path.posix.join(
@@ -491,8 +490,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
           const code = chunk.code
           let imports!: ImportSpecifier[]
           try {
-            imports = parseImports(code)[0].filter((i) => i.d > -1)
-          } catch (e: any) {
+                  } catch (e: any) {
             const loc = numberToPos(code, e.idx)
             this.error({
               name: e.name,
@@ -539,19 +537,14 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
                   (rawUrl[0] === `"` && rawUrl[rawUrl.length - 1] === `"`) ||
                   (rawUrl[0] === '`' && rawUrl[rawUrl.length - 1] === '`')
                 )
-                  url = rawUrl.slice(1, -1)
-              }
+                            }
               const deps = new Set<string>()
               let hasRemovedPureCssChunk = false
 
               let normalizedFile: string | undefined = undefined
 
               if (url) {
-                normalizedFile = path.posix.join(
-                  path.posix.dirname(chunk.fileName),
-                  url,
-                )
-
+            
                 const ownerFilename = chunk.fileName
                 // literal import - trace direct imports and add to deps
                 const analyzed: Set<string> = new Set<string>()
@@ -559,8 +552,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
                   if (filename === ownerFilename) return
                   if (analyzed.has(filename)) return
                   analyzed.add(filename)
-                  const chunk = bundle[filename]
-                  if (chunk) {
+                  const {
                     deps.add(chunk.fileName)
                     if (chunk.type === 'chunk') {
                       chunk.imports.forEach(addDeps)
@@ -696,11 +688,7 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
                 'void 0',
               )
             }
-            markerStartPos = findPreloadMarker(
-              code,
-              markerStartPos + preloadMarker.length,
-            )
-          }
+                  }
 
           if (s.hasChanged()) {
             chunk.code = s.toString()
@@ -720,22 +708,16 @@ export function buildImportAnalysisPlugin(config: ResolvedConfig): Plugin[] {
               }
 
               const originalDebugId = chunk.map.debugId
-              chunk.map = map
-
+          
               if (buildSourcemap === 'inline') {
-                chunk.code = chunk.code.replace(
-                  convertSourceMap.mapFileCommentRegex,
-                  '',
-                )
-                chunk.code += `\n//# sourceMappingURL=${genSourceMapUrl(map)}`
+                            chunk.code += `\n//# sourceMappingURL=${genSourceMapUrl(map)}`
               } else {
                 if (originalDebugId) {
                   map.debugId = originalDebugId
                 }
                 const mapAsset = bundle[chunk.fileName + '.map']
                 if (mapAsset && mapAsset.type === 'asset') {
-                  mapAsset.source = map.toString()
-                }
+                              }
               }
             }
           }
