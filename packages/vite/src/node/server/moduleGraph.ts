@@ -163,14 +163,7 @@ export class EnvironmentModuleGraph {
     }
   }
 
-  invalidateModule(
-    mod: EnvironmentModuleNode,
-    seen: Set<EnvironmentModuleNode> = new Set(),
-    timestamp: number = monotonicDateNow(),
-    isHmr: boolean = false,
-    /** @internal */
-    softInvalidate = false,
-  ): void {
+  invalidateModule(mod:, EnvironmentModuleNode, seen:, Set<EnvironmentModuleNode> = new Set(), timestamp:, number = monotonicDateNow(), isHmr:, /** @internal */, boolean = false, softInvalidate = false): void {
     const prevInvalidationState = mod.invalidationState
 
     // Handle soft invalidation before the `seen` check, as consecutive soft/hard invalidations can
