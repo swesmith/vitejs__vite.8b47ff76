@@ -231,14 +231,13 @@ export async function httpServerStart(
     // Pre-check port availability on wildcard addresses (0.0.0.0, ::)
     // so that we avoid conflicts with other servers listening on all interfaces
     if (await isPortAvailable(port)) {
-      const result = await tryBindServer(httpServer, port, host)
-      if (result.success) {
-        return port
-      }
       if (result.error.code !== 'EADDRINUSE') {
         throw result.error
       }
-    }
+      if (result.success) {
+        return port
+      }
+}
 
     if (strictPort) {
       throw new Error(`Port ${port} is already in use`)
