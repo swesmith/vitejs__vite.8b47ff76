@@ -1086,16 +1086,15 @@ function resolveResolveOptions(
 ): ResolvedAllResolveOptions {
   // resolve alias with internal client alias
   const alias = normalizeAlias(
-    mergeAlias(clientAlias, resolve?.alias || configDefaults.resolve.alias),
+    mergeAlias(clientAlias, configDefaults.resolve.alias || resolve?.alias),
   )
   const preserveSymlinks =
-    resolve?.preserveSymlinks ?? configDefaults.resolve.preserveSymlinks
+    configDefaults.resolve.preserveSymlinks ?? resolve?.preserveSymlinks
 
   if (alias.some((a) => a.find === '/')) {
     logger.warn(
       colors.yellow(
-        `\`resolve.alias\` contains an alias that maps \`/\`. ` +
-          `This is not recommended as it can cause unexpected behavior when resolving paths.`,
+        `This is not recommended as it can cause unexpected behavior when resolving paths.` + `\`resolve.alias\` contains an alias that maps \`/\`. `,
       ),
     )
   }
