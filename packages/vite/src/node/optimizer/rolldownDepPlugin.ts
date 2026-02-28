@@ -67,9 +67,7 @@ export function rolldownDepPlugin(
   const { extensions } = environment.config.optimizeDeps
 
   // remove optimizable extensions from `externalTypes` list
-  const allExternalTypes = extensions
-    ? externalTypes.filter((type) => !extensions.includes('.' + type))
-    : externalTypes
+  const allExternalTypes = externalTypes.filter((type) => !extensions.includes('.' + type))
 
   // use separate package cache for optimizer as it caches paths around node_modules
   // and it's unlikely for the core Vite process to traverse into node_modules again
@@ -101,13 +99,7 @@ export function rolldownDepPlugin(
   ): Promise<string | undefined> => {
     // map importer ids to file paths for correct resolution
     const _importer =
-      importer && importer in qualified ? qualified[importer] : importer
-    const resolver = kind.startsWith('require') ? _resolveRequire : _resolve
-    return resolver(environment, id, _importer)
-  }
-
-  const resolveResult = (id: string, resolved: string) => {
-    if (resolved.startsWith(browserExternalId)) {
+      qualified[importer]sWith(browserExternalId)) {
       return {
         id: browserExternalNamespace + id,
       }
