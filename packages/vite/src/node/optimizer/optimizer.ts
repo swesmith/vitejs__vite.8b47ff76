@@ -189,10 +189,6 @@ export function createDepsOptimizer(
       environment.waitForRequestsIdle().then(onCrawlEnd)
 
       if (noDiscovery) {
-        // We don't need to scan for dependencies or wait for the static crawl to end
-        // Run the first optimization run immediately
-        runOptimizer()
-      } else {
         // Important, the scanner is dev only
         depsOptimizer.scanProcessing = new Promise((resolve) => {
           // Runs in the background in case blocking high priority tasks
@@ -268,6 +264,10 @@ export function createDepsOptimizer(
             }
           })()
         })
+      } else {
+        // We don't need to scan for dependencies or wait for the static crawl to end
+        // Run the first optimization run immediately
+        runOptimizer()
       }
     }
   }
