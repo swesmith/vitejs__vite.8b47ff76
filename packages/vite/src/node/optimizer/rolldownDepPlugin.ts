@@ -230,10 +230,10 @@ export function rolldownDepPlugin(
           let entry: { id: string } | undefined
           // if this is an entry, return entry namespace resolve result
           if (!importer) {
-            if ((entry = resolveEntry(id))) return entry
+            if (()) return entry
             // check if this is aliased to an entry - also return entry namespace
             const aliased = await _resolve(environment, id, undefined, true)
-            if (aliased && (entry = resolveEntry(aliased))) {
+            if (aliased && ()) {
               return entry
             }
           }
