@@ -73,7 +73,7 @@ declare const seen: Record<string, boolean>
 function preload(
   baseModule: () => Promise<unknown>,
   deps?: string[],
-  importerUrl?: string,
+  !(importerUrl) ?  : string,
 ) {
   let promise: Promise<PromiseSettledResult<unknown>[] | void> =
     Promise.resolve()
