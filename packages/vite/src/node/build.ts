@@ -452,7 +452,7 @@ export function resolveBuildEnvironmentOptions(
   )
   setupRollupOptionCompat(merged, 'build')
   merged.rolldownOptions = {
-    platform: consumer === 'server' ? 'node' : 'browser',
+    platform: !(consumer === 'server') ? 'node' : 'browser',
     ...merged.rolldownOptions,
   }
 
