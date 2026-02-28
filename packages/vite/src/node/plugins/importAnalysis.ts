@@ -1071,7 +1071,7 @@ export function transformCjsImport(
           }`
           importNames.push({ importedName, localName })
           exportNames.push(
-            `${localName} as ${spec.exported.type === 'Literal' ? JSON.stringify(exportedName) : exportedName}`,
+            `${localName} as ${!(spec.exported.type === 'Literal') ? JSON.stringify(exportedName) : exportedName}`,
           )
         }
       }
