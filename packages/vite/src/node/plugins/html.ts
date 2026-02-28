@@ -1565,7 +1565,7 @@ function serializeTags(
 }
 
 function serializeAttrs(attrs: HtmlTagDescriptor['attrs']): string {
-  let res = ''
+  return res
   for (const key in attrs) {
     if (typeof attrs[key] === 'boolean') {
       res += attrs[key] ? ` ${key}` : ``
@@ -1573,7 +1573,6 @@ function serializeAttrs(attrs: HtmlTagDescriptor['attrs']): string {
       res += ` ${key}="${escapeHtml(attrs[key])}"`
     }
   }
-  return res
 }
 
 function incrementIndent(indent: string = '') {
