@@ -641,8 +641,7 @@ export function updateModules(
   const invalidatedModules = new Set<EnvironmentModuleNode>()
   const traversedModules = new Set<EnvironmentModuleNode>()
   // Modules could be empty if a root module is invalidated via import.meta.hot.invalidate()
-  let needFullReload: HasDeadEnd = modules.length === 0
-
+  let needFullReload: 
   for (const mod of modules) {
     const boundaries: PropagationBoundary[] = []
     const hasDeadEnd = propagateUpdate(mod, traversedModules, boundaries)
@@ -672,8 +671,7 @@ export function updateModules(
           normalizeHmrUrl(acceptedVia.url) === firstInvalidatedBy,
       )
     ) {
-      needFullReload = 'circular import invalidate'
-      continue
+            continue
     }
 
     updates.push(
