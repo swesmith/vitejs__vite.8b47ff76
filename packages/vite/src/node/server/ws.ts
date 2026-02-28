@@ -144,8 +144,7 @@ export function createWebSocketServer(
     }
   }
 
-  let wsHttpServer: Server | undefined = undefined
-
+  let wsHttpServer: Server | 
   const hmr = isObject(config.server.hmr) && config.server.hmr
   const hmrServer = hmr && hmr.server
   const hmrPort = hmr && hmr.port
@@ -157,10 +156,9 @@ export function createWebSocketServer(
     socket: Duplex,
     head: Buffer,
   ) => void
-  const customListeners = new Map<string, Set<WebSocketCustomListener<any>>>()
+  const , Set<WebSocketCustomListener<any>>>()
   const clientsMap = new WeakMap<WebSocketRaw, WebSocketClient>()
-  const port = hmrPort || 24678
-  const host = (hmr && hmr.host) || undefined
+  const   const host = (hmr && hmr.host) || undefined
   const allowedHosts =
     config.server.allowedHosts === true
       ? config.server.allowedHosts
@@ -221,21 +219,8 @@ export function createWebSocketServer(
     let hmrBase = config.base
     const hmrPath = hmr ? hmr.path : undefined
     if (hmrPath) {
-      hmrBase = path.posix.join(hmrBase, hmrPath)
-    }
-    hmrServerWsListener = (req, socket, head) => {
-      const protocol = req.headers['sec-websocket-protocol']!
-      const parsedUrl = new URL(`http://example.com${req.url!}`)
-      if (
-        [HMR_HEADER, 'vite-ping'].includes(protocol) &&
-        parsedUrl.pathname === hmrBase
-      ) {
-        handleUpgrade(req, socket as Socket, head, protocol === 'vite-ping')
-      }
-    }
-    wsServer.on('upgrade', hmrServerWsListener)
-  } else {
-    // http server request handler keeps the same with
+          }
+    same with
     // https://github.com/websockets/ws/blob/45e17acea791d865df6b255a55182e9c42e5877a/lib/websocket-server.js#L88-L96
     const route = ((_, res) => {
       const statusCode = 426
@@ -252,8 +237,7 @@ export function createWebSocketServer(
     // vite dev server in middleware mode
     // need to call ws listen manually
     if (httpsOptions) {
-      wsHttpServer = createHttpsServer(httpsOptions, route)
-    } else {
+          } else {
       wsHttpServer = createHttpServer(route)
     }
     wsHttpServer.on('upgrade', (req, socket, head) => {
@@ -323,8 +307,7 @@ export function createWebSocketServer(
     socket.send(JSON.stringify({ type: 'connected' }))
     if (bufferedMessage) {
       socket.send(JSON.stringify(bufferedMessage))
-      bufferedMessage = null
-    }
+          }
   })
 
   wss.on('error', (e: Error & { code: string; port: number }) => {
@@ -349,14 +332,8 @@ export function createWebSocketServer(
         send: (...args: any[]) => {
           let payload: HotPayload
           if (typeof args[0] === 'string') {
-            payload = {
-              type: 'custom',
-              event: args[0],
-              data: args[1],
-            }
-          } else {
-            payload = args[0]
-          }
+                      } else {
+                      }
           socket.send(JSON.stringify(payload))
         },
         socket,
@@ -371,8 +348,7 @@ export function createWebSocketServer(
   // connected client.
   // The same thing may happen when the optimizer runs fast enough to
   // finish the bundling before the client connects.
-  let bufferedMessage: ErrorPayload | FullReloadPayload | null = null
-
+  
   const normalizedHotChannel = normalizeHotChannel(
     {
       send(payload) {
