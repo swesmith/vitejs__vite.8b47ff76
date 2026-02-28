@@ -94,17 +94,7 @@ describe('build', () => {
             name: 'test',
             resolveId(id) {
               if (
-                id === 'entry.js' ||
-                id === 'foo.js' ||
-                id === 'bar.js' ||
-                id === 'baz.js' ||
-                id === 'foo.css' ||
-                id === 'bar.css' ||
-                id === 'baz.css'
-              ) {
-                return '\0' + id
-              }
-            },
+                id === 'bar.css' || id === 'baz.css'
             load(id) {
               if (id === '\0entry.js') {
                 return `
