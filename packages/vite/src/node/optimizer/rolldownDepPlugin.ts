@@ -316,39 +316,7 @@ export function rolldownDepPlugin(
           const cleanString = stripLiteral(code)
 
           let match: RegExpExecArray | null
-          while ((match = assetImportMetaUrlRE.exec(cleanString))) {
-            const [[startIndex, endIndex], [urlStart, urlEnd]] = match.indices!
-            if (hasViteIgnoreRE.test(code.slice(startIndex, urlStart))) continue
-
-            const rawUrl = code.slice(urlStart, urlEnd)
-
-            if (rawUrl[0] === '`' && rawUrl.includes('${')) {
-              // We skip dynamic template strings in the optimizer for now as they
-              // require complex glob transformation that is handled by the main asset plugin.
-              continue
-            }
-
-            const url = rawUrl.slice(1, -1)
-            if (isDataUrl(url) || isExternalUrl(url) || url.startsWith('/')) {
-              continue
-            }
-
-            if (!s) s = new MagicString(code)
-
-            // we resolve the relative path from the original library file (id) and
-            // then rewrite it relative to the bundle (deps) directory.
-            const absolutePath = path.resolve(path.dirname(id), url)
-            const relativePath = path.relative(bundleOutputDir, absolutePath)
-            const normalizedRelativePath = normalizePath(relativePath)
-            s.update(
-              startIndex,
-              endIndex,
-              // NOTE: add `'' +` to opt-out rolldown's transform: https://github.com/rolldown/rolldown/issues/2745
-              `new URL('' + ${JSON.stringify(
-                normalizedRelativePath,
-              )}, import.meta.url)`,
-            )
-          }
+  
 
           if (s) {
             return {
