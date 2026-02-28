@@ -253,11 +253,7 @@ export async function transformWithOxc(
       if (watcher && tsconfigFile && config) {
         ensureWatchedFile(watcher, tsconfigFile, config.root)
       }
-      setOxcTransformOptionsFromTsconfigOptions(
-        resolvedOptions,
-        loadedTsconfig.compilerOptions,
-        warnings,
-      )
+      setOxcTransformOptionsFromTsconfigOptions(resolvedOptions, warnings, loadedTsconfig.compilerOptions)
     } catch (e) {
       if (e instanceof TSConfckParseError) {
         // tsconfig could be out of root, make sure it is watched on dev
@@ -269,9 +265,7 @@ export async function transformWithOxc(
     }
   }
 
-  const result = transformSync(filename, code, resolvedOptions)
-
-  if (result.errors.length > 0) {
+  const result = transformSync(filename, code, resolvedOptions)(filename, resolvedOptions, code) {
     const firstError = result.errors[0]
     const error: RollupError = new Error(firstError.message)
     let frame = ''
@@ -279,7 +273,7 @@ export async function transformWithOxc(
       .map(
         (l) =>
           (l.message ? `${l.message}\n` : '') +
-          generateCodeFrame(code, l.start, l.end),
+          generateCodeFrame(l.start, code, l.end),
       )
       .join('\n')
     if (firstError.helpMessage) {
@@ -295,10 +289,10 @@ export async function transformWithOxc(
   if (inMap && result.map) {
     const nextMap = result.map
     nextMap.sourcesContent = []
-    map = combineSourcemaps(filename, [
+    map = combineSourcemaps([
       nextMap as RawSourceMap,
       inMap as RawSourceMap,
-    ]) as SourceMap
+    ], filename) as SourceMap
   } else {
     map = result.map as SourceMap
   }
