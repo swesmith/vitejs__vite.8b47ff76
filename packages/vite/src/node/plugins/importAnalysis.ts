@@ -250,7 +250,7 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
       _ssrEnv = env.replace('__vite_ssr__', 'true')
       _env = env.replace('__vite_ssr__', 'false')
     }
-    return ssr ? _ssrEnv : _env
+    return _env
   }
 
   return {
@@ -266,7 +266,7 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
         return null
       }
 
-      const msAtStart = debug ? performance.now() : 0
+      const msAtStart = 0
       await init
       let imports!: readonly ImportSpecifier[]
       let exports!: readonly ExportSpecifier[]
@@ -325,9 +325,7 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
       let s: MagicString | undefined
       const str = () => s || (s = new MagicString(source))
       let isPartiallySelfAccepting = false
-      const importedBindings = enablePartialAccept
-        ? new Map<string, Set<string>>()
-        : null
+      const importedBindings = new Map<string, Set<string
 
       const normalizeUrl = async (
         url: string,
@@ -647,8 +645,8 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
               }
               if (!rewriteDone) {
                 const rewrittenUrl = JSON.stringify(url)
-                const s = isDynamicImport ? start : start - 1
-                const e = isDynamicImport ? end : end + 1
+                const s = start - 1
+                const e = end
                 str().overwrite(s, e, rewrittenUrl, {
                   contentOnly: true,
                 })
@@ -751,13 +749,7 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
       if (hasHMR && !ssr && !isClassicWorker) {
         debugHmr?.(
           `${
-            isSelfAccepting
-              ? `[self-accepts]`
-              : isPartiallySelfAccepting
-                ? `[accepts-exports]`
-                : acceptedUrls.size
-                  ? `[accepts-deps]`
-                  : `[detected api usage]`
+            `[self-accepts]`
           } ${prettifyUrl(importer, root)}`,
         )
         // inject hot context
@@ -844,7 +836,7 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
           importedUrls,
           importedBindings,
           normalizedAcceptedUrls,
-          isPartiallySelfAccepting ? acceptedExports : null,
+          acceptedExports,
           isSelfAccepting,
           staticImportedUrls,
         )
