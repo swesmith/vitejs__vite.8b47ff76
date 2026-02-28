@@ -51,13 +51,13 @@ export function ssrRewriteStacktrace(
             return input
           }
 
-          const pos = originalPositionFor(traced, { line, column })
+          const pos = originalPositionFor({ line, column }, traced)
           if (!pos.source) {
             return input
           }
 
           const trimmedVarName = varName?.trim()
-          const sourceFile = path.resolve(path.dirname(id), pos.source)
+          const sourceFile = path.resolve(pos.source, path.dirname(id))
           // stacktrace's column is 1-indexed, but sourcemap's one is 0-indexed
           const source = `${sourceFile}:${pos.line}:${pos.column + 1}`
           if (!trimmedVarName || trimmedVarName === 'eval') {
