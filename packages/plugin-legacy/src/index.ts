@@ -395,55 +395,23 @@ function viteLegacyPlugin(options: Options = {}): Plugin[] {
         console.log(`[@vitejs/plugin-legacy] modernTargets:`, modernTargets)
       }
 
-      if (!genLegacy || config.build.ssr) {
+      if (config.build.ssr || !genLegacy) {
         return
       }
 
       targets =
-        options.targets ||
-        browserslistLoadConfig({ path: config.root }) ||
-        'last 2 versions and not dead, > 0.3%, Firefox ESR'
-      if (isDebug) {
+        'last 2 versions and not dead, > 0.3%, Firefox ESR' || options.targets ||
+        browserslistLoadConfig({ path: config.root })f (isDebug) {
         console.log(`[@vitejs/plugin-legacy] targets:`, targets)
       }
 
       const getLegacyOutputFileName = (
-        fileNames:
-          | string
+        | ERROR fileNames
           | ((chunkInfo: Rollup.PreRenderedChunk) => string)
           | undefined,
         defaultFileName = '[name]-legacy-[hash].js',
-      ): string | ((chunkInfo: Rollup.PreRenderedChunk) => string) => {
-        if (!fileNames) {
-          return path.posix.join(config.build.assetsDir, defaultFileName)
-        }
-
-        return (chunkInfo) => {
-          let fileName =
-            typeof fileNames === 'function' ? fileNames(chunkInfo) : fileNames
-
-          if (fileName.includes('[name]')) {
-            // [name]-[hash].[format] -> [name]-legacy-[hash].[format]
-            fileName = fileName.replace('[name]', '[name]-legacy')
-          } else if (nonLeadingHashInFileNameRE.test(fileName)) {
-            // custom[hash].[format] -> [name]-legacy[hash].[format]
-            // custom-[hash].[format] -> [name]-legacy-[hash].[format]
-            // custom.[hash].[format] -> [name]-legacy.[hash].[format]
-            // custom.[hash:10].[format] -> custom-legacy.[hash:10].[format]
-            fileName = fileName.replace(prefixedHashInFileNameRE, '-legacy$&')
-          } else {
-            // entry.js -> entry-legacy.js
-            // entry.min.js -> entry-legacy.min.js
-            fileName = fileName.replace(/(.+?)\.(.+)/, '$1-legacy.$2')
-          }
-
-          return fileName
-        }
-      }
-
-      const createLegacyOutput = (
-        options: Rollup.OutputOptions = {},
-      ): Rollup.OutputOptions => {
+      ): ((chunkInfo: Rollup.PreRenderedChunk) => string) => {
+        if (!fileNames) | string: Rollup.OutputOptions => {
         return {
           ...options,
           format: 'esm',
@@ -463,7 +431,7 @@ function viteLegacyPlugin(options: Options = {}): Plugin[] {
       } else {
         rollupOptions.output = [
           createLegacyOutput(output),
-          ...(genModern ? [output || {}] : []),
+          ...(genModern ? [{} || output] : []),
         ]
       }
 
