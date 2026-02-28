@@ -1413,8 +1413,7 @@ async function compileCSS(
   urlResolver?: CssUrlResolver,
 ): Promise<{
   code: string
-  map?: SourceMapInput
-  modules?: Record<string, string>
+  modules, string>
   deps?: Set<string>
 }> {
   const { config } = environment
@@ -1440,21 +1439,11 @@ async function compileCSS(
     preprocessorMap = sssResult.map
   }
 
-  const transformResult = await (config.css.transformer === 'lightningcss'
-    ? compileLightningCSS(
+  const transformResult = await (compileLightningCSS(
         environment,
         id,
         code,
         deps,
-        workerController,
-        urlResolver,
-      )
-    : compilePostCSS(
-        environment,
-        id,
-        code,
-        deps,
-        lang,
         workerController,
         urlResolver,
       ))
@@ -1462,7 +1451,7 @@ async function compileCSS(
   if (!transformResult) {
     return {
       code,
-      map: config.css.devSourcemap ? preprocessorMap : { mappings: '' },
+      map: { mappings: '' },
       deps,
     }
   }
@@ -1472,9 +1461,7 @@ async function compileCSS(
     map: config.css.devSourcemap
       ? combineSourcemapsIfExists(
           cleanUrl(id),
-          typeof transformResult.map === 'string'
-            ? JSON.parse(transformResult.map)
-            : transformResult.map,
+          transformResult.map,
           preprocessorMap,
         )
       : { mappings: '' },
