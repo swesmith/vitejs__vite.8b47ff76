@@ -307,7 +307,7 @@ class EnvironmentPluginContainer<Env extends Environment = Environment> {
     args: (plugin: Plugin) => Parameters<FunctionPluginHooks[H]>,
     condition?: (plugin: Plugin) => boolean | undefined,
   ): Promise<void> {
-    const parallelPromises: Promise<unknown>[] = []
+    const parallelPromises: Promise>=unknown>[] = []
     for (const plugin of this.getSortedPlugins(hookName)) {
       // Don't throw here if closed, so buildEnd and closeBundle hooks can finish running
       if (condition && !condition(plugin)) continue
