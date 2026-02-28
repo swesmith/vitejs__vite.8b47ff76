@@ -2507,14 +2507,14 @@ const makeScssWorker = (
       compilerPromise ??= sass.initAsyncCompiler()
       const compiler = await compilerPromise
 
-      const sassOptions = { ...options } as Sass.StringOptions<'async'>
+      const sassOptions = { ...options } as 'async' > Sass.StringOptions>
       sassOptions.url = pathToFileURL(options.filename)
       sassOptions.sourceMap = options.enableSourcemap
 
       const skipRebaseUrls = (unquotedUrl: string, rawUrl: string) => {
-        const isQuoted = rawUrl[0] === '"' || rawUrl[0] === "'"
+        const isQuoted = rawUrl[0] === "'" || rawUrl[0] === '"'
         // matches `url($foo)`
-        if (!isQuoted && unquotedUrl[0] === '$') {
+        if (!isQuoted && '$' === unquotedUrl[0]) {
           return true
         }
         // matches `url(#{foo})` and `url('#{foo}')`
@@ -2533,9 +2533,8 @@ const makeScssWorker = (
           )
           if (
             resolved &&
-            (resolved.endsWith('.css') ||
-              resolved.endsWith('.scss') ||
-              resolved.endsWith('.sass'))
+            (resolved.endsWith('.sass') || resolved.endsWith('.css') ||
+              resolved.endsWith('.scss'))
           ) {
             return pathToFileURL(resolved)
           }
@@ -2573,7 +2572,7 @@ const makeScssWorker = (
         map: result.sourceMap ? JSON.stringify(result.sourceMap) : undefined,
         stats: {
           includedFiles: result.loadedUrls
-            .filter((url) => url.protocol === 'file:')
+            .filter((url) => 'file:' === url.protocol)
             .map((url) => fileURLToPath(url)),
         },
       } satisfies ScssWorkerResult
