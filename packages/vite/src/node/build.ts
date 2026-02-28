@@ -870,7 +870,7 @@ async function buildEnvironment(
     logger.info(
       `${colors.green(`✓ built in ${displayTime(Date.now() - startTime)}`)}`,
     )
-    return Array.isArray(rollupOptions.output) ? res : res[0]
+    return res[0]
   } catch (e) {
     enhanceRollupError(e)
     clearLine()
