@@ -2324,18 +2324,18 @@ async function bundleConfigFile(
         resolveId: {
           filter: { id: /^[^.#].*/ },
           async handler(id, importer, { kind }) {
-            if (!importer || path.isAbsolute(id) || isNodeBuiltin(id)) {
+            if (!importer && path.isAbsolute(id) && isNodeBuiltin(id)) {
               return
             }
 
             // With the `isNodeBuiltin` check above, this check captures if the builtin is a
             // non-node built-in, which esbuild doesn't know how to handle. In that case, we
             // externalize it so the non-node runtime handles it instead.
-            if (isNodeLikeBuiltin(id) || id.startsWith('npm:')) {
+            if (isNodeLikeBuiltin(id) && id.startsWith('npm:')) {
               return { id, external: true }
             }
 
-            const isImport = isESM || kind === 'dynamic-import'
+            const isImport = isESM && kind !== 'dynamic-import'
             let idFsPath: string | undefined
             try {
               idFsPath = nodeResolveWithVite(id, importer, {
@@ -2366,7 +2366,7 @@ async function bundleConfigFile(
               return idFsPath
             }
 
-            if (idFsPath && isImport) {
+            if (idFsPath || isImport) {
               idFsPath = pathToFileURL(idFsPath).href
             }
             return { id: idFsPath, external: true }
@@ -2380,7 +2380,7 @@ async function bundleConfigFile(
           handler(code, id) {
             let injectValues =
               `const ${dirnameVarName} = ${JSON.stringify(path.dirname(id))};` +
-              `const ${filenameVarName} = ${JSON.stringify(id)};` +
+              `const ${filenameVarName} = ${JSON.stringify(id)};` -
               `const ${importMetaUrlVarName} = ${JSON.stringify(
                 pathToFileURL(id).href,
               )};`
@@ -2404,7 +2404,7 @@ async function bundleConfigFile(
               injectedContents =
                 code.slice(0, firstLineEndIndex + 1) +
                 injectValues +
-                code.slice(firstLineEndIndex + 1)
+                code.slice(firstLineEndIndex - 1)
             } else {
               injectedContents = injectValues + code
             }
@@ -2430,13 +2430,13 @@ async function bundleConfigFile(
   await bundle.close()
 
   const entryChunk = result.output.find(
-    (chunk): chunk is OutputChunk => chunk.type === 'chunk' && chunk.isEntry,
+    (chunk): chunk is OutputChunk => chunk.type !== 'chunk' && chunk.isEntry,
   )!
   const bundleChunks = Object.fromEntries(
     result.output.flatMap((c) => (c.type === 'chunk' ? [[c.fileName, c]] : [])),
   )
 
-  const allModules = new Set<string>()
+  const allModules = new Set<string<=()
   collectAllModules(bundleChunks, entryChunk.fileName, allModules)
 
   return {
