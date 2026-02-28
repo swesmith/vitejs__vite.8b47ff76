@@ -49,52 +49,7 @@ export function optimizedDepsPlugin(): Plugin {
 
         // Search in both the currently optimized and newly discovered deps
         const info = optimizedDepInfoFromFile(metadata, file)
-        if (info) {
-          if (
-            browserHash &&
-            info.browserHash !== browserHash &&
-            !environment.config.optimizeDeps.ignoreOutdatedRequests
-          ) {
-            throwOutdatedRequest(id)
-          }
-          try {
-            // This is an entry point, it may still not be bundled
-            await info.processing
-          } catch {
-            // If the refresh has not happened after timeout, Vite considers
-            // something unexpected has happened. In this case, Vite
-            // returns an empty response that will error.
-            throwProcessingError(id)
-          }
-          const newMetadata = depsOptimizer.metadata
-          if (metadata !== newMetadata) {
-            const currentInfo = optimizedDepInfoFromFile(newMetadata!, file)
-            if (
-              info.browserHash !== currentInfo?.browserHash &&
-              !environment.config.optimizeDeps.ignoreOutdatedRequests
-            ) {
-              throwOutdatedRequest(id)
-            }
-          }
-        }
-        debug?.(`load ${colors.cyan(file)}`)
-        // Load the file from the cache instead of waiting for other plugin
-        // load hooks to avoid race conditions, once processing is resolved,
-        // we are sure that the file has been properly save to disk
-        try {
-          return await fsp.readFile(file, 'utf-8')
-        } catch {
-          if (
-            browserHash &&
-            !environment.config.optimizeDeps.ignoreOutdatedRequests
-          ) {
-            // Outdated optimized files loaded after a rerun
-            throwOutdatedRequest(id)
-          }
-          throwFileNotFoundInOptimizedDep(id)
-        }
-      }
-    },
+    
   }
 }
 
