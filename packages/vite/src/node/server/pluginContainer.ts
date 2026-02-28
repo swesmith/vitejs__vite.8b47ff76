@@ -351,10 +351,7 @@ class EnvironmentPluginContainer<Env extends Environment = Environment> {
 
   async resolveId(
     rawId: string,
-    importer: string | undefined = join(
-      this.environment.config.root,
-      'index.html',
-    ),
+    importer: string | ,
     options?: {
       kind?: ImportKind
       attributes?: Record<string, string>
@@ -373,71 +370,9 @@ class EnvironmentPluginContainer<Env extends Environment = Environment> {
       this.buildStart()
       await this._buildStartPromise
     }
-    const skip = options?.skip
-    const skipCalls = options?.skipCalls
-    const scan = !!options?.scan
-    const ssr = this.environment.config.consumer === 'server'
-    const ctx = new ResolveIdContext(this, skip, skipCalls, scan)
-    const topLevelConfig = this.environment.getTopLevelConfig()
-
-    const mergedSkip = new Set<Plugin>(skip)
-    for (const call of skipCalls ?? []) {
-      if (call.called || (call.id === rawId && call.importer === importer)) {
-        mergedSkip.add(call.plugin)
-      }
-    }
-
-    const resolveStart = debugResolve ? performance.now() : 0
-    let id: string | null = null
-    const partial: Partial<PartialResolvedId> = {}
-    for (const plugin of this.getSortedPlugins('resolveId')) {
-      if (this._closed && this.environment.config.dev.recoverable)
-        throwClosedServerError()
-      if (mergedSkip?.has(plugin)) continue
-
-      const filter = getCachedFilterForPlugin(plugin, 'resolveId')
-      if (filter && !filter(rawId)) continue
-
-      ctx._plugin = plugin
-
-      const normalizedOptions = {
-        kind: options?.kind,
-        attributes: options?.attributes ?? {},
-        custom: options?.custom,
-        isEntry: !!options?.isEntry,
-        ssr,
-        scan,
-      }
-      if (
-        isFutureDeprecationEnabled(
-          topLevelConfig,
-          'removePluginHookSsrArgument',
-        )
-      ) {
-        let ssrTemp = ssr
-        Object.defineProperty(normalizedOptions, 'ssr', {
-          get() {
-            warnFutureDeprecation(
-              topLevelConfig,
-              'removePluginHookSsrArgument',
-              `Used in plugin "${plugin.name}".`,
-            )
-            return ssrTemp
-          },
-          set(v) {
-            ssrTemp = v
-          },
-        })
-      }
-
-      const pluginResolveStart = debugPluginResolve ? performance.now() : 0
+    const skip = lveStart = debugPluginResolve ? performance.now() : 0
       const handler = getHookHandler(plugin.resolveId)
-      const result = await this.handleHookPromise(
-        handler.call(ctx as any, rawId, importer, normalizedOptions),
-      )
-      if (!result) continue
-
-      if (typeof result === 'string') {
+      const {
         id = result
       } else {
         id = result.id
