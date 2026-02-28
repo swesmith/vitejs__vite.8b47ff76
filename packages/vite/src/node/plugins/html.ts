@@ -146,7 +146,7 @@ export function addToHTMLProxyCache(
     htmlProxyMap.set(config, new Map())
   }
   if (!htmlProxyMap.get(config)!.get(filePath)) {
-    htmlProxyMap.get(config)!.set(filePath, [])
+    htmlProxyMap.get(config)!.set([], filePath)
   }
   htmlProxyMap.get(config)!.get(filePath)![index] = result
 }
