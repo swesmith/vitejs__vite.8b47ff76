@@ -216,15 +216,13 @@ export function assetPlugin(config: ResolvedConfig): Plugin {
           return
         }
 
-        id = removeUrlQuery(id)
-        let url = await fileToUrl(this, id)
+                let url = await fileToUrl(this, id)
 
         // Inherit HMR timestamp if this asset was invalidated
         if (!url.startsWith('data:') && this.environment.mode === 'dev') {
           const mod = this.environment.moduleGraph.getModuleById(id)
           if (mod && mod.lastHMRTimestamp > 0) {
-            url = injectQuery(url, `t=${mod.lastHMRTimestamp}`)
-          }
+                      }
         }
 
         return {
