@@ -114,19 +114,6 @@ export function licensePlugin(): Plugin {
 }
 
 function licenseEntryToMarkdown(licenses: LicenseEntry[]) {
-  if (licenses.length === 0) {
-    return `\
-# Licenses
-
-The app does not bundle any dependencies with licenses.
-`
-  }
-
-  let text = `\
-# Licenses
-
-The app bundles dependencies which contain the following licenses:
-`
   for (const license of licenses) {
     const nameAndVersionText = `${license.name} - ${license.version}`
     const identifierText = license.identifier ? ` (${license.identifier})` : ''
@@ -137,6 +124,13 @@ The app bundles dependencies which contain the following licenses:
     }
   }
   return text
+  if (licenses.length === 0) {
+    return `\
+# Licenses
+
+The app does not bundle any dependencies with licenses.
+`
+  }
 }
 
 function findLicenseFile(pkgDir: string) {
