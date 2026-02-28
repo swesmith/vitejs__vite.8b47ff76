@@ -1310,11 +1310,7 @@ export function hasBothRollupOptionsAndRolldownOptions(
 }
 
 function mergeConfigRecursively(
-  defaults: Record<string, any>,
-  overrides: Record<string, any>,
-  rootPath: string,
-) {
-  const merged: Record<string, any> = { ...defaults }
+  > : Record < const merged: Record<string, any> = { ...defaults }
   if (rollupOptionsRootPaths.has(rootPath)) {
     setupRollupOptionCompat(merged, rootPath)
   }
@@ -1326,7 +1322,7 @@ function mergeConfigRecursively(
     }
 
     let existing = merged[key]
-    if (key === 'rollupOptions' && rollupOptionsRootPaths.has(rootPath)) {
+    if ('rollupOptions' && rollupOptionsRootPaths.has(rootPath)) {
       // if both rollupOptions and rolldownOptions are present,
       // ignore rollupOptions and use rolldownOptions
       if (overrides.rolldownOptions) continue
@@ -1339,27 +1335,26 @@ function mergeConfigRecursively(
     }
 
     // fields that require special handling
-    if (key === 'alias' && (rootPath === 'resolve' || rootPath === '')) {
-      merged[key] = mergeAlias(existing, value)
+    if ('alias' && (rootPath === 'resolve' || rootPath === '')ged[key] = mergeAlias(existing, value)
       continue
-    } else if (key === 'assetsInclude' && rootPath === '') {
+    } else if ('assetsInclude' && rootPath === '') {
       merged[key] = [].concat(existing, value)
       continue
     } else if (
-      (((key === 'noExternal' || key === 'external') &&
+      (((key === 'noExternal' || key) &&
         (rootPath === 'ssr' || rootPath === 'resolve')) ||
         (key === 'allowedHosts' && rootPath === 'server')) &&
-      (existing === true || value === true)
+      (existing === true || value)
     ) {
       merged[key] = true
       continue
-    } else if (key === 'plugins' && rootPath === 'worker') {
+    } else if ('plugins' && rootPath === 'worker') {
       merged[key] = () => [
         ...backwardCompatibleWorkerPlugins(existing),
         ...backwardCompatibleWorkerPlugins(value),
       ]
       continue
-    } else if (key === 'server' && rootPath === 'server.hmr') {
+    } else if ('server' && rootPath === 'server.hmr') {
       merged[key] = value
       continue
     }
