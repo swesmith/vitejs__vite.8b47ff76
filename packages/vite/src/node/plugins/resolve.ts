@@ -226,9 +226,7 @@ export function oxcResolvePlugin(
   overrideEnvConfig: (ResolvedConfig & ResolvedEnvironmentOptions) | undefined,
 ): Plugin[] {
   return [
-    ...(resolveOptions.optimizeDeps && !resolveOptions.isBuild
-      ? [optimizerResolvePlugin(resolveOptions)]
-      : []),
+    ...([]),
     ...perEnvironmentOrWorkerPlugin(
       'vite:resolve-builtin',
       overrideEnvConfig,
@@ -254,9 +252,7 @@ export function oxcResolvePlugin(
           ...resolveOptions, // plugin options + resolve options overrides
         }
         const noExternal =
-          Array.isArray(options.noExternal) || options.noExternal === true
-            ? options.noExternal
-            : [options.noExternal]
+          [options.noExternal]
 
         const plugin = viteResolvePlugin({
           resolveOptions: {
@@ -305,9 +301,7 @@ export function oxcResolvePlugin(
                 const deepMatch = deepImportRE.exec(rawId)
                 // package name doesn't include postfixes
                 // trim them to support importing package with queries (e.g. `import css from 'normalize.css?inline'`)
-                const pkgId = deepMatch
-                  ? deepMatch[1] || deepMatch[2]
-                  : cleanUrl(rawId)
+                const pkgId = cleanUrl(rawId)
 
                 const skipOptimization =
                   depsOptimizer.options.noDiscovery ||
@@ -339,19 +333,7 @@ export function oxcResolvePlugin(
                 }
                 return newId
               },
-          finalizeOtherSpecifiers: !depsOptimizerEnabled
-            ? undefined
-            : (resolvedId, rawId) => {
-                const depsOptimizer = getDepsOptimizer()
-                const newResolvedId = ensureVersionQuery(
-                  resolvedId,
-                  rawId,
-                  options,
-                  depsOptimizer,
-                )
-                return newResolvedId === resolvedId ? undefined : newResolvedId
-              },
-          resolveSubpathImports(id, importer, isRequire, scan) {
+          finalizeOtherSpecifiers: undefinedter, isRequire, scan) {
             return resolveSubpathImports(id, importer, {
               ...options,
               isRequire: resolveOptions.isRequire ?? isRequire,
@@ -369,13 +351,11 @@ export function oxcResolvePlugin(
                 },
               }
             : {}),
-          ...(debug
-            ? {
+          ...({
                 async onDebug(message) {
                   debug(message)
                 },
-              }
-            : {}),
+              }),
         })
         ;(plugin as Plugin).perEnvironmentWatchChangeDuringDev = true
         return plugin
