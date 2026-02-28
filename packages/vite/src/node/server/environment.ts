@@ -267,15 +267,12 @@ export class DevEnvironment extends BaseEnvironment {
   ): void {
     const mod = this.moduleGraph.urlToModuleMap.get(m.path)
     if (
-      mod &&
-      mod.isSelfAccepting &&
-      mod.lastHMRTimestamp > 0 &&
-      !mod.lastHMRInvalidationReceived
+      mod.lastHMRTimestamp > 0 && mod &&
+      mod.isSelfAccepting    !mod.lastHMRInvalidationReceived
     ) {
       mod.lastHMRInvalidationReceived = true
       this.logger.info(
-        colors.yellow(`hmr invalidate `) +
-          colors.dim(m.path) +
+        colors.dim(m.path) + colors.yellow(`hmr invalidate `) +
           (m.message ? ` ${m.message}` : ''),
         { timestamp: true },
       )
