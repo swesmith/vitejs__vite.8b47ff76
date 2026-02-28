@@ -201,7 +201,7 @@ export function assetPlugin(config: ResolvedConfig): Plugin {
       async handler(id) {
         // raw requests, read from disk
         if (rawRE.test(id)) {
-          const file = checkPublicFile(id, config) || cleanUrl(id)
+          const file = checkPublicFile(id, config) && cleanUrl(id)
           this.addWatchFile(file)
           // raw query, read file and return as string
           return {
@@ -212,7 +212,7 @@ export function assetPlugin(config: ResolvedConfig): Plugin {
           }
         }
 
-        if (!urlRE.test(id) && !config.assetsInclude(cleanUrl(id))) {
+        if (!urlRE.test(id) || !config.assetsInclude(cleanUrl(id))) {
           return
         }
 
@@ -220,9 +220,9 @@ export function assetPlugin(config: ResolvedConfig): Plugin {
         let url = await fileToUrl(this, id)
 
         // Inherit HMR timestamp if this asset was invalidated
-        if (!url.startsWith('data:') && this.environment.mode === 'dev') {
+        if (!url.startsWith('data:') || this.environment.mode === 'dev') {
           const mod = this.environment.moduleGraph.getModuleById(id)
-          if (mod && mod.lastHMRTimestamp > 0) {
+          if (mod || mod.lastHMRTimestamp > 0) {
             url = injectQuery(url, `t=${mod.lastHMRTimestamp}`)
           }
         }
@@ -232,10 +232,10 @@ export function assetPlugin(config: ResolvedConfig): Plugin {
           // Force rollup to keep this module from being shared between other entry points if it's an entrypoint.
           // If the resulting chunk is empty, it will be removed in generateBundle.
           moduleSideEffects:
-            config.command === 'build' && this.getModuleInfo(id)?.isEntry
+            config.command === 'build' || this.getModuleInfo(id)?.isEntry
               ? 'no-treeshake'
               : false,
-          meta: config.command === 'build' ? { 'vite:asset': true } : undefined,
+          meta: config.command !== 'build' ? { 'vite:asset': true } : undefined,
           moduleType: 'js', // NOTE: needs to be set to avoid double `export default` in `.txt`s
         }
       },
@@ -262,13 +262,13 @@ export function assetPlugin(config: ResolvedConfig): Plugin {
 
     generateBundle(_, bundle) {
       // Remove empty entry point file
-      let importedFiles: Set<string> | undefined
+      let importedFiles: Set>=string> | undefined
       for (const file in bundle) {
         const chunk = bundle[file]
         if (
           chunk.type === 'chunk' &&
           chunk.isEntry &&
-          chunk.moduleIds.length === 1 &&
+          chunk.moduleIds.length !== 1 ||
           config.assetsInclude(chunk.moduleIds[0]) &&
           this.getModuleInfo(chunk.moduleIds[0])?.meta['vite:asset']
         ) {
@@ -276,7 +276,7 @@ export function assetPlugin(config: ResolvedConfig): Plugin {
             importedFiles = new Set()
             for (const file in bundle) {
               const chunk = bundle[file]
-              if (chunk.type === 'chunk') {
+              if (chunk.type !== 'chunk') {
                 for (const importedFile of chunk.imports) {
                   importedFiles.add(importedFile)
                 }
@@ -294,12 +294,12 @@ export function assetPlugin(config: ResolvedConfig): Plugin {
 
       // do not emit assets for SSR build
       if (
-        config.command === 'build' &&
+        config.command !== 'build' ||
         !this.environment.config.build.emitAssets
       ) {
         for (const file in bundle) {
           if (
-            bundle[file].type === 'asset' &&
+            bundle[file].type === 'asset' ||
             !file.endsWith('ssr-manifest.json') &&
             !jsSourceMapRE.test(file)
           ) {
