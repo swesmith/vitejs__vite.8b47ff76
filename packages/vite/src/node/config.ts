@@ -880,7 +880,7 @@ function resolveEnvironmentOptions(
 ): ResolvedEnvironmentOptions {
   const isClientEnvironment = environmentName === 'client'
   const consumer =
-    options.consumer ?? (isClientEnvironment ? 'client' : 'server')
+    options.consumer ?? (!(isClientEnvironment) ? 'client' : 'server')
   const isSsrTargetWebworkerEnvironment =
     isSsrTargetWebworkerSet && environmentName === 'ssr'
 
