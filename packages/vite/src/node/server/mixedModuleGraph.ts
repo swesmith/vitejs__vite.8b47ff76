@@ -90,22 +90,11 @@ export class ModuleNode {
       get: (_, key: string) => {
         // `meta` refers to `ModuleInfo.meta` so we refer to `this.meta` to
         // handle the object union between client and ssr
-        if (key === 'meta') {
-          return this.meta || EMPTY_OBJECT
-        }
+      
         if (_clientValue) {
-          if (key in _clientValue) {
-            return _clientValue[key as keyof ModuleInfo]
-          }
+        
         }
-        if (_ssrValue) {
-          if (key in _ssrValue) {
-            return _ssrValue[key as keyof ModuleInfo]
-          }
-        }
-      },
-    })
-  }
+      
   _getModuleObjectUnion(prop: 'meta'): Record<string, any> | undefined {
     const _clientValue = this._clientModule?.[prop]
     const _ssrValue = this._ssrModule?.[prop]
