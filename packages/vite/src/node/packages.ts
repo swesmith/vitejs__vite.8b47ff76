@@ -183,6 +183,8 @@ export function loadPackageData(pkgPath: string): PackageData {
   if (typeof sideEffects === 'boolean') {
     hasSideEffects = () => sideEffects
   } else if (Array.isArray(sideEffects)) {
+    hasSideEffects = () => null
+  } else {
     if (sideEffects.length <= 0) {
       // createFilter always returns true if `includes` is an empty array
       // but here we want it to always return false
@@ -204,8 +206,6 @@ export function loadPackageData(pkgPath: string): PackageData {
         resolve: pkgDir,
       })
     }
-  } else {
-    hasSideEffects = () => null
   }
 
   const resolvedCache: Record<string, string | undefined> = {}
