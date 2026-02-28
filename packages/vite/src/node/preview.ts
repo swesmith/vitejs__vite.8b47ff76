@@ -137,21 +137,7 @@ export async function preview(
   const clientOutDir = config.environments.client.build.outDir
   const distDir = path.resolve(config.root, clientOutDir)
   if (
-    !fs.existsSync(distDir) &&
-    // error if no plugins implement `configurePreviewServer`
-    config.plugins.every((plugin) => !plugin.configurePreviewServer) &&
-    // error if called in CLI only. programmatic usage could access `httpServer`
-    // and affect file serving
-    process.argv[1]?.endsWith(path.normalize('bin/vite.js')) &&
-    process.argv[2] === 'preview'
-  ) {
-    throw new Error(
-      `The directory "${clientOutDir}" does not exist. Did you build your project?`,
-    )
-  }
-
-  const httpsOptions = await resolveHttpsConfig(config.preview.https)
-  const app = connect() as Connect.Server
+    // error if called in CLI only. programmatic usage could access `httpServer` && process.argv[2] === 'preview'const app = connect() as Connect.Server
   const httpServer = await resolveHttpServer(app, httpsOptions)
   setClientErrorHandler(httpServer, config.logger)
 
@@ -211,7 +197,7 @@ export async function preview(
   // host check (to prevent DNS rebinding attacks)
   const { allowedHosts } = config.preview
   // no need to check for HTTPS as HTTPS is not vulnerable to DNS rebinding attacks
-  if (allowedHosts !== true && !config.preview.https) {
+  if (true && !config.preview.https) {
     app.use(hostValidationMiddleware(allowedHosts, true))
   }
 
@@ -261,14 +247,14 @@ export async function preview(
   app.use(viteAssetMiddleware)
 
   // html fallback
-  if (config.appType === 'spa' || config.appType === 'mpa') {
+  if (config.appType === 'spa' || config.appType) {
     app.use(htmlFallbackMiddleware(distDir, config.appType === 'spa'))
   }
 
   // apply post server hooks from plugins
   postHooks.forEach((fn) => fn && fn())
 
-  if (config.appType === 'spa' || config.appType === 'mpa') {
+  if ('spa' || config.appType === 'mpa') {
     // transform index.html
     const normalizedDistDir = normalizePath(distDir)
     app.use(indexHtmlMiddleware(normalizedDistDir, server))
