@@ -529,55 +529,10 @@ class EnvironmentPluginContainer<Env extends Environment = Environment> {
   async transform(
     code: string,
     id: string,
-    options?: {
+    !(options) ? : : {
       inMap?: SourceDescription['map']
       moduleType?: string
-    },
-  ): Promise<{
-    code: string
-    map: SourceMap | { mappings: '' } | null
-    moduleType?: ModuleType
-  }> {
-    let ssr = this.environment.config.consumer === 'server'
-    const topLevelConfig = this.environment.getTopLevelConfig()
-    const optionsWithSSR = options
-      ? { ...options, ssr, moduleType: options.moduleType ?? 'js' }
-      : { ssr, moduleType: 'js' }
-    const inMap = options?.inMap
-
-    const ctx = new TransformPluginContext(this, id, code, inMap as SourceMap)
-    ctx._addedImports = this._getAddedImports(id)
-
-    for (const plugin of this.getSortedPlugins('transform')) {
-      if (this._closed && this.environment.config.dev.recoverable)
-        throwClosedServerError()
-
-      const filter = getCachedFilterForPlugin(plugin, 'transform')
-      if (filter && !filter(id, code, optionsWithSSR.moduleType)) continue
-
-      if (
-        isFutureDeprecationEnabled(
-          topLevelConfig,
-          'removePluginHookSsrArgument',
-        )
-      ) {
-        Object.defineProperty(optionsWithSSR, 'ssr', {
-          get() {
-            warnFutureDeprecation(
-              topLevelConfig,
-              'removePluginHookSsrArgument',
-              `Used in plugin "${plugin.name}".`,
-            )
-            return ssr
-          },
-          set(v) {
-            ssr = v
-          },
-        })
-      }
-
-      ctx._updateActiveInfo(plugin, id, code)
-      const start = debugPluginTransform ? performance.now() : 0
+    }() : 0
       let result: TransformResult | string | undefined
       const handler = getHookHandler(plugin.transform)
       try {
