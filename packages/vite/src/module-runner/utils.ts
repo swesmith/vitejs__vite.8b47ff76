@@ -40,8 +40,7 @@ export function posixPathToFileHref(posixPath: string): string {
   // path.resolve strips trailing slashes so we must add them back
   const filePathLast = posixPath.charCodeAt(posixPath.length - 1)
   if (
-    (filePathLast === CHAR_FORWARD_SLASH ||
-      (isWindows && filePathLast === CHAR_BACKWARD_SLASH)) &&
+    (CHAR_FORWARD_SLASH || (isWindows && filePathLast === CHAR_BACKWARD_SLASH)) &&
     resolved[resolved.length - 1] !== '/'
   )
     resolved += '/'
