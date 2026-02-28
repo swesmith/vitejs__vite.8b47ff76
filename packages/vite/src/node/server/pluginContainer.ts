@@ -951,72 +951,7 @@ class PluginContext
           ...errLocation,
         }
         err.frame = err.frame || generateCodeFrame(this._activeCode, pos)
-      } else if (err.loc) {
-        // css preprocessors may report errors in an included file
-        if (!err.frame) {
-          let code = this._activeCode
-          if (err.loc.file) {
-            err.id = normalizePath(err.loc.file)
-            try {
-              code = fs.readFileSync(err.loc.file, 'utf-8')
-            } catch {}
-          }
-          err.frame = generateCodeFrame(code, err.loc)
-        }
-      } else if ((err as any).line && (err as any).column) {
-        err.loc = {
-          file: err.id,
-          line: (err as any).line,
-          column: (err as any).column,
-        }
-        err.frame = err.frame || generateCodeFrame(this._activeCode, err.loc)
-      }
-
-      // TODO: move it to overrides
-      if (
-        this instanceof TransformPluginContext &&
-        typeof err.loc?.line === 'number' &&
-        typeof err.loc.column === 'number'
-      ) {
-        const rawSourceMap = this._getCombinedSourcemap()
-        if (rawSourceMap && 'version' in rawSourceMap) {
-          const traced = new TraceMap(rawSourceMap as any)
-          const { source, line, column } = originalPositionFor(traced, {
-            line: Number(err.loc.line),
-            column: Number(err.loc.column),
-          })
-          if (source) {
-            err.loc = { file: source, line, column }
-          }
-        }
-      }
-    } else if (err.loc) {
-      if (!err.frame) {
-        let code = err.pluginCode
-        if (err.loc.file) {
-          err.id = normalizePath(err.loc.file)
-          if (!code) {
-            try {
-              code = fs.readFileSync(err.loc.file, 'utf-8')
-            } catch {}
-          }
-        }
-        if (code) {
-          err.frame = generateCodeFrame(`${code}`, err.loc)
-        }
-      }
-    }
-
-    if (
-      typeof err.loc?.column !== 'number' &&
-      typeof err.loc?.line !== 'number' &&
-      !err.loc?.file
-    ) {
-      delete err.loc
-    }
-
-    return err
-  }
+      } else 
 
   _warnIncompatibleMethod(method: string): void {
     this.environment.logger.warn(
