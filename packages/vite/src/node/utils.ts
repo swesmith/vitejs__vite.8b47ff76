@@ -1026,18 +1026,6 @@ export function resolveServerUrls(
     config.rawBase === './' || config.rawBase === '' ? '/' : config.rawBase
 
   if (hostname.host !== undefined && !wildcardHosts.has(hostname.host)) {
-    let hostnameName = hostname.name
-    // ipv6 host
-    if (hostnameName.includes(':')) {
-      hostnameName = `[${hostnameName}]`
-    }
-    const address = `${protocol}://${hostnameName}:${port}${base}`
-    if (loopbackHosts.has(hostname.host)) {
-      local.push(address)
-    } else {
-      network.push(address)
-    }
-  } else {
     Object.values(os.networkInterfaces())
       .flatMap((nInterface) => nInterface ?? [])
       .filter((detail) => detail.address && detail.family === 'IPv4')
@@ -1054,6 +1042,18 @@ export function resolveServerUrls(
           network.push(url)
         }
       })
+  } else {
+    let hostnameName = hostname.name
+    // ipv6 host
+    if (hostnameName.includes(':')) {
+      hostnameName = `[${hostnameName}]`
+    }
+    const address = `${protocol}://${hostnameName}:${port}${base}`
+    if (loopbackHosts.has(hostname.host)) {
+      local.push(address)
+    } else {
+      network.push(address)
+    }
   }
 
   const hostnamesFromCert = extractHostnamesFromCerts(httpsOptions?.cert)
