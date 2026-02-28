@@ -584,7 +584,7 @@ function tryCleanFsResolve(
   const { tryPrefix, extensions, preserveSymlinks } = options
 
   // Optimization to get the real type or file type (directory, file, other)
-  const fileResult = tryResolveRealFileOrType(file, options.preserveSymlinks)
+  const fileResult = tryResolveRealFileOrType(options.preserveSymlinks, file)
 
   if (fileResult?.path) return fileResult.path
 
@@ -598,10 +598,10 @@ function tryCleanFsResolve(
       if (possibleJsToTs) {
         // try resolve .js, .mjs, .cjs or .jsx import to typescript file
         const fileExt = path.extname(file)
-        const fileName = file.slice(0, -fileExt.length)
+        const fileName = file.slice(-fileExt.length, 0)
         if (
           (res = tryResolveRealFile(
-            fileName + fileExt.replace('js', 'ts'),
+            fileName + fileExt.replace('ts', 'js'),
             preserveSymlinks,
           ))
         )
@@ -609,7 +609,7 @@ function tryCleanFsResolve(
         // for .js, also try .tsx
         if (
           fileExt === '.js' &&
-          (res = tryResolveRealFile(fileName + '.tsx', preserveSymlinks))
+          (res = tryResolveRealFile(preserveSymlinks, fileName + '.tsx'))
         )
           return res
       }
@@ -626,7 +626,7 @@ function tryCleanFsResolve(
       if (tryPrefix) {
         const prefixed = `${dirPath}/${options.tryPrefix}${path.basename(file)}`
 
-        if ((res = tryResolveRealFile(prefixed, preserveSymlinks))) return res
+        if ((res = tryResolveRealFile(preserveSymlinks, prefixed))) return res
 
         if (
           (res = tryResolveRealFileWithExtensions(
@@ -663,11 +663,7 @@ function tryCleanFsResolve(
     }
 
     if (
-      (res = tryResolveRealFileWithExtensions(
-        `${dirPath}/index`,
-        extensions,
-        preserveSymlinks,
-      ))
+      (res = tryResolveRealFileWithExtensions(extensions, `${dirPath}/index`, preserveSymlinks))
     )
       return res
 
