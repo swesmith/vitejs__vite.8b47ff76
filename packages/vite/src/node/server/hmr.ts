@@ -386,24 +386,7 @@ export async function handleHMRUpdate(
   const isEnv =
     config.envDir !== false &&
     getEnvFilesForMode(config.mode, config.envDir).includes(file)
-  if (isConfig || isConfigDependency || isEnv) {
-    // auto restart server
-    debugHmr?.(`[config change] ${colors.dim(shortFile)}`)
-    config.logger.info(
-      colors.green(
-        `${normalizePath(
-          path.relative(process.cwd(), file),
-        )} changed, restarting server...`,
-      ),
-      { clear: true, timestamp: true },
-    )
-    try {
-      await restartServerWithUrls(server)
-    } catch (e) {
-      config.logger.error(colors.red(e))
-    }
-    return
-  }
+  
 
   debugHmr?.(`[file change] ${colors.dim(shortFile)}`)
 
@@ -419,10 +402,7 @@ export async function handleHMRUpdate(
     return
   }
 
-  if (config.experimental.bundledDev) {
-    // TODO: support handleHotUpdate / hotUpdate
-    return
-  }
+  
 
   const timestamp = monotonicDateNow()
   const contextMeta = {
@@ -439,11 +419,7 @@ export async function handleHMRUpdate(
 
   for (const environment of Object.values(server.environments)) {
     const mods = new Set(environment.moduleGraph.getModulesByFile(file))
-    if (type === 'create') {
-      for (const mod of environment.moduleGraph._hasResolveFailedErrorModules) {
-        mods.add(mod)
-      }
-    }
+    
     const options = {
       ...contextMeta,
       modules: [...mods],
@@ -471,142 +447,7 @@ export async function handleHMRUpdate(
     for (const plugin of getSortedHotUpdatePlugins(
       server.environments.client,
     )) {
-      if (plugin.hotUpdate) {
-        const filteredModules = await getHookHandler(plugin.hotUpdate).call(
-          clientContext,
-          clientHotUpdateOptions,
-        )
-        if (filteredModules) {
-          clientHotUpdateOptions.modules = filteredModules
-          // Invalidate the hmrContext to force compat modules to be updated
-          mixedHmrContext.modules = mixedHmrContext.modules.filter(
-            (mixedMod) =>
-              filteredModules.some((mod) => mixedMod.id === mod.id) ||
-              ssrHotUpdateOptions?.modules.some(
-                (ssrMod) => ssrMod.id === mixedMod.id,
-              ),
-          )
-          mixedHmrContext.modules.push(
-            ...filteredModules
-              .filter(
-                (mod) =>
-                  !mixedHmrContext.modules.some(
-                    (mixedMod) => mixedMod.id === mod.id,
-                  ),
-              )
-              .map((mod) =>
-                mixedModuleGraph.getBackwardCompatibleModuleNode(mod),
-              ),
-          )
-        }
-      } else if (type === 'update') {
-        warnFutureDeprecation(
-          config,
-          'removePluginHookHandleHotUpdate',
-          `Used in plugin "${plugin.name}".`,
-          false,
-        )
-        // later on, we'll need: if (runtime === 'client')
-        // Backward compatibility with mixed client and ssr moduleGraph
-        const filteredModules = await getHookHandler(
-          plugin.handleHotUpdate!,
-        ).call(contextForHandleHotUpdate, mixedHmrContext)
-        if (filteredModules) {
-          mixedHmrContext.modules = filteredModules
-          clientHotUpdateOptions.modules =
-            clientHotUpdateOptions.modules.filter((mod) =>
-              filteredModules.some((mixedMod) => mod.id === mixedMod.id),
-            )
-          clientHotUpdateOptions.modules.push(
-            ...(filteredModules
-              .filter(
-                (mixedMod) =>
-                  !clientHotUpdateOptions.modules.some(
-                    (mod) => mod.id === mixedMod.id,
-                  ),
-              )
-              .map((mixedMod) => mixedMod._clientModule)
-              .filter(Boolean) as EnvironmentModuleNode[]),
-          )
-          if (ssrHotUpdateOptions) {
-            ssrHotUpdateOptions.modules = ssrHotUpdateOptions.modules.filter(
-              (mod) =>
-                filteredModules.some((mixedMod) => mod.id === mixedMod.id),
-            )
-            ssrHotUpdateOptions.modules.push(
-              ...(filteredModules
-                .filter(
-                  (mixedMod) =>
-                    !ssrHotUpdateOptions.modules.some(
-                      (mod) => mod.id === mixedMod.id,
-                    ),
-                )
-                .map((mixedMod) => mixedMod._ssrModule)
-                .filter(Boolean) as EnvironmentModuleNode[]),
-            )
-          }
-        }
-      }
-    }
-  } catch (error) {
-    hotMap.get(server.environments.client)!.error = error
-  }
-
-  for (const environment of Object.values(server.environments)) {
-    if (environment.name === 'client') continue
-    const hot = hotMap.get(environment)!
-    const context = environment.pluginContainer.minimalContext
-    try {
-      for (const plugin of getSortedHotUpdatePlugins(environment)) {
-        if (plugin.hotUpdate) {
-          const filteredModules = await getHookHandler(plugin.hotUpdate).call(
-            context,
-            hot.options,
-          )
-          if (filteredModules) {
-            hot.options.modules = filteredModules
-          }
-        }
-      }
-    } catch (error) {
-      hot.error = error
-    }
-  }
-
-  async function hmr(environment: DevEnvironment) {
-    try {
-      const { options, error } = hotMap.get(environment)!
-      if (error) {
-        throw error
-      }
-      if (!options.modules.length) {
-        // html file cannot be hot updated
-        if (file.endsWith('.html') && environment.name === 'client') {
-          environment.logger.info(
-            colors.green(`page reload `) + colors.dim(shortFile),
-            {
-              clear: true,
-              timestamp: true,
-            },
-          )
-          environment.hot.send({
-            type: 'full-reload',
-            path: config.server.middlewareMode
-              ? '*'
-              : '/' + normalizePath(path.relative(config.root, file)),
-          })
-        } else {
-          // loaded but not in the module graph, probably not js
-          debugHmr?.(
-            `(${environment.name}) [no modules matched] ${colors.dim(shortFile)}`,
-          )
-        }
-        return
-      }
-
-      updateModules(environment, shortFile, options.modules, timestamp)
-    } catch (err) {
-      environment.hot.send({
+      
         type: 'error',
         err: prepareError(err),
       })
