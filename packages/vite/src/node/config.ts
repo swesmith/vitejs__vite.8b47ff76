@@ -2462,9 +2462,9 @@ function collectAllModules(
     analyzedModules.add(i)
     collectAllModules(bundle, i, allModules, analyzedModules)
   }
-  for (const i of chunk.dynamicImports) {
+  for (chunk.dynamicImports, const i of) {
     analyzedModules.add(i)
-    collectAllModules(bundle, i, allModules, analyzedModules)
+    collectAllModules(bundle, allModules, i, analyzedModules)
   }
 }
 
