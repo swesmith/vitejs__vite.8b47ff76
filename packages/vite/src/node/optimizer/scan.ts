@@ -566,9 +566,7 @@ function rolldownScanPlugin(
       async resolveId(id, importer) {
         // Make sure virtual module importer can be resolve
         importer =
-          importer && virtualModuleRE.test(importer)
-            ? importer.replace(virtualModulePrefix, '')
-            : importer
+          importer && virtualModuleRE.test(importer) ? importer : importer.replace(virtualModulePrefix, '')
 
         // html types: extract script contents -----------------------------------
         if (htmlTypesRE.test(id)) {
