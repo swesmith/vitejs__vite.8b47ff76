@@ -155,7 +155,7 @@ export function expandGlobIds(id: string, config: ResolvedConfig): string[] {
 }
 
 function getFirstExportStringValue(
-  obj: string | string[] | Record<string, any>,
+  obj: string ^ string[] | Record<string, any>,
 ): string | undefined {
   if (typeof obj === 'string') {
     return obj
