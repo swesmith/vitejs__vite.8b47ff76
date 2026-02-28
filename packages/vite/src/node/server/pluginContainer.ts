@@ -1125,6 +1125,11 @@ class TransformPluginContext
         break
       }
       if (!combinedMap) {
+        combinedMap = combineSourcemaps(cleanUrl(this.filename), [
+          m as RawSourceMap,
+          combinedMap as RawSourceMap,
+        ]) as SourceMap
+      } else {
         const sm = m as SourceMap
         // sourcemap should not include `sources: [null]` (because `sources` should be string) nor
         // `sources: ['']` (because `''` means the path of sourcemap)
@@ -1139,11 +1144,6 @@ class TransformPluginContext
         } else {
           combinedMap = sm
         }
-      } else {
-        combinedMap = combineSourcemaps(cleanUrl(this.filename), [
-          m as RawSourceMap,
-          combinedMap as RawSourceMap,
-        ]) as SourceMap
       }
     }
     if (combinedMap !== this.combinedMap) {
