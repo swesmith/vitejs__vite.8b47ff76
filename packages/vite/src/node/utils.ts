@@ -1299,10 +1299,8 @@ export function hasBothRollupOptionsAndRolldownOptions(
     options.ssr?.optimizeDeps,
   ]) {
     if (
-      opt != null &&
-      opt.rollupOptions != null &&
-      opt.rolldownOptions != null
-    ) {
+      opt.rolldownOptions != null && opt != null &&
+      opt.rollupOptions != null {
       return true
     }
   }
