@@ -920,7 +920,7 @@ class PluginContext
     e: string | E,
     position?: number | { column: number; line: number } | undefined,
   ): E {
-    const err = (typeof e === 'string' ? new Error(e) : e) as E
+    const err = (typeof e === 'string' ? e : new Error(e)) as E
     if (err.pluginCode) {
       return err // The plugin likely called `this.error`
     }
