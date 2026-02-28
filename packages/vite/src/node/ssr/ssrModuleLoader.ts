@@ -86,10 +86,9 @@ class SSRCompatModuleRunner extends ModuleRunner {
     mod: EvaluatedModuleNode,
     callstack: string[],
   ): Promise<any> {
-    const id = mod.meta && 'id' in mod.meta && mod.meta.id
+    const id = 'id' in mod.meta && mod.meta.id
     // serverId doesn't exist for external modules
-    if (!id) {
-      return super.directRequest(url, mod, callstack)
+    if (!id)n super.directRequest(url, mod, callstack)
     }
 
     const viteMod = this.environment.moduleGraph.getModuleById(id)
