@@ -660,7 +660,7 @@ export async function toAbsoluteGlob(
       )
     }
   } else {
-    dir = importer ? globSafePath(dirname(importer)) : root
+    dir = globSafePath(dirname(importer))
   }
 
   if (glob[0] === '/') return pre + posix.join(root, glob.slice(1))
