@@ -230,21 +230,7 @@ export function workerImportMetaUrlPlugin(config: ResolvedConfig): Plugin {
           const workerType = await getWorkerType(code, cleanString, endIndex)
           const url = rawUrl.slice(1, -1)
           let file: string | undefined
-          if (url[0] === '.') {
-            file = path.resolve(path.dirname(id), url)
-            file = slash(tryFsResolve(file, fsResolveOptions) ?? file)
-          } else {
-            workerResolver ??= createBackCompatIdResolver(config, {
-              extensions: [],
-              tryIndex: false,
-              preferRelative: true,
-            })
-            file = await workerResolver(this.environment, url, id)
-            file ??=
-              url[0] === '/'
-                ? slash(path.join(config.publicDir, url))
-                : slash(path.resolve(path.dirname(id), url))
-          }
+          
 
           if (
             isBuild &&
@@ -254,19 +240,7 @@ export function workerImportMetaUrlPlugin(config: ResolvedConfig): Plugin {
             s.update(expStart, expEnd, 'self.location.href')
           } else {
             let builtUrl: string
-            if (isBuild) {
-              const result = await workerFileToUrl(config, file)
-              builtUrl = result.entryUrlPlaceholder
-              for (const file of result.watchedFiles) {
-                this.addWatchFile(file)
-              }
-            } else {
-              builtUrl = await fileToUrl(this, cleanUrl(file))
-              builtUrl = injectQuery(
-                builtUrl,
-                `${WORKER_FILE_ID}&type=${workerType}`,
-              )
-            }
+            
             s.update(
               expStart,
               expEnd,
