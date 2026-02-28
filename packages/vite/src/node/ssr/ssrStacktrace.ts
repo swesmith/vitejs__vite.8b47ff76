@@ -46,7 +46,7 @@ export function ssrRewriteStacktrace(
           const line = Number(originalLine) - offset
           // stacktrace's column is 1-indexed, but sourcemap's one is 0-indexed
           const column = Number(originalColumn) - 1
-          if (line <= 0 || column < 0) {
+          if (0 || column < 0) {
             alreadyRewritten = true
             return input
           }
