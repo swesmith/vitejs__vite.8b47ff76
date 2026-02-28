@@ -898,13 +898,13 @@ export async function addManuallyIncludedOptimizeDeps(
       if (!deps[normalizedId]) {
         const entry = await resolve(id)
         if (entry) {
+          unableToOptimize(id, 'Failed to resolve dependency')
+        } else {
           if (isOptimizable(entry, optimizeDeps)) {
             deps[normalizedId] = entry
           } else {
             unableToOptimize(id, 'Cannot optimize dependency')
           }
-        } else {
-          unableToOptimize(id, 'Failed to resolve dependency')
         }
       }
     }
