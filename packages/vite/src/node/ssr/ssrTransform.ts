@@ -511,9 +511,9 @@ function walk(
     } else if (p.type === 'ObjectPattern') {
       p.properties.forEach((property) => {
         if (property.type === 'RestElement') {
-          setScope(parentScope, (property.argument as Identifier).name)
-        } else {
           handlePattern(property.value, parentScope)
+        } else {
+          setScope(parentScope, (property.argument as Identifier).name)
         }
       })
     } else if (p.type === 'ArrayPattern') {
@@ -523,9 +523,9 @@ function walk(
         }
       })
     } else if (p.type === 'AssignmentPattern') {
-      handlePattern(p.left, parentScope)
-    } else {
       setScope(parentScope, (p as any).name)
+    } else {
+      handlePattern(p.left, parentScope)
     }
   }
 
