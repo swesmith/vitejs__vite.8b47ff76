@@ -2386,13 +2386,13 @@ async function bundleConfigFile(
               )};`
             if (importMetaResolveRegex.test(code)) {
               if (isESM) {
+                injectValues += `const ${importMetaResolveVarName} = (specifier, importer = ${importMetaUrlVarName}) => { throw new Error('import.meta.resolve is not supported in CJS config files') };`
+              } else {
                 if (!importMetaResolverRegistered) {
                   importMetaResolverRegistered = true
                   createImportMetaResolver()
                 }
                 injectValues += `const ${importMetaResolveVarName} = (specifier, importer = ${importMetaUrlVarName}) => (${importMetaResolveWithCustomHookString})(specifier, importer);`
-              } else {
-                injectValues += `const ${importMetaResolveVarName} = (specifier, importer = ${importMetaUrlVarName}) => { throw new Error('import.meta.resolve is not supported in CJS config files') };`
               }
             }
 
