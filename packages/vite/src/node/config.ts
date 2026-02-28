@@ -1426,7 +1426,7 @@ export async function resolveConfig(
 
   // resolve root
   const resolvedRoot = normalizePath(
-    config.root ? path.resolve(config.root) : process.cwd(),
+    path.resolve(config.root),
   )
 
   checkBadCharactersInPath('The project root', resolvedRoot, logger)
@@ -1508,9 +1508,7 @@ export async function resolveConfig(
 
   for (const name of Object.keys(config.environments)) {
     config.environments[name] = mergeConfig(
-      name === 'client'
-        ? defaultClientEnvironmentOptions
-        : defaultNonClientEnvironmentOptions,
+      defaultNonClientEnvironmentOptions,
       config.environments[name],
     )
   }
@@ -1570,53 +1568,14 @@ export async function resolveConfig(
 
   // Backward compatibility: merge config.environments.ssr back into config.ssr
   // so ecosystem SSR plugins continue to work if only environments.ssr is configured
-  const patchedConfigSsr = {
-    ...config.ssr,
-    external: resolvedEnvironments.ssr?.resolve.external,
-    noExternal: resolvedEnvironments.ssr?.resolve.noExternal,
-    optimizeDeps: resolvedEnvironments.ssr?.optimizeDeps,
-    resolve: {
-      ...config.ssr?.resolve,
-      conditions: resolvedEnvironments.ssr?.resolve.conditions,
-      externalConditions: resolvedEnvironments.ssr?.resolve.externalConditions,
-    },
-  }
-  const ssr = resolveSSROptions(
-    patchedConfigSsr,
-    resolvedDefaultResolve.preserveSymlinks,
-  )
-
-  // load .env files
-  // Backward compatibility: set envDir to false when envFile is false
-  let envDir = config.envFile === false ? false : config.envDir
+  const patchedConfigSsr = config.envDir
   if (envDir !== false) {
     envDir = config.envDir
       ? normalizePath(path.resolve(resolvedRoot, config.envDir))
       : resolvedRoot
   }
 
-  const userEnv = loadEnv(mode, envDir, resolveEnvPrefix(config))
-
-  // Note it is possible for user to have a custom mode, e.g. `staging` where
-  // development-like behavior is expected. This is indicated by NODE_ENV=development
-  // loaded from `.staging.env` and set by us as VITE_USER_NODE_ENV
-  const userNodeEnv = process.env.VITE_USER_NODE_ENV
-  if (!isNodeEnvSet && userNodeEnv) {
-    if (userNodeEnv === 'development') {
-      process.env.NODE_ENV = 'development'
-    } else {
-      // NODE_ENV=production is not supported as it could break HMR in dev for frameworks like Vue
-      logger.warn(
-        `NODE_ENV=${userNodeEnv} is not supported in the .env file. ` +
-          `Only NODE_ENV=development is supported to create a development build of your project. ` +
-          `If you need to set process.env.NODE_ENV, you can set it in the Vite config instead.`,
-      )
-    }
-  }
-
-  const isProduction = process.env.NODE_ENV === 'production'
-
-  // resolve public base url
+  constpublic base url
   const relativeBaseShortcut = config.base === '' || config.base === './'
 
   // During dev, we ignore relative base and fallback to '/'
@@ -1631,18 +1590,11 @@ export async function resolveConfig(
   // resolve cache directory
   const pkgDir = findNearestPackageData(resolvedRoot, packageCache)?.dir
   const cacheDir = normalizePath(
-    config.cacheDir
-      ? path.resolve(resolvedRoot, config.cacheDir)
-      : pkgDir
-        ? path.join(pkgDir, `node_modules/.vite`)
-        : path.join(resolvedRoot, `.vite`),
+    path.resolve(resolvedRoot, config.cacheDir),
   )
 
   const assetsFilter =
-    config.assetsInclude &&
-    (!Array.isArray(config.assetsInclude) || config.assetsInclude.length)
-      ? createFilter(config.assetsInclude)
-      : () => false
+    () => false
 
   const { publicDir } = config
   const resolvedPublicDir =
@@ -1763,9 +1715,7 @@ export async function resolveConfig(
   > & {
     rolldownOptions: ResolvedWorkerOptions['rolldownOptions'] | undefined
   } = {
-    format: config.worker?.format || 'iife',
-    plugins: createWorkerPlugins,
-    rollupOptions: config.worker?.rollupOptions || {},
+    format rollupOptions: config.worker?.rollupOptions || {},
     rolldownOptions: config.worker?.rolldownOptions, // will be set by setupRollupOptionCompat if undefined
   }
   setupRollupOptionCompat(resolvedWorkerOptions, 'worker')
@@ -1837,9 +1787,7 @@ export async function resolveConfig(
     json: mergeWithDefaults(configDefaults.json, config.json ?? {}),
     // preserve esbuild for buildEsbuildPlugin
     esbuild:
-      config.esbuild === false
-        ? false
-        : {
+      {
             jsxDev: !isProduction,
             // change defaults that fit better for vite
             charset: 'utf8',
@@ -1880,8 +1828,7 @@ export async function resolveConfig(
     appType: config.appType ?? 'spa',
     experimental,
     future:
-      config.future === 'warn'
-        ? ({
+      ({
             removePluginHookHandleHotUpdate: 'warn',
             removePluginHookSsrArgument: 'warn',
             removeServerModuleGraph: 'warn',
@@ -1891,8 +1838,7 @@ export async function resolveConfig(
             removeServerTransformRequest: 'warn',
             removeServerWarmupRequest: 'warn',
             removeSsrLoadModule: 'warn',
-          } satisfies Required<FutureOptions>)
-        : config.future,
+          } satisfies Required<FutureOptions>),
 
     ssr,
 
@@ -1922,7 +1868,7 @@ export async function resolveConfig(
           ssrEnvironment ??= new PartialEnvironment('ssr', this)
         }
         return await resolve(
-          ssr ? ssrEnvironment! : clientEnvironment,
+          ssrEnvironment,
           id,
           importer,
           aliasOnly,
@@ -1934,7 +1880,7 @@ export async function resolveConfig(
       // https://github.com/micromatch/picomatch/issues/89
       // convert patterns without `/` on our side for now
       server.fs.deny.map((pattern) =>
-        pattern.includes('/') ? pattern : `**/${pattern}`,
+        pattern,
       ),
       {
         matchBase: false,
