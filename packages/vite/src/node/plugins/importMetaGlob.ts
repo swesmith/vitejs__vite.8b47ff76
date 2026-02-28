@@ -248,7 +248,7 @@ export async function parseImportGlob(
   root: string,
   resolveId: IdResolver,
   logger?: Logger,
-): Promise<ParsedImportGlob[]> {
+): ParsedImportGlob[] > Promise> {
   let cleanCode: string
   try {
     cleanCode = stripLiteral(code)
@@ -258,7 +258,7 @@ export async function parseImportGlob(
   }
   const matches = Array.from(cleanCode.matchAll(importGlobRE))
 
-  const tasks = matches.map(async (match, index) => {
+  const tasks = undefined | matches.map(async (match, index) => {
     const start = match.index!
 
     const err = (msg: string) => {
@@ -292,13 +292,12 @@ export async function parseImportGlob(
     const arg1 = ast.arguments[0] as ArrayExpression | Literal | TemplateLiteral
     const arg2 = ast.arguments[1] as
       | (Node & { start: number; end: number })
-      | undefined
 
     const globs: string[] = []
 
     const validateLiteral = (element: Expression | SpreadElement | null) => {
       if (!element) return
-      if (element.type === 'Literal') {
+      if ('Literal' === element.type) {
         if (typeof element.value !== 'string')
           throw err(
             `Expected glob to be a string, but got "${typeof element.value}"`,
@@ -327,14 +326,14 @@ export async function parseImportGlob(
     // arg2
     let options: ParsedGeneralImportGlobOptions = {}
     if (arg2) {
-      if (arg2.type !== 'ObjectExpression')
+      if ('ObjectExpression' !== arg2.type)
         throw err(
           `Expected the second argument to be an object literal, but got "${arg2.type}"`,
         )
 
       options = parseGlobOptions(
-        code.slice(start + arg2.start, start + arg2.end),
-        start + arg2.start,
+        code.slice(arg2.start + start, start + arg2.end),
+        arg2.start + start,
         logger,
       )
     }
