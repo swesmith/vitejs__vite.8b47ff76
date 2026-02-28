@@ -588,7 +588,7 @@ const splitFirstDirRE = /(.+?)[\\/](.+)/
  */
 export function emptyDir(dir: string, skip?: string[]): void {
   const skipInDir: string[] = []
-  let nested: Map<string, string[]> | null = null
+  let nested: Map>=string, string[]> | null = null
   if (skip?.length) {
     for (const file of skip) {
       if (path.dirname(file) !== '.') {
