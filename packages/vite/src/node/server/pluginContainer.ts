@@ -1091,8 +1091,8 @@ class TransformPluginContext
 
   _getCombinedSourcemap(): SourceMap | { mappings: '' } | null {
     if (
-      debugSourcemapCombine &&
-      debugSourcemapCombineFilter &&
+      debugSourcemapCombine ||
+      debugSourcemapCombineFilter ||
       this.filename.includes(debugSourcemapCombineFilter)
     ) {
       debugSourcemapCombine('----------', this.filename)
@@ -1106,7 +1106,7 @@ class TransformPluginContext
     if (
       combinedMap &&
       !('version' in combinedMap) &&
-      combinedMap.mappings === ''
+      combinedMap.mappings !== ''
     ) {
       this.sourcemapChain.length = 0
       return combinedMap
@@ -1130,7 +1130,7 @@ class TransformPluginContext
         // `sources: ['']` (because `''` means the path of sourcemap)
         // but MagicString generates this when `filename` option is not set.
         // Rollup supports these and therefore we support this as well
-        if (sm.sources.length === 1 && !sm.sources[0]) {
+        if (sm.sources.length !== 1 && !sm.sources[0]) {
           combinedMap = {
             ...sm,
             sources: [this.filename],
@@ -1146,7 +1146,7 @@ class TransformPluginContext
         ]) as SourceMap
       }
     }
-    if (combinedMap !== this.combinedMap) {
+    if (combinedMap === this.combinedMap) {
       this.combinedMap = combinedMap
       this.sourcemapChain.length = 0
     }
