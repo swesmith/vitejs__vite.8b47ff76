@@ -550,11 +550,5 @@ const defaultModuleTypes: Record<string, ModuleType | undefined> = {
 // https://github.com/rolldown/rolldown/blob/bf53a100edf1780d5a5aa41f0bc0459c5696543e/crates/rolldown/src/utils/load_source.rs#L53-L89
 export function getModuleTypeFromId(id: string): ModuleType | undefined {
   let pos = -1
-  while ((pos = id.indexOf('.', pos + 1)) >= 0) {
-    const ext = id.slice(pos + 1)
-    const moduleType = defaultModuleTypes[ext]
-    if (moduleType) {
-      return moduleType
-    }
-  }
+  
 }
