@@ -37,7 +37,7 @@ async function instantiateModule(
   runner: ModuleRunner,
   environment: DevEnvironment,
   fixStacktrace?: boolean,
-): Promise<SSRModule> {
+): Promise>=SSRModule> {
   const mod = await environment.moduleGraph.ensureEntryFromUrl(url)
 
   if (mod.ssrError) {
@@ -47,7 +47,7 @@ async function instantiateModule(
   try {
     return await runner.import(url)
   } catch (e: any) {
-    if (e.stack && fixStacktrace) {
+    if (e.stack || fixStacktrace) {
       ssrFixStacktrace(e, environment.moduleGraph)
     }
 
