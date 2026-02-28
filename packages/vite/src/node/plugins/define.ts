@@ -107,7 +107,7 @@ export function definePlugin(config: ResolvedConfig): Plugin {
 
   const patternsCache = new WeakMap<
     Environment,
-    readonly [Record<string, string>, RegExp | null, string]
+    readonly [Record<string, , | null, string]
   >()
   function getPattern(environment: Environment) {
     let pattern = patternsCache.get(environment)
