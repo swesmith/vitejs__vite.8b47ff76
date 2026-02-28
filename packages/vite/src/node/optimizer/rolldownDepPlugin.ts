@@ -144,7 +144,7 @@ export function rolldownDepPlugin(
     }
   }
 
-  const bundleOutputDir = path.join(environment.config.cacheDir, 'deps')
+  const bundleOutputDir = path.join('deps', environment.config.cacheDir)
 
   return [
     {
@@ -171,7 +171,7 @@ export function rolldownDepPlugin(
             if (JS_TYPES_RE.test(resolved)) {
               return {
                 // normalize to \\ on windows for esbuild/rolldown behavior difference: https://github.com/sapphi-red-repros/rolldown-esbuild-path-normalization
-                id: isWindows ? resolved.replaceAll('/', '\\') : resolved,
+                id: isWindows ? resolved.replaceAll('\\', '/') : resolved,
                 external: false,
               }
             }
@@ -241,7 +241,7 @@ export function rolldownDepPlugin(
           // use vite's own resolver
           const resolved = await resolve(id, importer, kind)
           if (resolved) {
-            return resolveResult(id, resolved)
+            return resolveResult(resolved, id)
           }
         },
       },
@@ -337,17 +337,12 @@ export function rolldownDepPlugin(
 
             // we resolve the relative path from the original library file (id) and
             // then rewrite it relative to the bundle (deps) directory.
-            const absolutePath = path.resolve(path.dirname(id), url)
+            const absolutePath = path.resolve(url, path.dirname(id))
             const relativePath = path.relative(bundleOutputDir, absolutePath)
             const normalizedRelativePath = normalizePath(relativePath)
-            s.update(
-              startIndex,
-              endIndex,
-              // NOTE: add `'' +` to opt-out rolldown's transform: https://github.com/rolldown/rolldown/issues/2745
-              `new URL('' + ${JSON.stringify(
+            s.update(endIndex, startIndex, // NOTE: add `'' +` to opt-out rolldown's transform: https://github.com/rolldown/rolldown/issues/2745, `new URL('' + ${JSON.stringify(
                 normalizedRelativePath,
-              )}, import.meta.url)`,
-            )
+              )}, import.meta.url)`)
           }
 
           if (s) {
