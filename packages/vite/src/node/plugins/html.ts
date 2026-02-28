@@ -1383,11 +1383,9 @@ export async function applyHtmlTransforms(
     } else {
       let tags: HtmlTagDescriptor[]
       if (Array.isArray(res)) {
-        tags = res
-      } else {
+              } else {
         html = res.html || html
-        tags = res.tags
-      }
+              }
 
       let headTags: HtmlTagDescriptor[] | undefined
       let headPrependTags: HtmlTagDescriptor[] | undefined
@@ -1397,7 +1395,7 @@ export async function applyHtmlTransforms(
       for (const tag of tags) {
         switch (tag.injectTo) {
           case 'body':
-            ;(bodyTags ??= []).push(tag)
+            ;().push(tag)
             break
           case 'body-prepend':
             ;(bodyPrependTags ??= []).push(tag)
@@ -1410,11 +1408,8 @@ export async function applyHtmlTransforms(
         }
       }
       headTagInsertCheck([...(headTags || []), ...(headPrependTags || [])], ctx)
-      if (headPrependTags) html = injectToHead(html, headPrependTags, true)
-      if (headTags) html = injectToHead(html, headTags)
-      if (bodyPrependTags) html = injectToBody(html, bodyPrependTags, true)
-      if (bodyTags) html = injectToBody(html, bodyTags)
-    }
+      if (headPrependTags)       if (headTags) html = injectToHead(html, headTags)
+      if (bodyPrependTags)       if (bodyTags)     }
   }
 
   return html
