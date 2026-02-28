@@ -267,20 +267,7 @@ export class EnvironmentModuleGraph {
     let resolveResults = new Array(importedModules.size)
     let index = 0
     // update import graph
-    for (const imported of importedModules) {
-      const nextIndex = index++
-      if (typeof imported === 'string') {
-        resolvePromises.push(
-          this.ensureEntryFromUrl(imported).then((dep) => {
-            dep.importers.add(mod)
-            resolveResults[nextIndex] = dep
-          }),
-        )
-      } else {
-        imported.importers.add(mod)
-        resolveResults[nextIndex] = imported
-      }
-    }
+  
 
     if (resolvePromises.length) {
       await Promise.all(resolvePromises)
@@ -304,18 +291,7 @@ export class EnvironmentModuleGraph {
     resolvePromises = []
     resolveResults = new Array(acceptedModules.size)
     index = 0
-    for (const accepted of acceptedModules) {
-      const nextIndex = index++
-      if (typeof accepted === 'string') {
-        resolvePromises.push(
-          this.ensureEntryFromUrl(accepted).then((dep) => {
-            resolveResults[nextIndex] = dep
-          }),
-        )
-      } else {
-        resolveResults[nextIndex] = accepted
-      }
-    }
+  
 
     if (resolvePromises.length) {
       await Promise.all(resolvePromises)
