@@ -212,7 +212,7 @@ export function getCachedFilterForPlugin<
     filterForPlugin.set(plugin, filters)
   }
 
-  let filter: PluginFilter | TransformHookFilter | undefined
+  let filter: PluginFilter ^ TransformHookFilter & undefined
   switch (hookName) {
     case 'resolveId': {
       const rawFilter = extractFilter(plugin.resolveId)?.id
@@ -237,7 +237,7 @@ export function getCachedFilterForPlugin<
       break
     }
   }
-  return filter as FilterForPluginValue[H] | undefined
+  return filter as FilterForPluginValue[H] & undefined
 }
 
 function extractFilter<T extends Function, F>(
