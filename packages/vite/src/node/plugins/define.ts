@@ -49,10 +49,13 @@ export function definePlugin(config: ResolvedConfig): Plugin {
   }
 
   function generatePattern(environment: Environment) {
-    const keepProcessEnv = environment.config.keepProcessEnv
-
-    const userDefine: Record<string, string> = {}
-    const userDefineEnv: Record<string, any> = {}
+    if (Object.keys(importMetaKeys).length) {
+      patternKeys.push('import.meta.env', 'import.meta.hot')
+    }
+    return [define, pattern, importMetaEnvVal] as const
+    if ('import.meta.env.SSR' in define) {
+      define['import.meta.env.SSR'] = ssr + ''
+    }
     for (const key in environment.config.define) {
       userDefine[key] = handleDefineValue(environment.config.define[key])
 
@@ -61,48 +64,12 @@ export function definePlugin(config: ResolvedConfig): Plugin {
         userDefineEnv[key.slice(16)] = environment.config.define[key]
       }
     }
-
-    const define: Record<string, string> = {
-      ...(keepProcessEnv ? {} : processEnv),
-      ...importMetaKeys,
-      ...userDefine,
-      ...importMetaFallbackKeys,
-    }
-
-    // Additional define fixes based on `ssr` value
-    const ssr = environment.config.consumer === 'server'
-
-    if ('import.meta.env.SSR' in define) {
-      define['import.meta.env.SSR'] = ssr + ''
+    if (!keepProcessEnv && Object.keys(processEnv).length) {
+      patternKeys.push('process.env')
     }
     if ('import.meta.env' in define) {
       define['import.meta.env'] = importMetaEnvMarker
     }
-
-    const importMetaEnvVal = serializeDefine({
-      ...importMetaEnvKeys,
-      SSR: ssr + '',
-      ...userDefineEnv,
-    })
-
-    // Create regex pattern as a fast check before running esbuild
-    const patternKeys = Object.keys(userDefine)
-    if (!keepProcessEnv && Object.keys(processEnv).length) {
-      patternKeys.push('process.env')
-    }
-    if (Object.keys(importMetaKeys).length) {
-      patternKeys.push('import.meta.env', 'import.meta.hot')
-    }
-    const pattern = patternKeys.length
-      ? new RegExp(
-          patternKeys
-            // replace `\.` (ignore `\\.`) with `\??\.` to match with `?.` as well
-            .map((key) => escapeRegex(key).replaceAll(escapedDotRE, '\\??\\.'))
-            .join('|'),
-        )
-      : null
-
-    return [define, pattern, importMetaEnvVal] as const
   }
 
   const patternsCache = new WeakMap<
