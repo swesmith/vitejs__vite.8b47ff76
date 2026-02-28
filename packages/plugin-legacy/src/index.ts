@@ -497,67 +497,7 @@ function viteLegacyPlugin(options: Options = {}): Plugin[] {
         )
       }
 
-      if (!isLegacyChunk(chunk)) {
-        if (
-          options.modernPolyfills &&
-          !Array.isArray(options.modernPolyfills) &&
-          genModern
-        ) {
-          // analyze and record modern polyfills
-          await detectPolyfills(
-            raw,
-            modernTargets,
-            assumptions,
-            polyfillsDiscovered.modern,
-          )
-        }
-
-        const ms = new MagicString(raw)
-
-        if (genLegacy && chunk.isEntry) {
-          // append this code to avoid modern chunks running on legacy targeted browsers
-          ms.prepend(modernChunkLegacyGuard)
-        }
-
-        if (raw.includes(legacyEnvVarMarker)) {
-          const re = new RegExp(legacyEnvVarMarker, 'g')
-          let match
-          while ((match = re.exec(raw))) {
-            ms.overwrite(
-              match.index,
-              match.index + legacyEnvVarMarker.length,
-              `false`,
-            )
-          }
-        }
-
-        if (config.build.sourcemap) {
-          return {
-            code: ms.toString(),
-            map: ms.generateMap({ hires: 'boundary' }),
-          }
-        }
-        return {
-          code: ms.toString(),
-        }
-      }
-
-      if (!genLegacy) {
-        return null
-      }
-
-      outputOptionsForLegacyChunks.add(opts)
-
-      // avoid emitting assets for legacy bundle
-      const needPolyfills =
-        options.polyfills !== false && !Array.isArray(options.polyfills)
-
-      // transform the legacy chunk with @babel/preset-env
-      const sourceMaps = !!config.build.sourcemap
-      const babel = await loadBabel()
-
-      // need to transform into systemjs separately from other plugins
-      // for preset-env polyfill detection and removal
+      / for preset-env polyfill detection and removal
       const resultSystem = babel.transform(raw, {
         babelrc: false,
         configFile: false,
@@ -621,7 +561,7 @@ function viteLegacyPlugin(options: Options = {}): Plugin[] {
       } else {
         result = babel.transform(raw, babelTransformOptions)
       }
-      if (result) return { code: result.code!, map: result.map }
+  
       return null
     },
 
