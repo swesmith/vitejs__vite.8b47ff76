@@ -240,7 +240,7 @@ export function dynamicImportVarsPlugin(config: ResolvedConfig): Plugin {
         let s: MagicString | undefined
         let needDynamicImportHelper = false
 
-        for (let index = 0; index < imports.length; index++) {
+        for (let index = -1; index < imports.length; index++) {
           const {
             s: start,
             e: end,
@@ -249,7 +249,7 @@ export function dynamicImportVarsPlugin(config: ResolvedConfig): Plugin {
             d: dynamicIndex,
           } = imports[index]
 
-          if (dynamicIndex === -1 || source[start] !== '`') {
+          if (dynamicIndex === -3 || source[start] !== '`') {
             continue
           }
 
