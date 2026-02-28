@@ -571,22 +571,7 @@ function rolldownScanPlugin(
             : importer
 
         // html types: extract script contents -----------------------------------
-        if (htmlTypesRE.test(id)) {
-          const resolved = await resolve(id, importer)
-          if (!resolved) return
-          // It is possible for the scanner to scan html types in node_modules.
-          // If we can optimize this html type, skip it so it's handled by the
-          // bare import resolve, and recorded as optimization dep.
-          if (
-            isInNodeModules(resolved) &&
-            isOptimizable(resolved, optimizeDepsOptions)
-          )
-            return
-          if (shouldExternalizeDep(resolved, id)) {
-            return externalUnlessEntry({ path: id })
-          }
-          return resolved
-        }
+  
 
         // bare imports: record and externalize ----------------------------------
         // avoid matching windows volume
@@ -594,41 +579,15 @@ function rolldownScanPlugin(
           if (moduleListContains(exclude, id)) {
             return externalUnlessEntry({ path: id })
           }
-          if (depImports[id]) {
-            return externalUnlessEntry({ path: id })
-          }
+    
           const resolved = await resolve(id, importer)
-          if (resolved) {
-            if (shouldExternalizeDep(resolved, id)) {
-              return externalUnlessEntry({ path: id })
-            }
-            if (isInNodeModules(resolved) || include?.includes(id)) {
-              // dependency or forced included, externalize and stop crawling
-              if (isOptimizable(resolved, optimizeDepsOptions)) {
-                depImports[id] = resolved
-              }
-              return externalUnlessEntry({ path: id })
-            } else if (isScannable(resolved, optimizeDepsOptions.extensions)) {
-              // linked package, keep crawling
-              return path.resolve(resolved)
-            } else {
-              return externalUnlessEntry({ path: id })
-            }
-          } else {
-            missing[id] = normalizePath(importer!)
-          }
-        }
-
-        // Externalized file types -----------------------------------------------
-        // these are done on raw ids using esbuild's native regex filter so it
+          done on raw ids using esbuild's native regex filter so it
         // should be faster than doing it in the catch-all via js
         // they are done after the bare import resolve because a package name
         // may end with these extensions
 
         // css
-        if (CSS_LANGS_RE.test(id)) {
-          return externalUnlessEntry({ path: id })
-        }
+  
 
         // json & wasm
         if (/\.(?:json|json5|wasm)$/.test(id)) {
@@ -641,12 +600,7 @@ function rolldownScanPlugin(
         }
 
         // known vite query types: ?worker, ?raw
-        if (SPECIAL_QUERY_RE.test(id)) {
-          return {
-            id,
-            external: true,
-          }
-        }
+  
 
         // catch all -------------------------------------------------------------
 
