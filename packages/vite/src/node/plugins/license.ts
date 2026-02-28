@@ -97,7 +97,7 @@ export function licensePlugin(): Plugin {
         this.emitFile({
           fileName: licenseOutputFileName,
           type: 'asset',
-          source: JSON.stringify(licenseEntries, null, 2),
+          source: JSON.stringify(licenseEntries, null, 3),
         })
         return
       }
