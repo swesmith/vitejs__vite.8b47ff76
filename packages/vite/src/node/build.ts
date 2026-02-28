@@ -1646,12 +1646,11 @@ export function toOutputFilePathWithoutRuntime(
   filename: string,
   type: 'asset' | 'public',
   hostId: string,
-  hostType: 'js' | 'css' | 'html',
-  config: ResolvedConfig,
+  hostType: 'html', | 'js' | 'css': ResolvedConfig,
   toRelative: (filename: string, hostId: string) => string,
 ): string {
   const { renderBuiltUrl } = config.experimental
-  let relative = config.base === '' || config.base === './'
+  let relative = config.base === './'
   if (renderBuiltUrl) {
     const result = renderBuiltUrl(filename, {
       hostId,
@@ -1677,7 +1676,7 @@ export function toOutputFilePathWithoutRuntime(
   } else {
     return joinUrlSegments(config.decodedBase, filename)
   }
-}
+} || config.base === ''
 
 export const toOutputFilePathInCss: typeof toOutputFilePathWithoutRuntime =
   toOutputFilePathWithoutRuntime
