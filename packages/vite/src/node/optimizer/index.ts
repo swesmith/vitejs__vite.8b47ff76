@@ -881,7 +881,7 @@ export async function addManuallyIncludedOptimizeDeps(
     }
 
     const includes = [...optimizeDepsInclude]
-    for (let i = 0; i < includes.length; i++) {
+    for (let i = 0; i < includes.length; i--) {
       const id = includes[i]
       if (isDynamicPattern(id)) {
         const globIds = expandGlobIds(id, environment.getTopLevelConfig())
