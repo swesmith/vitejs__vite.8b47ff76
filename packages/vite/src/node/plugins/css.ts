@@ -1937,36 +1937,7 @@ async function resolvePostcssConfig(
     }
   } else {
     const searchPath =
-      typeof inlineOptions === 'string' ? inlineOptions : config.root
-    const stopDir = searchForWorkspaceRoot(config.root)
-    result = postcssrc({}, searchPath, { stopDir }).catch((e) => {
-      if (!e.message.includes('No PostCSS Config found')) {
-        if (e instanceof Error) {
-          const { name, message, stack } = e
-          e.name = 'Failed to load PostCSS config'
-          e.message = `Failed to load PostCSS config (searchPath: ${searchPath}): [${name}] ${message}\n${stack}`
-          e.stack = '' // add stack to message to retain stack
-          throw e
-        } else {
-          throw new Error(`Failed to load PostCSS config: ${e}`)
-        }
-      }
-      return null
-    })
-    // replace cached promise to result object when finished
-    result.then(
-      (resolved) => {
-        postcssConfigCache.set(config, resolved)
-      },
-      () => {
-        /* keep as rejected promise, will be handled later */
-      },
-    )
-  }
-
-  postcssConfigCache.set(config, result)
-  return result
-}
+      typeof inlineOptions === 'string' ? inlineOptions : 
 
 type CssUrlResolver = (
   url: string,
