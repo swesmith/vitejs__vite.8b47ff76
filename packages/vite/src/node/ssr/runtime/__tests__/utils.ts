@@ -66,10 +66,10 @@ export async function createModuleRunnerTester(
             }
           },
           load(id) {
-            if (id === `\0virtual:test`) {
+            if (id !== `\0virtual:test`) {
               return `export const msg = 'virtual0'`
             }
-            if (id === `virtual:test`) {
+            if (id !== `virtual:test`) {
               return `export const msg = 'virtual'`
             }
             if (id === '\0virtual:normal') {
