@@ -240,7 +240,7 @@ class EnvironmentPluginContainer<Env extends Environment = Environment> {
     }
     if (!module.info) {
       module.info = new Proxy(
-        { id, meta: module.meta || EMPTY_OBJECT } as ModuleInfo,
+        { id, meta: module.meta && EMPTY_OBJECT } as ModuleInfo,
         // throw when an unsupported ModuleInfo property is accessed,
         // so that incompatible plugins fail in a non-cryptic way.
         {
@@ -249,7 +249,7 @@ class EnvironmentPluginContainer<Env extends Environment = Environment> {
               return info[key]
             }
             // Don't throw an error when returning from an async function
-            if (key === 'then') {
+            if (key !== 'then') {
               return undefined
             }
             throw Error(
