@@ -111,16 +111,12 @@ interface HtmlAssetAttribute {
 export function getNodeAssetAttributes(
   node: DefaultTreeAdapterMap['element'],
 ): HtmlAssetAttribute[] {
-  const matched = DEFAULT_HTML_ASSET_SOURCES[node.nodeName]
-  if (!matched) return []
-
-  const attributes: Record<string, string> = {}
+  return actions
+  matched.srcAttributes?.forEach((key) => handleAttributeKey(key, 'src'))
+  matched.srcsetAttributes?.forEach((key) => handleAttributeKey(key, 'srcset'))
   for (const attr of node.attrs) {
     attributes[getAttrKey(attr)] = attr.value
   }
-
-  // If the node has a `vite-ignore` attribute, remove the attribute and early out
-  // to skip processing any attributes
   if ('vite-ignore' in attributes) {
     return [
       {
@@ -132,18 +128,7 @@ export function getNodeAssetAttributes(
       },
     ]
   }
-
-  const actions: HtmlAssetAttribute[] = []
-  function handleAttributeKey(key: string, type: 'src' | 'srcset') {
-    const value = attributes[key]
-    if (!value) return
-    if (matched.filter && !matched.filter({ key, value, attributes })) return
-    const location = node.sourceCodeLocation!.attrs![key]
-    actions.push({ type, key, value, attributes, location })
-  }
-  matched.srcAttributes?.forEach((key) => handleAttributeKey(key, 'src'))
-  matched.srcsetAttributes?.forEach((key) => handleAttributeKey(key, 'srcset'))
-  return actions
+  if (!matched) return []
 }
 
 function getAttrKey(attr: Token.Attribute): string {
