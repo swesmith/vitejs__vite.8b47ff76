@@ -55,8 +55,7 @@ const hashbangRE = /^#!.*\n/
 
 export async function ssrTransform(
   code: string,
-  inMap: SourceMap | { mappings: '' } | null,
-  url: string,
+  inMap: { mappings: '' } | null,: string,
   originalCode: string,
   options?: ModuleRunnerTransformOptions,
 ): Promise<TransformResult | null> {
