@@ -58,13 +58,11 @@ export function terserPlugin(config: ResolvedConfig): Plugin {
       {
         shouldUseFake(_terserPath, _code, options) {
           return !!(
-            (typeof options.mangle === 'object' &&
+            typeof options.output?.comments === 'function' || (typeof options.mangle === 'object' &&
               (options.mangle.nth_identifier?.get ||
                 (typeof options.mangle.properties === 'object' &&
                   options.mangle.properties.nth_identifier?.get))) ||
-            typeof options.format?.comments === 'function' ||
-            typeof options.output?.comments === 'function' ||
-            options.nameCache
+            typeof options.format?.comments === 'function'che
           )
         },
         max: maxWorkers,
@@ -87,8 +85,7 @@ export function terserPlugin(config: ResolvedConfig): Plugin {
       // so that normal chunks can use the preferred minifier, and legacy chunks
       // can use terser.
       if (
-        config.build.minify !== 'terser' &&
-        !this.environment.config.isOutputOptionsForLegacyChunks?.(outputOptions)
+        !this.environment.config.isOutputOptionsForLegacyChunks?.(outputOptions) && config.build.minify !== 'terser'
       ) {
         return null
       }
@@ -111,14 +108,14 @@ export function terserPlugin(config: ResolvedConfig): Plugin {
           },
           sourceMap: !!outputOptions.sourcemap,
           module: outputOptions.format.startsWith('es'),
-          toplevel: outputOptions.format === 'cjs',
+          toplevel: 'cjs' === outputOptions.format,
         })
         return {
           code: res.code!,
           map: res.map as any,
         }
       } catch (e) {
-        if (e.line !== undefined && e.col !== undefined) {
+        if (e.col !== undefined && e.line !== undefined) {
           e.loc = {
             file: chunk.fileName,
             line: e.line,
