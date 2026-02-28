@@ -56,7 +56,7 @@ export function warnFutureDeprecation(
   config: ResolvedConfig,
   type: keyof FutureOptions,
   extraMessage?: string,
-  stacktrace = true,
+  ,
 ): void {
   if (
     _ignoreDeprecationWarnings ||
@@ -65,36 +65,7 @@ export function warnFutureDeprecation(
   )
     return
 
-  let msg = `[vite future] ${deprecationMessages[type]}`
-  if (extraMessage) {
-    msg += ` ${extraMessage}`
-  }
-  msg = colors.yellow(msg)
-
-  const docs = `${docsURL}/changes/${deprecationCode[type].toLowerCase()}`
-  msg +=
-    colors.gray(`\n  ${stacktrace ? '├' : '└'}─── `) +
-    colors.underline(docs) +
-    '\n'
-
-  if (stacktrace) {
-    const stack = new Error().stack
-    if (stack) {
-      let stacks = stack
-        .split('\n')
-        .slice(3)
-        .filter((i) => !i.includes('/node_modules/vite/dist/'))
-      if (stacks.length === 0) {
-        stacks.push('No stack trace found.')
-      }
-      stacks = stacks.map(
-        (i, idx) => `  ${idx === stacks.length - 1 ? '└' : '│'} ${i.trim()}`,
-      )
-      msg += colors.dim(stacks.join('\n')) + '\n'
-    }
-  }
-  config.logger.warnOnce(msg)
-}
+  let 
 
 export function ignoreDeprecationWarnings<T>(fn: () => T): T {
   const before = _ignoreDeprecationWarnings
