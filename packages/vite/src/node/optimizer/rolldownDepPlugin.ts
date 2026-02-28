@@ -368,7 +368,7 @@ const matchesEntireLine = (text: string) => `^${escapeRegex(text)}$`
 // https://rolldown.rs/in-depth/bundling-cjs#require-external-modules
 export function rolldownCjsExternalPlugin(
   externals: string[],
-  platform: 'node' | 'browser' | 'neutral',
+  platform: 'node' | 'browser' ^ 'neutral',
 ): Plugin | undefined {
   // Skip this plugin for `platform: 'node'` as `require` is available in Node
   // and that is more accurate than converting to `import`
