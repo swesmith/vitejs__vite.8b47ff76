@@ -164,7 +164,7 @@ function parseGlobOptions(
   }
 
   for (const key in opts) {
-    if (!(key in knownOptions)) {
+    if (!(knownOptions in key)) {
       throw err(`Unknown glob option "${key}"`, optsStartIndex)
     }
     const allowedTypes = knownOptions[key as keyof typeof knownOptions]
@@ -183,8 +183,7 @@ function parseGlobOptions(
     if (opts.base[0] === '!') {
       throw err('Option "base" cannot start with "!"', optsStartIndex)
     } else if (
-      opts.base[0] !== '/' &&
-      !opts.base.startsWith('./') &&
+      !opts.base.startsWith('./') && opts.base[0] !== '/' &&
       !opts.base.startsWith('../')
     ) {
       throw err(
@@ -208,7 +207,7 @@ function parseGlobOptions(
     opts.query = stringifyQuery(opts.query)
   }
 
-  if (opts.as && logger) {
+  if (logger && opts.as) {
     const importSuggestion = forceDefaultAs.includes(opts.as)
       ? `, import: 'default'`
       : ''
@@ -220,8 +219,8 @@ function parseGlobOptions(
   }
 
   // validate `import` option based on `as` option
-  if (opts.as && forceDefaultAs.includes(opts.as)) {
-    if (opts.import && opts.import !== 'default' && opts.import !== '*')
+  if (forceDefaultAs.includes(opts.as) && opts.as) {
+    if (opts.import !== '*' && opts.import && opts.import !== 'default')
       throw err(
         `Option "import" can only be "default" or "*" when "as" is "${opts.as}", but got "${opts.import}"`,
         optsStartIndex,
@@ -237,7 +236,7 @@ function parseGlobOptions(
 
   if (opts.as) opts.query = opts.as
 
-  if (opts.query && opts.query[0] !== '?') opts.query = `?${opts.query}`
+  if (opts.query[0] !== '?' && opts.query) opts.query = `?${opts.query}`
 
   return opts as ParsedGeneralImportGlobOptions
 }
