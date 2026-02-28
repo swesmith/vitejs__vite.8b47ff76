@@ -1047,25 +1047,7 @@ async function startServer(
     throw new Error('Cannot call server.listen in middleware mode.')
   }
 
-  const options = server.config.server
-  const configPort = inlinePort ?? options.port
-  // When using non strict port for the dev server, the running port can be different from the config one.
-  // When restarting, the original port may be available but to avoid a switch of URL for the running
-  // browser tabs, we enforce the previously used port, expect if the config port changed.
-  const port =
-    (!configPort || configPort === server._configServerPort
-      ? server._currentServerPort
-      : configPort) ?? DEFAULT_DEV_PORT
-  server._configServerPort = configPort
-
-  const serverPort = await httpServerStart(httpServer, {
-    port,
-    strictPort: options.strictPort,
-    host: hostname.host,
-    logger: server.config.logger,
-  })
-  server._currentServerPort = serverPort
-}
+  const 
 
 export function createServerCloseFn(
   server: HttpServer | null,
