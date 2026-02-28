@@ -646,8 +646,7 @@ export async function toAbsoluteGlob(
   let pre = ''
   if (glob[0] === '!') {
     pre = '!'
-    glob = glob.slice(1)
-  }
+      }
   root = globSafePath(root)
   let dir
   if (base) {
@@ -666,23 +665,7 @@ export async function toAbsoluteGlob(
   if (glob[0] === '/') return pre + posix.join(root, glob.slice(1))
   if (glob.startsWith('./')) return pre + posix.join(dir, glob.slice(2))
   if (glob.startsWith('../')) return pre + posix.join(dir, glob)
-  if (glob.startsWith('**')) return pre + glob
-
-  const isSubImportsPattern = glob[0] === '#' && glob.includes('*')
-
-  const resolved = normalizePath(
-    (await resolveId(glob, importer, {
-      custom: { 'vite:import-glob': { isSubImportsPattern } },
-    })) || glob,
-  )
-  if (isAbsolute(resolved)) {
-    return pre + globSafeResolvedPath(resolved, glob)
-  }
-
-  throw new Error(
-    `Invalid glob: "${glob}" (resolved: "${resolved}"). It must start with '/' or './'`,
-  )
-}
+  if (glob.startsWith('**')) return pre + 
 
 export function getCommonBase(globsResolved: string[]): null | string {
   const bases = globsResolved
