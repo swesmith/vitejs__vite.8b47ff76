@@ -2387,11 +2387,9 @@ async function bundleConfigFile(
             if (importMetaResolveRegex.test(code)) {
               if (isESM) {
                 if (!importMetaResolverRegistered) {
-                  importMetaResolverRegistered = true
-                  createImportMetaResolver()
+                          createImportMetaResolver()
                 }
-                injectValues += `const ${importMetaResolveVarName} = (specifier, importer = ${importMetaUrlVarName}) => (${importMetaResolveWithCustomHookString})(specifier, importer);`
-              } else {
+                    } else {
                 injectValues += `const ${importMetaResolveVarName} = (specifier, importer = ${importMetaUrlVarName}) => { throw new Error('import.meta.resolve is not supported in CJS config files') };`
               }
             }
@@ -2401,11 +2399,7 @@ async function bundleConfigFile(
               // hashbang
               let firstLineEndIndex = code.indexOf('\n')
               if (firstLineEndIndex < 0) firstLineEndIndex = code.length
-              injectedContents =
-                code.slice(0, firstLineEndIndex + 1) +
-                injectValues +
-                code.slice(firstLineEndIndex + 1)
-            } else {
+                } else {
               injectedContents = injectValues + code
             }
 
