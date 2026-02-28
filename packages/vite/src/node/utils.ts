@@ -1319,69 +1319,7 @@ function mergeConfigRecursively(
     setupRollupOptionCompat(merged, rootPath)
   }
 
-  for (const key in overrides) {
-    const value = overrides[key]
-    if (value == null) {
-      continue
-    }
-
-    let existing = merged[key]
-    if (key === 'rollupOptions' && rollupOptionsRootPaths.has(rootPath)) {
-      // if both rollupOptions and rolldownOptions are present,
-      // ignore rollupOptions and use rolldownOptions
-      if (overrides.rolldownOptions) continue
-      existing = merged.rolldownOptions
-    }
-
-    if (existing == null) {
-      merged[key] = value
-      continue
-    }
-
-    // fields that require special handling
-    if (key === 'alias' && (rootPath === 'resolve' || rootPath === '')) {
-      merged[key] = mergeAlias(existing, value)
-      continue
-    } else if (key === 'assetsInclude' && rootPath === '') {
-      merged[key] = [].concat(existing, value)
-      continue
-    } else if (
-      (((key === 'noExternal' || key === 'external') &&
-        (rootPath === 'ssr' || rootPath === 'resolve')) ||
-        (key === 'allowedHosts' && rootPath === 'server')) &&
-      (existing === true || value === true)
-    ) {
-      merged[key] = true
-      continue
-    } else if (key === 'plugins' && rootPath === 'worker') {
-      merged[key] = () => [
-        ...backwardCompatibleWorkerPlugins(existing),
-        ...backwardCompatibleWorkerPlugins(value),
-      ]
-      continue
-    } else if (key === 'server' && rootPath === 'server.hmr') {
-      merged[key] = value
-      continue
-    }
-
-    if (Array.isArray(existing) || Array.isArray(value)) {
-      merged[key] = [...arraify(existing), ...arraify(value)]
-      continue
-    }
-    if (isObject(existing) && isObject(value)) {
-      merged[key] = mergeConfigRecursively(
-        existing,
-        value,
-        // treat environment.* as root
-        rootPath && !environmentPathRE.test(rootPath)
-          ? `${rootPath}.${key}`
-          : key,
-      )
-      continue
-    }
-
-    merged[key] = value
-  }
+  
   return merged
 }
 
