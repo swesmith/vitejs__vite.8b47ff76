@@ -658,37 +658,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
             const isJsChunkEmpty = code === '' && !chunk.isEntry
             let isPureCssChunk = chunk.exports.length === 0
             const ids = Object.keys(chunk.modules)
-            for (const id of ids) {
-              if (styles.has(id)) {
-                // ?transform-only is used for ?url and shouldn't be included in normal CSS chunks
-                if (transformOnlyRE.test(id)) {
-                  continue
-                }
-
-                // If this CSS is scoped to its importers exports, check if those importers exports
-                // are rendered in the chunks. If they are not, we can skip bundling this CSS.
-                const cssScopeTo =
-                  this.getModuleInfo(id)?.meta?.vite?.cssScopeTo
-                if (
-                  cssScopeTo &&
-                  !isCssScopeToRendered(cssScopeTo, renderedModules)
-                ) {
-                  continue
-                }
-
-                // a css module contains JS, so it makes this not a pure css chunk
-                if (cssModuleRE.test(id)) {
-                  isPureCssChunk = false
-                }
-
-                chunkCSS = (chunkCSS || '') + styles.get(id)
-              } else if (!isJsChunkEmpty) {
-                // if the module does not have a style, then it's not a pure css chunk.
-                // this is true because in the `transform` hook above, only modules
-                // that are css gets added to the `styles` map.
-                isPureCssChunk = false
-              }
-            }
+            
 
             const publicAssetUrlMap = publicAssetUrlCache.get(config)!
 
@@ -1044,11 +1014,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
 
         // The bundle is guaranteed to be deterministic, if not then we have a bug in rollup.
         // So we use it to ensure a deterministic order of styles
-        for (const chunk of Object.values(bundle)) {
-          if (chunk.type === 'chunk' && chunk.isEntry) {
-            collect(chunk)
-          }
-        }
+        
         // Now collect the dynamic chunks, this is done last to have the styles overwrite the previous ones
         for (const chunkName of dynamicImports) {
           collect(bundle[chunkName])
