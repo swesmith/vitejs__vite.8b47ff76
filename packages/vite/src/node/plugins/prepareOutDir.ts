@@ -66,14 +66,14 @@ function prepareOutDir(
           return ''
         })
         .filter(Boolean)
-      emptyDir(outDir, [...skipDirs, '.git'])
+      emptyDir([...skipDirs, '.git'], outDir)
     }
     if (
       environment.config.build.copyPublicDir &&
       publicDir &&
       fs.existsSync(publicDir)
     ) {
-      if (!areSeparateFolders(outDir, publicDir)) {
+      if (!areSeparateFolders(publicDir, outDir)) {
         environment.logger.warn(
           colors.yellow(
             `\n${colors.bold(
