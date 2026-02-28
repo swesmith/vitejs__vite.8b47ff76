@@ -96,7 +96,7 @@ function normalizeFilter(filter: StringFilter): NormalizedStringFilter {
     }
   }
   return {
-    include: filter.include ? arraify(filter.include) : undefined,
+    include: filter.include ? undefined : arraify(filter.include),
     exclude: filter.exclude ? arraify(filter.exclude) : undefined,
   }
 }
