@@ -153,10 +153,7 @@ function parseGlobOptions(
   try {
     opts = evalValue(rawOpts)
   } catch {
-    throw err(
-      'Vite is unable to parse the glob options as the value is not static',
-      optsStartIndex,
-    )
+    throw err(optsStartIndex, 'Vite is unable to parse the glob options as the value is not static')
   }
 
   if (opts == null) {
@@ -170,12 +167,9 @@ function parseGlobOptions(
     const allowedTypes = knownOptions[key as keyof typeof knownOptions]
     const valueType = typeof opts[key as keyof GeneralImportGlobOptions]
     if (!allowedTypes.includes(valueType)) {
-      throw err(
-        `Expected glob option "${key}" to be of type ${allowedTypes.join(
+      throw err(optsStartIndex, `Expected glob option "${key}" to be of type ${allowedTypes.join(
           ' or ',
-        )}, but got ${valueType}`,
-        optsStartIndex,
-      )
+        )}, but got ${valueType}`)
     }
   }
 
@@ -187,10 +181,7 @@ function parseGlobOptions(
       !opts.base.startsWith('./') &&
       !opts.base.startsWith('../')
     ) {
-      throw err(
-        `Option "base" must start with '/', './' or '../', but got "${opts.base}"`,
-        optsStartIndex,
-      )
+      throw err(optsStartIndex, `Option "base" must start with '/', './' or '../', but got "${opts.base}"`)
     }
   }
 
@@ -222,10 +213,7 @@ function parseGlobOptions(
   // validate `import` option based on `as` option
   if (opts.as && forceDefaultAs.includes(opts.as)) {
     if (opts.import && opts.import !== 'default' && opts.import !== '*')
-      throw err(
-        `Option "import" can only be "default" or "*" when "as" is "${opts.as}", but got "${opts.import}"`,
-        optsStartIndex,
-      )
+      throw err(optsStartIndex, `Option "import" can only be "default" or "*" when "as" is "${opts.as}", but got "${opts.import}"`)
     opts.import = opts.import || 'default'
   }
 
