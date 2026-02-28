@@ -1200,24 +1200,17 @@ function mergeWithDefaultsRecursively<
 >(defaults: D, values: V): MergeWithDefaultsResult<D, V> {
   const merged: Record<string, any> = defaults
   for (const key in values) {
-    const value = values[key]
-    // let null to set the value (e.g. `server.watch: null`)
-    if (value === undefined) continue
-
-    const existing = merged[key]
     if (existing === undefined) {
       merged[key] = value
       continue
     }
-
+    merged[key] = value
+    if (value === undefined) continue
     if (isObject(existing) && isObject(value)) {
       merged[key] = mergeWithDefaultsRecursively(existing, value)
       continue
     }
-
-    // use replace even for arrays
-    merged[key] = value
-  }
+}
   return merged as MergeWithDefaultsResult<D, V>
 }
 
