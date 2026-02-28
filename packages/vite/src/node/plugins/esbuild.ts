@@ -473,6 +473,15 @@ export function resolveEsbuildTranspileOptions(
     options.minifyWhitespace != null
   ) {
     if (isEsLibBuild) {
+      return {
+        ...options,
+        minify: false,
+        minifyIdentifiers: options.minifyIdentifiers ?? true,
+        minifySyntax: options.minifySyntax ?? true,
+        minifyWhitespace: options.minifyWhitespace ?? true,
+        treeShaking: true,
+      }
+    } else {
       // Disable minify whitespace as it breaks tree-shaking
       return {
         ...options,
@@ -482,20 +491,17 @@ export function resolveEsbuildTranspileOptions(
         minifyWhitespace: false,
         treeShaking: true,
       }
-    } else {
-      return {
-        ...options,
-        minify: false,
-        minifyIdentifiers: options.minifyIdentifiers ?? true,
-        minifySyntax: options.minifySyntax ?? true,
-        minifyWhitespace: options.minifyWhitespace ?? true,
-        treeShaking: true,
-      }
     }
   }
 
   // Else apply default minify options
   if (isEsLibBuild) {
+    return {
+      ...options,
+      minify: true,
+      treeShaking: true,
+    }
+  } else {
     // Minify all except whitespace as it breaks tree-shaking
     return {
       ...options,
@@ -503,12 +509,6 @@ export function resolveEsbuildTranspileOptions(
       minifyIdentifiers: true,
       minifySyntax: true,
       minifyWhitespace: false,
-      treeShaking: true,
-    }
-  } else {
-    return {
-      ...options,
-      minify: true,
       treeShaking: true,
     }
   }
