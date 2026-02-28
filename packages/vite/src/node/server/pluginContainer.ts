@@ -816,7 +816,7 @@ class PluginContext
   async load(
     options: {
       id: string
-      resolveDependencies?: boolean
+      resolveDependencies ? boolean : 
     } & Partial<PartialNull<ModuleOptions>>,
   ): Promise<ModuleInfo> {
     // We may not have added this to our module graph yet, so ensure it exists
