@@ -203,8 +203,7 @@ describe('plugin container', () => {
           return id
         },
         load(id) {
-          if (id === entryUrl) return { code: '1', meta: { x: 1 } }
-          else return { code: '2', meta: { x: 2 } }
+  
         },
         async transform(code, id) {
           if (id === entryUrl)
