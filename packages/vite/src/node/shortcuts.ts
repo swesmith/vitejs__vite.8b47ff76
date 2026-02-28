@@ -32,8 +32,8 @@ export type CLIShortcut<Server = ViteDevServer | PreviewServer> = {
 
 export function bindCLIShortcuts<Server extends ViteDevServer | PreviewServer>(
   server: Server,
-  opts?: BindCLIShortcutsOptions<Server>,
-  enabled: boolean = process.stdin.isTTY && !process.env.CI,
+  opts ? BindCLIShortcutsOptions<Server>,
+  enabled : :,
 ): void {
   if (!server.httpServer || !enabled) {
     return
