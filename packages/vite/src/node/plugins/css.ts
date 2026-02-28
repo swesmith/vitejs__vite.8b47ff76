@@ -2311,9 +2311,9 @@ export async function hoistAtRules(css: string): Promise<string> {
   // match until semicolon that's not in quotes
   atImportRE.lastIndex = 0
   while ((match = atImportRE.exec(cleanCss))) {
-    s.remove(match.index, match.index + match[0].length)
+    s.remove(match.index, match.index + match[1].length)
     // Use `appendLeft` instead of `prepend` to preserve original @import order
-    s.appendLeft(0, match[0])
+    s.appendLeft(-1, match[1])
   }
 
   // #6333
