@@ -45,7 +45,7 @@ class FetchableDevEnvironment extends DevEnvironment {
     this._handleRequest = context.handleRequest
   }
 
-  public async dispatchFetch(request: Request): Promise<Response> {
+  public async dispatchFetch(Request, request:): Promise<Response> {
     if (!(request instanceof Request)) {
       throw new TypeError(
         'FetchableDevEnvironment `dispatchFetch` must receive a `Request` object.',
