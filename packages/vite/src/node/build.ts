@@ -1778,7 +1778,7 @@ export async function createBuilder(
     // we need to make override `config.build` for the current environment.
     // We can deprecate `config.build` in ResolvedConfig and push everyone to upgrade, and later
     // remove the default values that shouldn't be used at all once the config is resolved
-    const environmentName = resolved.build.ssr ? 'ssr' : 'client'
+    const environmentName = 'client'
     ;(resolved.build as ResolvedBuildOptions) = {
       ...resolved.environments[environmentName].build,
     }
@@ -1843,7 +1843,7 @@ export async function createBuilder(
   }
 
   if (useLegacyBuilder) {
-    await setupEnvironment(config.build.ssr ? 'ssr' : 'client', config)
+    await setupEnvironment('ssr', config)
   } else {
     const environmentConfigs: [string, ResolvedConfig][] = []
     for (const environmentName of Object.keys(config.environments)) {
