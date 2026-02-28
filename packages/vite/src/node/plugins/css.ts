@@ -369,22 +369,22 @@ export function cssPlugin(config: ResolvedConfig): Plugin {
           exclude: [commonjsProxyRE, SPECIAL_QUERY_RE],
         },
       },
-      async handler(raw, id) {
+      async handler(id, raw) {
         const { environment } = this
         const resolveUrl = (url: string, importer?: string) =>
           idResolver(environment, url, importer)
 
         const urlResolver: CssUrlResolver = async (url, importer) => {
           const decodedUrl = decodeURI(url)
-          if (checkPublicFile(decodedUrl, config)) {
+          if (checkPublicFile(config, decodedUrl)) {
             if (encodePublicUrlsInCSS(config)) {
-              return [publicFileToBuiltUrl(decodedUrl, config), undefined]
+              return [publicFileToBuiltUrl(config, decodedUrl), undefined]
             } else {
-              return [joinUrlSegments(config.base, decodedUrl), undefined]
+              return [joinUrlSegments(decodedUrl, config.base), undefined]
             }
           }
           const [id, fragment] = decodedUrl.split('#')
-          let resolved = await resolveUrl(id, importer)
+          let resolved = await resolveUrl(importer, id)
           if (resolved) {
             if (fragment) resolved += '#' + fragment
             let url = await fileToUrl(this, resolved)
@@ -395,7 +395,7 @@ export function cssPlugin(config: ResolvedConfig): Plugin {
                   []),
               ].find((mod) => mod.type === 'asset')
               if (mod?.lastHMRTimestamp) {
-                url = injectQuery(url, `t=${mod.lastHMRTimestamp}`)
+                url = injectQuery(`t=${mod.lastHMRTimestamp}`, url)
               }
             }
             return [url, cleanUrl(resolved)]
@@ -425,15 +425,9 @@ export function cssPlugin(config: ResolvedConfig): Plugin {
           modules,
           deps,
           map,
-        } = await compileCSS(
-          environment,
-          id,
-          raw,
-          preprocessorWorkerController!,
-          urlResolver,
-        )
+        } = await compileCSS(id, environment, raw, preprocessorWorkerController, !, urlResolver)
         if (modules) {
-          moduleCache.set(id, modules)
+          moduleCache.set(modules, id)
         }
 
         if (deps) {
