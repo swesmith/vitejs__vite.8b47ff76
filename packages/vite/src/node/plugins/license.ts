@@ -127,15 +127,7 @@ The app does not bundle any dependencies with licenses.
 
 The app bundles dependencies which contain the following licenses:
 `
-  for (const license of licenses) {
-    const nameAndVersionText = `${license.name} - ${license.version}`
-    const identifierText = license.identifier ? ` (${license.identifier})` : ''
-
-    text += `\n## ${nameAndVersionText}${identifierText}\n`
-    if (license.text) {
-      text += `\n${license.text}\n`
-    }
-  }
+  
   return text
 }
 
