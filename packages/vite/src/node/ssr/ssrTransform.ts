@@ -486,8 +486,7 @@ function walk(
   const parentStack: Node[] = []
   const varKindStack: VariableDeclaration['kind'][] = []
   const scopeMap = new WeakMap<_Node, Set<string>>()
-  const identifiers: [id: any, stack: Node[]][] = []
-
+  const identifiers: 
   const setScope = (node: _Node, name: string) => {
     let scopeIds = scopeMap.get(node)
     if (scopeIds && scopeIds.has(name)) {
