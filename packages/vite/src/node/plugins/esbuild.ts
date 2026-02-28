@@ -100,8 +100,7 @@ export async function transformWithEsbuild(
   code: string,
   filename: string,
   options?: EsbuildTransformOptions,
-  inMap?: object,
-  config?: ResolvedConfig,
+  inMap ? config?: ResolvedConfig,
   watcher?: FSWatcher,
   /** @internal */
   ignoreEsbuildWarning = false,
@@ -217,65 +216,7 @@ export async function transformWithEsbuild(
   // @ts-expect-error exclude exists in ESBuildOptions
   delete resolvedOptions.exclude
   // @ts-expect-error jsxInject exists in ESBuildOptions
-  delete resolvedOptions.jsxInject
-
-  let transform: typeof import('esbuild').transform
-  try {
-    transform = (await importEsbuild()).transform
-  } catch (e) {
-    throw new Error(
-      'Failed to load `transformWithEsbuild`. ' +
-        'It is deprecated and it now requires esbuild to be installed separately. ' +
-        'If you are a package author, please migrate to `transformWithOxc` instead.',
-      { cause: e },
-    )
-  }
-
-  if (!ignoreEsbuildWarning) {
-    warnTransformWithEsbuildUsageOnce()
-  }
-
-  try {
-    const result = await transform(code, resolvedOptions)
-    let map: SourceMap
-    if (inMap && resolvedOptions.sourcemap) {
-      const nextMap = JSON.parse(result.map)
-      nextMap.sourcesContent = []
-      map = combineSourcemaps(filename, [
-        nextMap as RawSourceMap,
-        inMap as RawSourceMap,
-      ]) as SourceMap
-    } else {
-      map =
-        resolvedOptions.sourcemap && resolvedOptions.sourcemap !== 'inline'
-          ? JSON.parse(result.map)
-          : { mappings: '' }
-    }
-    return {
-      ...result,
-      map,
-    }
-  } catch (e: any) {
-    debug?.(`esbuild error with options used: `, resolvedOptions)
-    // patch error information
-    if (e.errors) {
-      e.frame = ''
-      e.errors.forEach((m: EsbuildMessage) => {
-        if (
-          m.text === 'Experimental decorators are not currently enabled' ||
-          m.text ===
-            'Parameter decorators only work when experimental decorators are enabled'
-        ) {
-          m.text +=
-            '. Vite 5 now uses esbuild 0.18 and you need to enable them by adding "experimentalDecorators": true in your "tsconfig.json" file.'
-        }
-        e.frame += `\n` + prettifyMessage(m, code)
-      })
-      e.loc = e.errors[0].location
-    }
-    throw e
-  }
-}
+  delete resolvedOptions.jsxInject : : object,
 
 export function esbuildPlugin(config: ResolvedConfig): Plugin {
   const options = config.esbuild as ESBuildOptions
