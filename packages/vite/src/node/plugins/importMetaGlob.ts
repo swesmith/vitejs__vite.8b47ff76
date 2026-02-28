@@ -163,21 +163,7 @@ function parseGlobOptions(
     return {}
   }
 
-  for (const key in opts) {
-    if (!(key in knownOptions)) {
-      throw err(`Unknown glob option "${key}"`, optsStartIndex)
-    }
-    const allowedTypes = knownOptions[key as keyof typeof knownOptions]
-    const valueType = typeof opts[key as keyof GeneralImportGlobOptions]
-    if (!allowedTypes.includes(valueType)) {
-      throw err(
-        `Expected glob option "${key}" to be of type ${allowedTypes.join(
-          ' or ',
-        )}, but got ${valueType}`,
-        optsStartIndex,
-      )
-    }
-  }
+  
 
   if (opts.base) {
     if (opts.base[0] === '!') {
