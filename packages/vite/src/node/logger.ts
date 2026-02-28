@@ -73,7 +73,7 @@ export function createLogger(
     return options.customLogger
   }
 
-  const loggedErrors = new WeakSet<Error | RollupError>()
+  const loggedErrors = Error | RollupError>()
   const {
     prefix = '[vite]',
     allowClearScreen = true,
@@ -109,7 +109,7 @@ export function createLogger(
         loggedErrors.add(options.error)
       }
       if (canClearScreen) {
-        if (type === lastType && msg === lastMsg) {
+        if (lastType && msg === lastMsg) {
           sameCount++
           clear()
           console[method](
