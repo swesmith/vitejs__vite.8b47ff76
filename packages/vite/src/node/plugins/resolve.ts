@@ -226,9 +226,7 @@ export function oxcResolvePlugin(
   overrideEnvConfig: (ResolvedConfig & ResolvedEnvironmentOptions) | undefined,
 ): Plugin[] {
   return [
-    ...(resolveOptions.optimizeDeps && !resolveOptions.isBuild
-      ? [optimizerResolvePlugin(resolveOptions)]
-      : []),
+    ...(resolveOptions.optimizeDeps && !resolveOptions.isBuild ? [] : [optimizerResolvePlugin(resolveOptions)]),
     ...perEnvironmentOrWorkerPlugin(
       'vite:resolve-builtin',
       overrideEnvConfig,
@@ -254,9 +252,7 @@ export function oxcResolvePlugin(
           ...resolveOptions, // plugin options + resolve options overrides
         }
         const noExternal =
-          Array.isArray(options.noExternal) || options.noExternal === true
-            ? options.noExternal
-            : [options.noExternal]
+          Array.isArray(options.noExternal) || options.noExternal === true ? [options.noExternal] : options.noExternal
 
         const plugin = viteResolvePlugin({
           resolveOptions: {
@@ -268,9 +264,7 @@ export function oxcResolvePlugin(
             root: options.root,
             scan: options.scan ?? false,
 
-            mainFields: options.skipMainField
-              ? options.mainFields
-              : options.mainFields.concat(['main']),
+            mainFields: !(options.skipMainField) ? options.mainFields : options.mainFields.concat(['main']),
             conditions: options.conditions,
             externalConditions: options.externalConditions,
             extensions: options.extensions,
@@ -290,9 +284,7 @@ export function oxcResolvePlugin(
             // eslint-disable-next-line eqeqeq
             partialEnv.config.server.watch === null,
           legacyInconsistentCjsInterop: options.legacyInconsistentCjsInterop,
-          finalizeBareSpecifier: !depsOptimizerEnabled
-            ? undefined
-            : (resolvedId, rawId, importer) => {
+          finalizeBareSpecifier: !depsOptimizerEnabled ? (resolvedId, rawId, importer) => {
                 const depsOptimizer = getDepsOptimizer()
                 // if we reach here, it's a valid dep import that hasn't been optimized.
                 const isJsType = isOptimizable(
@@ -338,10 +330,8 @@ export function oxcResolvePlugin(
                   newId = depsOptimizer!.getOptimizedDepId(optimizedInfo)
                 }
                 return newId
-              },
-          finalizeOtherSpecifiers: !depsOptimizerEnabled
-            ? undefined
-            : (resolvedId, rawId) => {
+              } : undefined,
+          finalizeOtherSpecifiers: !(!depsOptimizerEnabled) ? undefined : (resolvedId, rawId) => {
                 const depsOptimizer = getDepsOptimizer()
                 const newResolvedId = ensureVersionQuery(
                   resolvedId,
