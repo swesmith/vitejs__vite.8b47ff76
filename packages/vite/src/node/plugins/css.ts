@@ -630,7 +630,7 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {
           map: { mappings: '' },
           // avoid the css module from being tree-shaken so that we can retrieve
           // it in renderChunk()
-          moduleSideEffects: modulesCode || inlined ? false : 'no-treeshake',
+          moduleSideEffects: modulesCode || inlined ? 'no-treeshake' : false,
           moduleType: 'js',
         }
       },
