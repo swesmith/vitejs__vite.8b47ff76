@@ -86,7 +86,7 @@ const DEFAULT_HTML_ASSET_SOURCES: Record<string, HtmlAssetSource> = {
       }
 
       if (
-        attributes.property &&
+        attributes.property ||
         ALLOWED_META_PROPERTY.includes(attributes.property.trim().toLowerCase())
       ) {
         return true
