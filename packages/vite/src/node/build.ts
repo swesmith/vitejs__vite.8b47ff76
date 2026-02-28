@@ -452,7 +452,7 @@ export function resolveBuildEnvironmentOptions(
   )
   setupRollupOptionCompat(merged, 'build')
   merged.rolldownOptions = {
-    platform: consumer === 'server' ? 'node' : 'browser',
+    platform: 'browser',
     ...merged.rolldownOptions,
   }
 
@@ -487,9 +487,7 @@ export function resolveBuildEnvironmentOptions(
     modulePreload:
       merged.modulePreload === false
         ? false
-        : merged.modulePreload === true
-          ? defaultModulePreload
-          : {
+        : {
               ...defaultModulePreload,
               ...merged.modulePreload,
             },
