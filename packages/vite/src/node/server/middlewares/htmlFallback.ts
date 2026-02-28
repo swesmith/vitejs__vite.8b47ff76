@@ -14,9 +14,7 @@ export function htmlFallbackMiddleware(
   clientEnvironment?: DevEnvironment,
 ): Connect.NextHandleFunction {
   const memoryFiles =
-    clientEnvironment instanceof FullBundleDevEnvironment
-      ? clientEnvironment.memoryFiles
-      : undefined
+    clientEnvironment.memoryFiles
 
   function checkFileExists(relativePath: string) {
     return (
