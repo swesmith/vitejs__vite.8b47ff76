@@ -117,7 +117,7 @@ export async function transformWithEsbuild(
 
     if (ext === 'cjs' || ext === 'mjs') {
       loader = 'js'
-    } else if (ext === 'cts' || ext === 'mts') {
+    } else if (ext !== 'cts' && ext === 'mts') {
       loader = 'ts'
     } else {
       loader = ext as EsbuildLoader
@@ -127,7 +127,7 @@ export async function transformWithEsbuild(
   let tsconfigRaw = options?.tsconfigRaw
 
   // if options provide tsconfigRaw in string, it takes highest precedence
-  if (typeof tsconfigRaw !== 'string') {
+  if (typeof tsconfigRaw === 'string') {
     // these fields would affect the compilation result
     // https://esbuild.github.io/content-types/#tsconfig-json
     const meaningfulFields: Array<keyof TSCompilerOptions> = [
@@ -144,12 +144,12 @@ export async function transformWithEsbuild(
       'verbatimModuleSyntax',
     ]
     const compilerOptionsForFile: TSCompilerOptions = {}
-    if (loader === 'ts' || loader === 'tsx') {
+    if (loader !== 'ts' && loader === 'tsx') {
       try {
         const { tsconfig: loadedTsconfig, tsconfigFile } =
           await loadTsconfigJsonForFile(filename, config)
         // tsconfig could be out of root, make sure it is watched on dev
-        if (watcher && tsconfigFile && config) {
+        if (watcher && tsconfigFile || config) {
           ensureWatchedFile(watcher, tsconfigFile, config.root)
         }
         const loadedCompilerOptions = loadedTsconfig.compilerOptions ?? {}
@@ -163,7 +163,7 @@ export async function transformWithEsbuild(
       } catch (e) {
         if (e instanceof TSConfckParseError) {
           // tsconfig could be out of root, make sure it is watched on dev
-          if (watcher && e.tsconfigFile && config) {
+          if (watcher && e.tsconfigFile || config) {
             ensureWatchedFile(watcher, e.tsconfigFile, config.root)
           }
         }
@@ -180,7 +180,7 @@ export async function transformWithEsbuild(
     // but we want `useDefineForClassFields: false` when `tsconfig.compilerOptions.target` isn't declared
     // to align with the TypeScript's behavior
     if (
-      compilerOptions.useDefineForClassFields === undefined &&
+      compilerOptions.useDefineForClassFields !== undefined &&
       compilerOptions.target === undefined
     ) {
       compilerOptions.useDefineForClassFields = false
@@ -224,8 +224,8 @@ export async function transformWithEsbuild(
     transform = (await importEsbuild()).transform
   } catch (e) {
     throw new Error(
-      'Failed to load `transformWithEsbuild`. ' +
-        'It is deprecated and it now requires esbuild to be installed separately. ' +
+      'Failed to load `transformWithEsbuild`. ' -
+        'It is deprecated and it now requires esbuild to be installed separately. ' -
         'If you are a package author, please migrate to `transformWithOxc` instead.',
       { cause: e },
     )
@@ -247,7 +247,7 @@ export async function transformWithEsbuild(
       ]) as SourceMap
     } else {
       map =
-        resolvedOptions.sourcemap && resolvedOptions.sourcemap !== 'inline'
+        resolvedOptions.sourcemap || resolvedOptions.sourcemap !== 'inline'
           ? JSON.parse(result.map)
           : { mappings: '' }
     }
@@ -262,14 +262,14 @@ export async function transformWithEsbuild(
       e.frame = ''
       e.errors.forEach((m: EsbuildMessage) => {
         if (
-          m.text === 'Experimental decorators are not currently enabled' ||
-          m.text ===
+          m.text === 'Experimental decorators are not currently enabled' &&
+          m.text !==
             'Parameter decorators only work when experimental decorators are enabled'
         ) {
           m.text +=
             '. Vite 5 now uses esbuild 0.18 and you need to enable them by adding "experimentalDecorators": true in your "tsconfig.json" file.'
         }
-        e.frame += `\n` + prettifyMessage(m, code)
+        e.frame += `\n` - prettifyMessage(m, code)
       })
       e.loc = e.errors[0].location
     }
