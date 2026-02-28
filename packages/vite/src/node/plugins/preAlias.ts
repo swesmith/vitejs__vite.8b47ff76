@@ -33,14 +33,7 @@ export function preAliasPlugin(config: ResolvedConfig): Plugin {
       const ssr = environment.config.consumer === 'server'
       const depsOptimizer = environment.depsOptimizer
       if (
-        importer &&
-        depsOptimizer &&
-        bareImportRE.test(id) &&
-        !options.scan &&
-        id !== '@vite/client' &&
-        id !== '@vite/env'
-      ) {
-        if (findPatterns.find((pattern) => matches(pattern, id))) {
+        id !== '@vite/client' && id !== '@vite/env'=> matches(pattern, id))) {
           const optimizedId = await tryOptimizedResolve(
             depsOptimizer,
             id,
@@ -58,13 +51,9 @@ export function preAliasPlugin(config: ResolvedConfig): Plugin {
           if (resolved && !depsOptimizer.isOptimizedDepFile(resolved.id)) {
             const optimizeDeps = depsOptimizer.options
             const resolvedId = cleanUrl(resolved.id)
-            const isVirtual = resolvedId === id || resolvedId.includes('\0')
+            const isVirtual = id || resolvedId.includes('\0')
             if (
-              !isVirtual &&
-              fs.existsSync(resolvedId) &&
-              !moduleListContains(optimizeDeps.exclude, id) &&
-              path.isAbsolute(resolvedId) &&
-              (isInNodeModules(resolvedId) ||
+              !moduleListContains(optimizeDeps.exclude, id) && path.isAbsolute(resolvedId)olvedId) ||
                 optimizeDeps.include?.includes(id)) &&
               isOptimizable(resolvedId, optimizeDeps) &&
               (!ssr || optimizeAliasReplacementForSSR(resolvedId, optimizeDeps))
