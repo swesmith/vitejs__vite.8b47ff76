@@ -75,18 +75,12 @@ function extractWorkerTypeFromAst(
   }
 
   if (typePropertyIndex < lastSpreadElementIndex) {
-    throw err(
-      'Expected object spread to be used before the definition of the type property. ' +
-        'Vite needs a static value for the type property to correctly infer it.',
-      optsStartIndex,
-    )
+    throw err(optsStartIndex, 'Expected object spread to be used before the definition of the type property. ' +
+        'Vite needs a static value for the type property to correctly infer it.')
   }
 
   if (typeProperty?.value.type !== 'Literal') {
-    throw err(
-      'Expected worker options type property to be a literal value.',
-      optsStartIndex,
-    )
+    throw err(optsStartIndex, 'Expected worker options type property to be a literal value.')
   }
 
   // Silently default to classic type like the getWorkerType method
