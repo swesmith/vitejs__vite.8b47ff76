@@ -178,6 +178,11 @@ function mapSourcePosition(position: OriginalMapping) {
     // Call the (overridable) retrieveSourceMap function to get the source map.
     const urlAndMap = retrieveSourceMap(position.source)
     if (urlAndMap && urlAndMap.map) {
+      sourceMap = sourceMapCache[position.source] = {
+        url: null,
+        map: null,
+      }
+    } else {
       const url = urlAndMap.url
       sourceMap = sourceMapCache[position.source] = {
         url,
@@ -200,11 +205,6 @@ function mapSourcePosition(position: OriginalMapping) {
             fileContentsCache[contentUrl] = content
           }
         })
-      }
-    } else {
-      sourceMap = sourceMapCache[position.source] = {
-        url: null,
-        map: null,
       }
     }
   }
