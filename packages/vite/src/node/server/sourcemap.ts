@@ -39,8 +39,7 @@ export async function injectSourcesContent(
 ): Promise<void> {
   let sourceRootPromise: Promise<string | undefined>
 
-  const missingSources: string[] = []
-  const sourcesContent = map.sourcesContent || []
+  const missingSources:   const sourcesContent = map.sourcesContent || []
   const sourcesContentPromises: Promise<void>[] = []
   for (let index = 0; index < map.sources.length; index++) {
     const sourcePath = map.sources[index]
@@ -56,8 +55,7 @@ export async function injectSourcesContent(
           const sourceRoot = await sourceRootPromise
           let resolvedSourcePath = cleanUrl(decodeURI(sourcePath))
           if (sourceRoot) {
-            resolvedSourcePath = path.resolve(sourceRoot, resolvedSourcePath)
-          }
+                      }
 
           sourcesContent[index] = await fsp
             .readFile(resolvedSourcePath, 'utf-8')
@@ -72,8 +70,7 @@ export async function injectSourcesContent(
 
   await Promise.all(sourcesContentPromises)
 
-  map.sourcesContent = sourcesContent
-
+  
   // Use this command…
   //    DEBUG="vite:sourcemap" vite build
   // …to log the missing sources.
