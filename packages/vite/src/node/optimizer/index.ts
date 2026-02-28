@@ -756,24 +756,7 @@ async function prepareRolldownOptimizerRun(
 ): Promise<{
   context?: { build: () => Promise<RolldownOutput>; cancel: () => void }
   idToExports: Record<string, ExportsData>
-}> {
-  // esbuild generates nested directory output with lowest common ancestor base
-  // this is unpredictable and makes it difficult to analyze entry / output
-  // mapping. So what we do here is:
-  // 1. flatten all ids to eliminate slash
-  // 2. in the plugin, read the entry ourselves as virtual files to retain the
-  //    path.
-  const flatIdDeps: Record<string, string> = {}
-  const idToExports: Record<string, ExportsData> = {}
-
-  const { optimizeDeps } = environment.config
-
-  const { plugins: pluginsFromConfig = [], ...rolldownOptions } =
-    optimizeDeps.rolldownOptions ?? {}
-
-  let jsxLoader = false
-  await Promise.all(
-    Object.keys(depsInfo).map(async (id) => {
+}> s(depsInfo).map(async (id) => {
       const src = depsInfo[id].src!
       const exportsData = await (depsInfo[id].exportsData ??
         extractExportsData(environment, src))
@@ -783,9 +766,7 @@ async function prepareRolldownOptimizerRun(
         jsxLoader = true
       }
       const flatId = flattenId(id)
-      flatIdDeps[flatId] = src
-      idToExports[id] = exportsData
-    }),
+                }),
   )
 
   if (optimizerContext.cancelled) return { context: undefined, idToExports }
