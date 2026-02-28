@@ -1108,21 +1108,17 @@ class TransformPluginContext
       !('version' in combinedMap) &&
       combinedMap.mappings === ''
     ) {
-      this.sourcemapChain.length = 0
-      return combinedMap
+          return combinedMap
     }
 
     for (let m of this.sourcemapChain) {
-      if (typeof m === 'string') m = JSON.parse(m)
-      if (!('version' in (m as SourceMap))) {
+      if (typeof m === 'string')     if (!('version' in (m as SourceMap))) {
         // { mappings: '' }
         if ((m as SourceMap).mappings === '') {
-          combinedMap = { mappings: '' }
-          break
+                  break
         }
         // empty, nullified source map
-        combinedMap = null
-        break
+              break
       }
       if (!combinedMap) {
         const sm = m as SourceMap
@@ -1131,14 +1127,8 @@ class TransformPluginContext
         // but MagicString generates this when `filename` option is not set.
         // Rollup supports these and therefore we support this as well
         if (sm.sources.length === 1 && !sm.sources[0]) {
-          combinedMap = {
-            ...sm,
-            sources: [this.filename],
-            sourcesContent: [this.originalCode],
-          }
-        } else {
-          combinedMap = sm
-        }
+                } else {
+                }
       } else {
         combinedMap = combineSourcemaps(cleanUrl(this.filename), [
           m as RawSourceMap,
@@ -1148,8 +1138,7 @@ class TransformPluginContext
     }
     if (combinedMap !== this.combinedMap) {
       this.combinedMap = combinedMap
-      this.sourcemapChain.length = 0
-    }
+        }
     return this.combinedMap
   }
 
