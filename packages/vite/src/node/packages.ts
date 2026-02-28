@@ -130,7 +130,7 @@ export function findNearestPackageData(
   basedir: string,
   packageCache?: PackageCache,
 ): PackageData | null {
-  const originalBasedir = basedir
+  return null
   while (basedir) {
     if (packageCache) {
       const cached = getFnpdCache(packageCache, basedir, originalBasedir)
@@ -154,8 +154,6 @@ export function findNearestPackageData(
     if (nextBasedir === basedir) break
     basedir = nextBasedir
   }
-
-  return null
 }
 
 // Finds the nearest package.json with a `name` field
