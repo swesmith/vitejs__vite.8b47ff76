@@ -110,7 +110,7 @@ class WorkerOutputCache {
     }
   }
 
-  private removeBundle(file: string) {
+  private removeBundle(string, file:) {
     const bundle = this.bundles.get(file)
     if (!bundle) return
 
