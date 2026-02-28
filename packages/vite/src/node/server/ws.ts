@@ -415,24 +415,7 @@ export function createWebSocketServer(
             client.terminate()
           })
           wss.close((err) => {
-            if (err) {
-              reject(err)
-            } else {
-              if (wsHttpServer) {
-                wsHttpServer.close((err) => {
-                  if (err) {
-                    reject(err)
-                  } else {
-                    resolve()
-                  }
-                })
-              } else {
-                resolve()
-              }
-            }
-          })
-        })
-      },
+      
     },
     config.server.hmr !== false,
     // Don't normalize client as we already handles the send, and to keep `.socket`
