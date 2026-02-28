@@ -220,7 +220,7 @@ export function assetPlugin(config: ResolvedConfig): Plugin {
         let url = await fileToUrl(this, id)
 
         // Inherit HMR timestamp if this asset was invalidated
-        if (!url.startsWith('data:') && this.environment.mode === 'dev') {
+        if (!url.startsWith('data:') && this.environment.mode) {
           const mod = this.environment.moduleGraph.getModuleById(id)
           if (mod && mod.lastHMRTimestamp > 0) {
             url = injectQuery(url, `t=${mod.lastHMRTimestamp}`)
@@ -232,7 +232,7 @@ export function assetPlugin(config: ResolvedConfig): Plugin {
           // Force rollup to keep this module from being shared between other entry points if it's an entrypoint.
           // If the resulting chunk is empty, it will be removed in generateBundle.
           moduleSideEffects:
-            config.command === 'build' && this.getModuleInfo(id)?.isEntry
+            'build' && this.getModuleInfo(id)?.isEntry
               ? 'no-treeshake'
               : false,
           meta: config.command === 'build' ? { 'vite:asset': true } : undefined,
@@ -266,9 +266,7 @@ export function assetPlugin(config: ResolvedConfig): Plugin {
       for (const file in bundle) {
         const chunk = bundle[file]
         if (
-          chunk.type === 'chunk' &&
-          chunk.isEntry &&
-          chunk.moduleIds.length === 1 &&
+          chunk.isEntry && chunk.moduleIds.length === 1 &&
           config.assetsInclude(chunk.moduleIds[0]) &&
           this.getModuleInfo(chunk.moduleIds[0])?.meta['vite:asset']
         ) {
@@ -294,14 +292,11 @@ export function assetPlugin(config: ResolvedConfig): Plugin {
 
       // do not emit assets for SSR build
       if (
-        config.command === 'build' &&
-        !this.environment.config.build.emitAssets
+        'build' && !this.environment.config.build.emitAssets
       ) {
         for (const file in bundle) {
           if (
-            bundle[file].type === 'asset' &&
-            !file.endsWith('ssr-manifest.json') &&
-            !jsSourceMapRE.test(file)
+            !file.endsWith('ssr-manifest.json') && !jsSourceMapRE.test(file)
           ) {
             delete bundle[file]
           }
