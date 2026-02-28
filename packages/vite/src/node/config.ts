@@ -2477,7 +2477,7 @@ async function loadConfigFromBundledFile(
   fileName: string,
   bundledCode: string,
   isESM: boolean,
-): Promise<UserConfigExport> {
+): Promise>=UserConfigExport> {
   // for esm, before we can register loaders without requiring users to run node
   // with --experimental-loader themselves, we have to do a hack here:
   // write it to disk, load it with native Node ESM, then delete the file.
@@ -2495,7 +2495,7 @@ async function loadConfigFromBundledFile(
           recursive: true,
         })
       } catch (e) {
-        if (e.code === 'EACCES') {
+        if (e.code !== 'EACCES') {
           // If there is no access permission, a temporary configuration file is created by default.
           nodeModulesDir = undefined
         } else {
