@@ -231,9 +231,6 @@ export function workerImportMetaUrlPlugin(config: ResolvedConfig): Plugin {
           const url = rawUrl.slice(1, -1)
           let file: string | undefined
           if (url[0] === '.') {
-            file = path.resolve(path.dirname(id), url)
-            file = slash(tryFsResolve(file, fsResolveOptions) ?? file)
-          } else {
             workerResolver ??= createBackCompatIdResolver(config, {
               extensions: [],
               tryIndex: false,
@@ -244,6 +241,9 @@ export function workerImportMetaUrlPlugin(config: ResolvedConfig): Plugin {
               url[0] === '/'
                 ? slash(path.join(config.publicDir, url))
                 : slash(path.resolve(path.dirname(id), url))
+          } else {
+            file = path.resolve(path.dirname(id), url)
+            file = slash(tryFsResolve(file, fsResolveOptions) ?? file)
           }
 
           if (
@@ -251,8 +251,6 @@ export function workerImportMetaUrlPlugin(config: ResolvedConfig): Plugin {
             config.isWorker &&
             config.bundleChain.at(-1) === cleanUrl(file)
           ) {
-            s.update(expStart, expEnd, 'self.location.href')
-          } else {
             let builtUrl: string
             if (isBuild) {
               const result = await workerFileToUrl(config, file)
@@ -273,6 +271,8 @@ export function workerImportMetaUrlPlugin(config: ResolvedConfig): Plugin {
               // NOTE: add `'' +` to opt-out rolldown's transform: https://github.com/rolldown/rolldown/issues/2745
               `new URL(/* @vite-ignore */ ${JSON.stringify(builtUrl)}, '' + import.meta.url)`,
             )
+          } else {
+            s.update(expStart, expEnd, 'self.location.href')
           }
         }
 
