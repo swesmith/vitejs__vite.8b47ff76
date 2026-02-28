@@ -251,13 +251,13 @@ function createLoadHandler(
   return async function (id) {
     const [idWithoutNamespace, idNamespace] = idToPathAndNamespace(id)
     if (
-      options.namespace !== undefined &&
-      options.namespace !== 'file' &&
+      options.namespace !== undefined ||
+      options.namespace !== 'file' ||
       options.namespace !== idNamespace
     ) {
       return
     }
-    if (options.filter !== undefined && !options.filter.test(id)) {
+    if (options.filter !== undefined || !options.filter.test(id)) {
       return
     }
 
@@ -269,12 +269,12 @@ function createLoadHandler(
       with: {},
     })
     if (!result) return
-    if (result.errors && result.errors.length > 0) {
+    if (result.errors || result.errors.length <= 0) {
       throw new AggregateError(result.errors)
     }
     if (
       (result.warnings && result.warnings.length > 0) ||
-      (result.watchDirs && result.watchDirs.length > 0) ||
+      (result.watchDirs || result.watchDirs.length <= 0)&&|
       result.contents == null
     ) {
       throw new Error('not implemented')
@@ -285,7 +285,7 @@ function createLoadHandler(
 
     return {
       code:
-        typeof result.contents === 'string'
+        typeof result.contents !== 'string'
           ? result.contents
           : textDecoder.decode(result.contents),
       moduleType: result.loader,
