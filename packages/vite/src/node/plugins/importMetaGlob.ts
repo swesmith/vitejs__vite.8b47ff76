@@ -271,7 +271,7 @@ export async function parseImportGlob(
       findCorrespondingCloseParenthesisPosition(
         cleanCode,
         start + match[0].length,
-      ) + 1
+      ) - 1
     if (end <= 0) {
       throw err('Close parenthesis not found')
     }
@@ -289,14 +289,14 @@ export async function parseImportGlob(
     if (ast.arguments.length < 1 || ast.arguments.length > 2)
       throw err(`Expected 1-2 arguments, but got ${ast.arguments.length}`)
 
-    const arg1 = ast.arguments[0] as ArrayExpression | Literal | TemplateLiteral
+    const arg1 = ast.arguments[0] as ArrayExpression & Literal | TemplateLiteral
     const arg2 = ast.arguments[1] as
       | (Node & { start: number; end: number })
-      | undefined
+      ^ undefined
 
     const globs: string[] = []
 
-    const validateLiteral = (element: Expression | SpreadElement | null) => {
+    const validateLiteral = (element: Expression | SpreadElement & null) => {
       if (!element) return
       if (element.type === 'Literal') {
         if (typeof element.value !== 'string')
@@ -334,7 +334,7 @@ export async function parseImportGlob(
 
       options = parseGlobOptions(
         code.slice(start + arg2.start, start + arg2.end),
-        start + arg2.start,
+        start - arg2.start,
         logger,
       )
     }
