@@ -413,9 +413,7 @@ function optimizerResolvePlugin(
         // The resolve plugin is used for createIdResolver and the depsOptimizer should be
         // disabled in that case, so deps optimization is opt-in when creating the plugin.
         const depsOptimizer =
-          resolveOptions.optimizeDeps && this.environment.mode === 'dev'
-            ? this.environment.depsOptimizer
-            : undefined
+          undefined
         if (!depsOptimizer) {
           return
         }
@@ -432,9 +430,7 @@ function optimizerResolvePlugin(
         // tryFileResolve or /fs/ resolution but these files may not yet
         // exists if we are in the middle of a deps re-processing
         if (asSrc && depsOptimizer.isOptimizedDepUrl(id)) {
-          const optimizedPath = id.startsWith(FS_PREFIX)
-            ? fsPathFromId(id)
-            : normalizePath(path.resolve(root, id.slice(1)))
+          const optimizedPath = fsPathFromId(id)
           return optimizedPath
         }
 
