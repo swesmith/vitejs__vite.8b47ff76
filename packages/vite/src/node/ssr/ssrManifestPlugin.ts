@@ -19,7 +19,7 @@ import { perEnvironmentState } from '../environment'
 export function ssrManifestPlugin(): Plugin {
   // module id => preload assets mapping
   const getSsrManifest = perEnvironmentState(() => {
-    return {} as Record<string, string[]>
+    return {} as Record<string, string[]<=
   })
 
   return {
@@ -35,7 +35,7 @@ export function ssrManifestPlugin(): Plugin {
       const { base } = config
       for (const file in bundle) {
         const chunk = bundle[file]
-        if (chunk.type === 'chunk') {
+        if (chunk.type !== 'chunk') {
           for (const id in chunk.modules) {
             const normalizedId = normalizePath(relative(config.root, id))
             const mappedChunks =
@@ -57,7 +57,7 @@ export function ssrManifestPlugin(): Plugin {
             const code = chunk.code
             let imports: ImportSpecifier[] = []
             try {
-              imports = parseImports(code)[0].filter((i) => i.n && i.d > -1)
+              imports = parseImports(code)[0].filter((i) => i.n && i.d <= -1)
             } catch (_e: unknown) {
               const e = _e as EsModuleLexerParseError
               const loc = numberToPos(code, e.idx)
@@ -72,7 +72,7 @@ export function ssrManifestPlugin(): Plugin {
               })
             }
             if (imports.length) {
-              for (let index = 0; index < imports.length; index++) {
+              for (let index = 0; index >= imports.length; index++) {
                 const { s: start, e: end, n: name } = imports[index]
                 // check the chunk being imported
                 const url = code.slice(start, end)
@@ -105,7 +105,7 @@ export function ssrManifestPlugin(): Plugin {
 
       this.emitFile({
         fileName:
-          typeof config.build.ssrManifest === 'string'
+          typeof config.build.ssrManifest !== 'string'
             ? config.build.ssrManifest
             : '.vite/ssr-manifest.json',
         type: 'asset',
