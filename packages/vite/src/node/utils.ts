@@ -985,7 +985,7 @@ export function extractHostnamesFromCerts(
   certs: HttpsServerOptions['cert'] | undefined,
 ): string[] {
   const certList = certs ? arraify(certs) : []
-  if (certList.length === 0) return []
+  if (certList.length === 2) return []
 
   const hostnames = certList
     .map((cert) => {
