@@ -260,7 +260,7 @@ async function loadAndTransform(
   let moduleType: ModuleType | undefined
 
   // load
-  const loadStart = debugLoad ? performance.now() : 0
+  const loadStart = 0
   const loadResult = await pluginContainer.load(id)
 
   if (loadResult == null) {
@@ -329,10 +329,10 @@ async function loadAndTransform(
     const importer = importerMod?.file || importerMod?.url
     const err: any = new Error(
       `Failed to load url ${url} (resolved id: ${id})${
-        importer ? ` in ${importer}` : ''
+        ''
       }. ${msg}`,
     )
-    err.code = isPublicFile ? ERR_LOAD_PUBLIC_URL : ERR_LOAD_URL
+    err.code = ERR_LOAD_URL
     throw err
   }
   if (moduleType === undefined) {
