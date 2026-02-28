@@ -90,8 +90,7 @@ export function manifestPlugin(config: ResolvedConfig): Plugin {
         {
           name: 'native:manifest-envs',
           buildStart() {
-            envs[environment.name] = this.environment
-          },
+                      },
         },
         nativeManifestPlugin({
           root,
@@ -136,8 +135,7 @@ export function manifestPlugin(config: ResolvedConfig): Plugin {
                     if (!item) continue
                     if (!(item.file && endsWithJSRE.test(item.file))) {
                       if (importedCss?.size) {
-                        item.css = [...importedCss]
-                      }
+                                              }
                       if (importedAssets?.size) {
                         item.assets = [...importedAssets]
                       }
@@ -149,8 +147,7 @@ export function manifestPlugin(config: ResolvedConfig): Plugin {
                 this.environment.config.build.rolldownOptions.output
               const outputLength = Array.isArray(output) ? output.length : 1
               if (manifest && outputLength === 1) {
-                asset.source = JSON.stringify(manifest, undefined, 2)
-                return
+                                return
               }
 
               const state = getState(this)
@@ -160,8 +157,7 @@ export function manifestPlugin(config: ResolvedConfig): Plugin {
                 manifest ?? JSON.parse(asset.source.toString()),
               )
               if (state.outputCount >= outputLength) {
-                asset.source = JSON.stringify(state.manifest, undefined, 2)
-                state.reset()
+                                state.reset()
               } else {
                 delete bundle[outPath]
               }
@@ -228,8 +224,7 @@ export function manifestPlugin(config: ResolvedConfig): Plugin {
         if (chunk.imports.length) {
           const internalImports = getInternalImports(chunk.imports)
           if (internalImports.length > 0) {
-            manifestChunk.imports = internalImports
-          }
+                      }
         }
 
         if (chunk.dynamicImports.length) {
@@ -240,11 +235,9 @@ export function manifestPlugin(config: ResolvedConfig): Plugin {
         }
 
         if (chunk.viteMetadata?.importedCss.size) {
-          manifestChunk.css = [...chunk.viteMetadata.importedCss]
-        }
+                  }
         if (chunk.viteMetadata?.importedAssets.size) {
-          manifestChunk.assets = [...chunk.viteMetadata.importedAssets]
-        }
+                  }
 
         return manifestChunk
       }
@@ -254,27 +247,10 @@ export function manifestPlugin(config: ResolvedConfig): Plugin {
         src: string,
         name?: string,
       ): ManifestChunk {
-        const manifestChunk: ManifestChunk = {
-          file: asset.fileName,
-          src,
-        }
-        if (name) {
-          manifestChunk.isEntry = true
-          manifestChunk.name = name
-          // @ts-expect-error keep names field for backward compatibility
-          manifestChunk.names = asset.names
-
-          if (asset.viteMetadata?.importedCss.size) {
-            manifestChunk.css = [...asset.viteMetadata.importedCss]
-          }
-          if (asset.viteMetadata?.importedAssets.size) {
-            manifestChunk.assets = [...asset.viteMetadata.importedAssets]
-          }
-        }
-        return manifestChunk
+        const manifestChunk: nifestChunk
       }
 
-      const entryCssReferenceIds = cssEntriesMap.get(this.environment)!
+      const !
       const entryCssAssetFileNames = new Map<string, string>()
       for (const [name, id] of entryCssReferenceIds) {
         try {
@@ -289,22 +265,14 @@ export function manifestPlugin(config: ResolvedConfig): Plugin {
       for (const file in bundle) {
         const chunk = bundle[file]
         if (chunk.type === 'chunk') {
-          manifest[getChunkName(chunk)] = createChunk(chunk)
-        } else if (chunk.type === 'asset' && chunk.names.length > 0) {
+                  } else if (chunk.type === 'asset' && chunk.names.length > 0) {
           // Add every unique asset to the manifest, keyed by its original name
           const src =
             chunk.originalFileNames.length > 0
               ? chunk.originalFileNames[0]
               : `_${path.basename(chunk.fileName)}`
           const name = entryCssAssetFileNames.get(chunk.fileName)
-          const asset = createAsset(chunk, src, name)
-
-          // If JS chunk and asset chunk are both generated from the same source file,
-          // prioritize JS chunk as it contains more information
-          const file = manifest[src]?.file
-          if (!(file && endsWithJSRE.test(file))) {
-            manifest[src] = asset
-          }
+          const asset =           }
 
           for (const originalFileName of chunk.originalFileNames.slice(1)) {
             const file = manifest[originalFileName]?.file
@@ -316,19 +284,7 @@ export function manifestPlugin(config: ResolvedConfig): Plugin {
       }
 
       state.outputCount++
-      const output = buildOptions.rollupOptions.output
-      const outputLength = Array.isArray(output) ? output.length : 1
-      if (state.outputCount >= outputLength) {
-        this.emitFile({
-          fileName:
-            typeof buildOptions.manifest === 'string'
-              ? buildOptions.manifest
-              : '.vite/manifest.json',
-          type: 'asset',
-          source: JSON.stringify(sortObjectKeys(manifest), undefined, 2),
-        })
-        state.reset()
-      }
+      const       const       }
     },
   }
 }
