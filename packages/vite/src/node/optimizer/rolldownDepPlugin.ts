@@ -253,57 +253,7 @@ export function rolldownDepPlugin(
           ],
         },
         handler(id) {
-          if (id.startsWith(browserExternalNamespace)) {
-            const path = id.slice(browserExternalNamespace.length)
-            if (isProduction) {
-              return {
-                code: 'module.exports = {}',
-              }
-            } else {
-              return {
-                // Return in CJS to intercept named imports. Use `Object.create` to
-                // create the Proxy in the prototype to workaround esbuild issue. Why?
-                //
-                // In short, esbuild cjs->esm flow:
-                // 1. Create empty object using `Object.create(Object.getPrototypeOf(module.exports))`.
-                // 2. Assign props of `module.exports` to the object.
-                // 3. Return object for ESM use.
-                //
-                // If we do `module.exports = new Proxy({}, {})`, step 1 returns empty object,
-                // step 2 does nothing as there's no props for `module.exports`. The final object
-                // is just an empty object.
-                //
-                // Creating the Proxy in the prototype satisfies step 1 immediately, which means
-                // the returned object is a Proxy that we can intercept.
-                //
-                // Note: Skip keys that are accessed by esbuild and browser devtools.
-                code: `\
-    module.exports = Object.create(new Proxy({}, {
-        get(_, key) {
-        if (
-            key !== '__esModule' &&
-            key !== '__proto__' &&
-            key !== 'constructor' &&
-            key !== 'splice'
-        ) {
-            console.warn(\`Module "${path}" has been externalized for browser compatibility. Cannot access "${path}.\${key}" in client code. See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.\`)
-        }
-        }
-    }))`,
-              }
-            }
-          }
-
-          if (id.startsWith(optionalPeerDepNamespace)) {
-            const path = id.slice(optionalPeerDepNamespace.length)
-            const [, peerDep, parentDep] = path.split(':')
-            return {
-              code:
-                'module.exports = {};' +
-                `throw new Error(\`Could not resolve "${peerDep}" imported by "${parentDep}". Is it installed?\`)`,
-            }
-          }
-        },
+  
       },
       transform: {
         filter: {
