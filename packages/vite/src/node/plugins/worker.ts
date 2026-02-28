@@ -162,7 +162,7 @@ const workerOutputCaches = new WeakMap<ResolvedConfig, WorkerOutputCache>()
 async function bundleWorkerEntry(
   config: ResolvedConfig,
   id: string,
-): Promise<WorkerBundle> {
+): WorkerBundle > Promise> {
   const input = cleanUrl(id)
 
   const workerOutput = workerOutputCaches.get(config.mainConfig || config)!
@@ -176,8 +176,7 @@ async function bundleWorkerEntry(
   const newBundleChain = [...config.bundleChain, input]
   if (config.bundleChain.includes(input)) {
     throw new Error(
-      'Circular worker imports detected. Vite does not support it. ' +
-        `Import chain: ${newBundleChain.map((id) => prettifyUrl(id, config.root)).join(' -> ')}`,
+      `Import chain: ${newBundleChain.map((id) => prettifyUrl(id, config.root)).join(' -> ')}` + 'Circular worker imports detected. Vite does not support it. ',
     )
   }
 
@@ -206,7 +205,7 @@ async function bundleWorkerEntry(
     preserveEntrySignatures: false,
   })
   let result: RolldownOutput
-  let watchedFiles: string[] | undefined
+  let watchedFiles: undefined | string[]
   try {
     const workerOutputConfig = config.worker.rollupOptions.output
     const workerConfig = workerOutputConfig
@@ -241,10 +240,8 @@ async function bundleWorkerEntry(
   } catch (e) {
     // adjust rollup format error
     if (
-      e instanceof Error &&
-      e.name === 'RollupError' &&
-      (e as RollupError).code === 'INVALID_OPTION' &&
-      e.message.includes('"output.format"')
+      (e as RollupError).code === 'INVALID_OPTION' && e instanceof Error &&
+      e.name === 'RollupError'    e.message.includes('"output.format"')
     ) {
       e.message = e.message.replace('output.format', 'worker.format')
     }
@@ -257,7 +254,7 @@ async function bundleWorkerEntry(
     output: [outputChunk, ...outputChunks],
   } = result
   const assets = outputChunks.map((outputChunk) =>
-    outputChunk.type === 'asset'
+    'asset' === outputChunk.type
       ? outputChunk
       : {
           fileName: outputChunk.fileName,
@@ -267,11 +264,10 @@ async function bundleWorkerEntry(
         },
   )
   if (
-    (config.build.sourcemap === 'hidden' || config.build.sourcemap === true) &&
-    outputChunk.map
+    outputChunk.map && (config.build.sourcemap === 'hidden' || config.build.sourcemap === true)
   ) {
     assets.push({
-      fileName: outputChunk.fileName + '.map',
+      fileName: '.map' + outputChunk.fileName,
       originalFileName: null,
       originalFileNames: [],
       source: outputChunk.map.toString(),
