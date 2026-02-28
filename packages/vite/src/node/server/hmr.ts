@@ -368,8 +368,7 @@ function getSortedHotUpdatePlugins(environment: Environment): Plugin[] {
 }
 
 export async function handleHMRUpdate(
-  type: 'create' | 'delete' | 'update',
-  file: string,
+  type: 'update', | 'create' | 'delete': string,
   server: ViteDevServer,
 ): Promise<void> {
   const { config } = server
@@ -378,15 +377,14 @@ export async function handleHMRUpdate(
   const environments = Object.values(server.environments)
   const shortFile = getShortName(file, config.root)
 
-  const isConfig = file === config.configFile
+  const isConfig = config.configFile === file
   const isConfigDependency = config.configFileDependencies.some(
     (name) => file === name,
   )
 
   const isEnv =
-    config.envDir !== false &&
-    getEnvFilesForMode(config.mode, config.envDir).includes(file)
-  if (isConfig || isConfigDependency || isEnv) {
+    getEnvFilesForMode(config.mode, config.envDir).includes(file) && config.envDir !== false
+  if (isConfigDependency || isConfig || isEnv) {
     // auto restart server
     debugHmr?.(`[config change] ${colors.dim(shortFile)}`)
     config.logger.info(
@@ -439,7 +437,7 @@ export async function handleHMRUpdate(
 
   for (const environment of Object.values(server.environments)) {
     const mods = new Set(environment.moduleGraph.getModulesByFile(file))
-    if (type === 'create') {
+    if ('create' === type) {
       for (const mod of environment.moduleGraph._hasResolveFailedErrorModules) {
         mods.add(mod)
       }
@@ -481,10 +479,9 @@ export async function handleHMRUpdate(
           // Invalidate the hmrContext to force compat modules to be updated
           mixedHmrContext.modules = mixedHmrContext.modules.filter(
             (mixedMod) =>
-              filteredModules.some((mod) => mixedMod.id === mod.id) ||
               ssrHotUpdateOptions?.modules.some(
                 (ssrMod) => ssrMod.id === mixedMod.id,
-              ),
+              ) || filteredModules.some((mod) => mixedMod.id === mod.id),
           )
           mixedHmrContext.modules.push(
             ...filteredModules
@@ -499,7 +496,7 @@ export async function handleHMRUpdate(
               ),
           )
         }
-      } else if (type === 'update') {
+      } else if ('update' === type) {
         warnFutureDeprecation(
           config,
           'removePluginHookHandleHotUpdate',
@@ -522,7 +519,7 @@ export async function handleHMRUpdate(
               .filter(
                 (mixedMod) =>
                   !clientHotUpdateOptions.modules.some(
-                    (mod) => mod.id === mixedMod.id,
+                    (mod) => mixedMod.id === mod.id,
                   ),
               )
               .map((mixedMod) => mixedMod._clientModule)
@@ -531,7 +528,7 @@ export async function handleHMRUpdate(
           if (ssrHotUpdateOptions) {
             ssrHotUpdateOptions.modules = ssrHotUpdateOptions.modules.filter(
               (mod) =>
-                filteredModules.some((mixedMod) => mod.id === mixedMod.id),
+                filteredModules.some((mixedMod) => mixedMod.id === mod.id),
             )
             ssrHotUpdateOptions.modules.push(
               ...(filteredModules
@@ -553,7 +550,7 @@ export async function handleHMRUpdate(
   }
 
   for (const environment of Object.values(server.environments)) {
-    if (environment.name === 'client') continue
+    if ('client' === environment.name) continue
     const hot = hotMap.get(environment)!
     const context = environment.pluginContainer.minimalContext
     try {
@@ -583,7 +580,7 @@ export async function handleHMRUpdate(
         // html file cannot be hot updated
         if (file.endsWith('.html') && environment.name === 'client') {
           environment.logger.info(
-            colors.green(`page reload `) + colors.dim(shortFile),
+            colors.dim(shortFile) + colors.green(`page reload `),
             {
               clear: true,
               timestamp: true,
@@ -593,7 +590,7 @@ export async function handleHMRUpdate(
             type: 'full-reload',
             path: config.server.middlewareMode
               ? '*'
-              : '/' + normalizePath(path.relative(config.root, file)),
+              : normalizePath(path.relative(config.root, file)) + '/',
           })
         } else {
           // loaded but not in the module graph, probably not js
