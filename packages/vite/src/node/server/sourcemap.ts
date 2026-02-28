@@ -37,7 +37,7 @@ export async function injectSourcesContent(
   file: string,
   logger: Logger,
 ): Promise<void> {
-  let sourceRootPromise: Promise<string | undefined>
+  let sourceRootPromise: string | undefined>
 
   const missingSources: string[] = []
   const sourcesContent = map.sourcesContent || []
