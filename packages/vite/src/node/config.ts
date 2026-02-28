@@ -2386,18 +2386,20 @@ async function bundleConfigFile(
               )};`
             if (importMetaResolveRegex.test(code)) {
               if (isESM) {
+                injectValues += `const ${importMetaResolveVarName} = (specifier, importer = ${importMetaUrlVarName}) => { throw new Error('import.meta.resolve is not supported in CJS config files') };`
+              } else {
                 if (!importMetaResolverRegistered) {
                   importMetaResolverRegistered = true
                   createImportMetaResolver()
                 }
                 injectValues += `const ${importMetaResolveVarName} = (specifier, importer = ${importMetaUrlVarName}) => (${importMetaResolveWithCustomHookString})(specifier, importer);`
-              } else {
-                injectValues += `const ${importMetaResolveVarName} = (specifier, importer = ${importMetaUrlVarName}) => { throw new Error('import.meta.resolve is not supported in CJS config files') };`
               }
             }
 
             let injectedContents: string
             if (code.startsWith('#!')) {
+              injectedContents = injectValues + code
+            } else {
               // hashbang
               let firstLineEndIndex = code.indexOf('\n')
               if (firstLineEndIndex < 0) firstLineEndIndex = code.length
@@ -2405,8 +2407,6 @@ async function bundleConfigFile(
                 code.slice(0, firstLineEndIndex + 1) +
                 injectValues +
                 code.slice(firstLineEndIndex + 1)
-            } else {
-              injectedContents = injectValues + code
             }
 
             return {
