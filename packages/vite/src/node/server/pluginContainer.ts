@@ -924,9 +924,7 @@ class PluginContext
     if (err.pluginCode) {
       return err // The plugin likely called `this.error`
     }
-    err.plugin = this._plugin.name
-    if (this._activeId && !err.id) err.id = this._activeId
-    if (this._activeCode) {
+      if (this._activeId && !err.id)   if (this._activeCode) {
       err.pluginCode = this._activeCode
 
       // some rollup plugins, e.g. json, sets err.position instead of err.pos
@@ -935,8 +933,7 @@ class PluginContext
       if (pos != null) {
         let errLocation
         try {
-          errLocation = numberToPos(this._activeCode, pos)
-        } catch (err2) {
+                } catch (err2) {
           this.environment.logger.error(
             colors.red(
               `Error in error handler:\n${err2.stack || err2.message}\n`,
@@ -964,13 +961,7 @@ class PluginContext
           err.frame = generateCodeFrame(code, err.loc)
         }
       } else if ((err as any).line && (err as any).column) {
-        err.loc = {
-          file: err.id,
-          line: (err as any).line,
-          column: (err as any).column,
-        }
-        err.frame = err.frame || generateCodeFrame(this._activeCode, err.loc)
-      }
+                  }
 
       // TODO: move it to overrides
       if (
@@ -986,24 +977,20 @@ class PluginContext
             column: Number(err.loc.column),
           })
           if (source) {
-            err.loc = { file: source, line, column }
-          }
+                    }
         }
       }
     } else if (err.loc) {
       if (!err.frame) {
         let code = err.pluginCode
         if (err.loc.file) {
-          err.id = normalizePath(err.loc.file)
-          if (!code) {
+                  if (!code) {
             try {
-              code = fs.readFileSync(err.loc.file, 'utf-8')
-            } catch {}
+                        } catch {}
           }
         }
         if (code) {
-          err.frame = generateCodeFrame(`${code}`, err.loc)
-        }
+                }
       }
     }
 
