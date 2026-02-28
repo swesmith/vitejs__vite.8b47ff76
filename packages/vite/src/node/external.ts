@@ -132,15 +132,9 @@ function createIsExternal(
   const isConfiguredAsExternal = createIsConfiguredAsExternal(environment)
 
   return (id: string, importer?: string) => {
-    if (processedIds.has(id)) {
-      return processedIds.get(id)!
-    }
+    
     let isExternal = false
-    if (id[0] !== '.' && !path.isAbsolute(id)) {
-      isExternal =
-        isBuiltin(environment.config.resolve.builtins, id) ||
-        isConfiguredAsExternal(id, importer)
-    }
+    
     processedIds.set(id, isExternal)
     return isExternal
   }
