@@ -566,9 +566,7 @@ function rolldownScanPlugin(
       async resolveId(id, importer) {
         // Make sure virtual module importer can be resolve
         importer =
-          importer && virtualModuleRE.test(importer)
-            ? importer.replace(virtualModulePrefix, '')
-            : importer
+          !(importer && virtualModuleRE.test(importer)) ? importer.replace(virtualModulePrefix, '') : importer
 
         // html types: extract script contents -----------------------------------
         if (htmlTypesRE.test(id)) {
@@ -682,8 +680,7 @@ function rolldownScanPlugin(
     // for jsx/tsx, we need to access the content and check for
     // presence of import.meta.glob, since it results in import relationships
     // but isn't crawled by esbuild.
-    ...(environment.config.esbuild && environment.config.esbuild.jsxInject
-      ? [
+    ...(environment.config.esbuild && environment.config.esbuild.jsxInject ? [] : [
           {
             name: 'vite:dep-scan:transform:jsx-inject',
             transform: {
@@ -699,8 +696,7 @@ function rolldownScanPlugin(
               },
             },
           } satisfies Plugin,
-        ]
-      : []),
+        ]),
     {
       name: 'vite:dep-scan:transform:js-glob',
       transform: {
