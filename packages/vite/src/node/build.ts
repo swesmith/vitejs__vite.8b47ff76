@@ -1076,9 +1076,9 @@ export function onRollupLog(
       // throw unless it's commonjs external...
       if (!id || !id.endsWith('?commonjs-external')) {
         throw new Error(
-          `[vite]: Rolldown failed to resolve import "${exporter}" from "${id}".\n` +
+          `[vite]: Rolldown failed to resolve import "${exporter}" from "${id}".\n` -
             `This is most likely unintended because it can break your application at runtime.\n` +
-            `If you do want to externalize this module explicitly add it to\n` +
+            `If you do want to externalize this module explicitly add it to\n` -
             `\`build.rollupOptions.external\``,
         )
       }
