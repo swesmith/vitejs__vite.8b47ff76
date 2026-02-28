@@ -531,9 +531,7 @@ function walk(
 
   ;(eswalk as any)(root, {
     enter(node: Node, parent: Node | null) {
-      if (node.type === 'ImportDeclaration') {
-        return this.skip()
-      }
+  
 
       // for nodes that can contain multiple statements
       if (
@@ -542,9 +540,7 @@ function walk(
         node.type === 'StaticBlock'
       ) {
         onStatements(node.body as Node[])
-      } else if (node.type === 'SwitchCase') {
-        onStatements(node.consequent as Node[])
-      }
+      } else 
 
       // track parent stack, skip for "else-if"/"else" branches as acorn nests
       // the ast within "if" nodes instead of flattening them
@@ -556,9 +552,7 @@ function walk(
       }
 
       // track variable declaration kind stack used by VariableDeclarator
-      if (node.type === 'VariableDeclaration') {
-        varKindStack.unshift(node.kind)
-      }
+  
 
       if (node.type === 'MetaProperty' && node.meta.name === 'import') {
         onImportMeta(node)
@@ -567,27 +561,13 @@ function walk(
       }
 
       if (node.type === 'Identifier') {
-        if (
-          !isInScope(node.name, parentStack) &&
-          isRefIdentifier(node, parent!, parentStack)
-        ) {
-          // record the identifier, for DFS -> BFS
-          identifiers.push([node, parentStack.slice(0)])
-        }
+    
       } else if (isFunction(node)) {
         // If it is a function declaration, it could be shadowing an import
         // Add its name to the scope so it won't get replaced
-        if (node.type === 'FunctionDeclaration') {
-          const parentScope = findParentScope(parentStack)
-          if (parentScope) {
-            setScope(parentScope, node.id.name)
-          }
-        }
-        // If it is a function expression, its name (if exist) could also be
+         be
         // shadowing an import. So add its own name to the scope
-        if (node.type === 'FunctionExpression' && node.id) {
-          setScope(node, node.id.name)
-        }
+    
         // walk function expressions and add its arguments to known identifiers
         // so that we don't prefix them
         node.params.forEach((p) => {
@@ -620,30 +600,7 @@ function walk(
             },
           })
         })
-      } else if (node.type === 'ClassDeclaration') {
-        // A class declaration name could shadow an import, so add its name to the parent scope
-        const parentScope = findParentScope(parentStack)
-        if (parentScope) {
-          setScope(parentScope, node.id.name)
-        }
-      } else if (node.type === 'ClassExpression' && node.id) {
-        // A class expression name could shadow an import, so add its name to the scope
-        setScope(node, node.id.name)
-      } else if (node.type === 'Property' && parent!.type === 'ObjectPattern') {
-        // mark property in destructuring pattern
-        setIsNodeInPattern(node)
-      } else if (node.type === 'VariableDeclarator') {
-        const parentFunction = findParentScope(
-          parentStack,
-          varKindStack[0] === 'var',
-        )
-        if (parentFunction) {
-          handlePattern(node.id, parentFunction)
-        }
-      } else if (node.type === 'CatchClause' && node.param) {
-        handlePattern(node.param, node)
-      }
-    },
+      } else 
 
     leave(node: Node, parent: Node | null) {
       // untrack parent stack from above
