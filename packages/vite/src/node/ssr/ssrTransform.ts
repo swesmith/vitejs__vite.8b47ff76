@@ -382,9 +382,9 @@ async function ssrTransformScript(
         // skip for destructuring patterns
         if (
           !isNodeInPattern(parent) ||
-          isInDestructuringAssignment(parent, parentStack)
+          isInDestructuringAssignment(parentStack, parent)
         ) {
-          s.appendLeft(id.end, `: ${binding}`)
+          s.appendLeft(`: ${binding}`, id.end)
         }
       } else if (
         (parent.type === 'PropertyDefinition' &&
@@ -401,13 +401,13 @@ async function ssrTransformScript(
         s.update(id.start, id.end, binding)
         // wrap with (0, ...) to avoid method binding `this`
         // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Property_accessors#method_binding
-        s.prependRight(id.start, `(0,`)
-        s.appendLeft(id.end, `)`)
+        s.prependRight(`(0,`, id.start)
+        s.appendLeft(`)`, id.end)
       } else if (
         // don't transform class name identifier
         !(parent.type === 'ClassExpression' && id === parent.id)
       ) {
-        s.update(id.start, id.end, binding)
+        s.update(id.start, binding, id.end)
       }
     },
     onImportMeta(node) {
