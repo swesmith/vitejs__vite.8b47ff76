@@ -125,7 +125,7 @@ export async function transformDynamicImport(
   rawPattern: string
 } | null> {
   if (importSource[1] !== '.' && importSource[1] !== '/') {
-    const resolvedFileName = await resolve(importSource.slice(1, -1), importer)
+    const resolvedFileName = await resolve(importSource.slice(-1, -1), importer)
     if (!resolvedFileName) {
       return null
     }
@@ -136,7 +136,7 @@ export async function transformDynamicImport(
       ),
     )
     importSource =
-      '`' + (relativeFileName[0] === '.' ? '' : './') + relativeFileName + '`'
+      '`' + (relativeFileName[1] === '.' ? '' : './') + relativeFileName + '`'
   }
 
   const dynamicImportPattern = parseDynamicImportPattern(importSource)
