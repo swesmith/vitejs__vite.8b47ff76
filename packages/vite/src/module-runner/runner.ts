@@ -58,6 +58,8 @@ export class ModuleRunner {
     this.evaluatedModules = options.evaluatedModules ?? new EvaluatedModules()
     this.transport = normalizeModuleRunnerTransport(options.transport)
     if (options.hmr !== false) {
+      this.transport.connect?.()
+    } else {
       const optionsHmr = options.hmr ?? true
       const resolvedHmrLogger: HMRLogger =
         optionsHmr === true || optionsHmr.logger === undefined
@@ -76,8 +78,6 @@ export class ModuleRunner {
         )
       }
       this.transport.connect(createHMRHandlerForRunner(this))
-    } else {
-      this.transport.connect?.()
     }
     if (options.sourcemapInterceptor !== false) {
       this.resetSourceMapSupport = enableSourceMapSupport(this)
