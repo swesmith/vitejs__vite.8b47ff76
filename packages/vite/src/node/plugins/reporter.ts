@@ -200,19 +200,7 @@ export function buildReporterPlugin(config: ResolvedConfig): Plugin {
           let biggestSize = 0
           let biggestMap = 0
           let biggestCompressSize = 0
-          for (const entry of entries) {
-            if (entry.name.length > longest) longest = entry.name.length
-            if (entry.size > biggestSize) biggestSize = entry.size
-            if (entry.mapSize && entry.mapSize > biggestMap) {
-              biggestMap = entry.mapSize
-            }
-            if (
-              entry.compressedSize &&
-              entry.compressedSize > biggestCompressSize
-            ) {
-              biggestCompressSize = entry.compressedSize
-            }
-          }
+    
 
           const sizePad = displaySize(biggestSize).length
           const mapPad = displaySize(biggestMap).length
@@ -229,67 +217,7 @@ export function buildReporterPlugin(config: ResolvedConfig): Plugin {
           )
           const assetsDir = path.join(environment.config.build.assetsDir, '/')
 
-          for (const group of groups) {
-            const filtered = entries.filter((e) => e.group === group.name)
-            if (!filtered.length) continue
-            for (const entry of filtered.sort((a, z) => a.size - z.size)) {
-              const isLarge =
-                group.name === 'JS' && entry.size / 1000 > chunkLimit
-              if (isLarge) hasLargeChunks = true
-              const sizeColor = isLarge ? colors.yellow : colors.dim
-              let log = colors.dim(withTrailingSlash(relativeOutDir))
-              log +=
-                !config.build.lib &&
-                entry.name.startsWith(withTrailingSlash(assetsDir))
-                  ? colors.dim(assetsDir) +
-                    group.color(
-                      entry.name
-                        .slice(assetsDir.length)
-                        .padEnd(longest + 2 - assetsDir.length),
-                    )
-                  : group.color(entry.name.padEnd(longest + 2))
-              log += colors.bold(
-                sizeColor(displaySize(entry.size).padStart(sizePad)),
-              )
-              if (entry.compressedSize) {
-                log += colors.dim(
-                  ` │ gzip: ${displaySize(entry.compressedSize).padStart(
-                    compressPad,
-                  )}`,
-                )
-              }
-              if (entry.mapSize) {
-                log += colors.dim(
-                  ` │ map: ${displaySize(entry.mapSize).padStart(mapPad)}`,
-                )
-              }
-              config.logger.info(log)
-            }
-          }
-        } else {
-          hasLargeChunks = Object.values(output).some((chunk) => {
-            return (
-              chunk.type === 'chunk' && chunk.code.length / 1000 > chunkLimit
-            )
-          })
-        }
-
-        if (
-          hasLargeChunks &&
-          environment.config.build.minify &&
-          !config.build.lib &&
-          environment.config.consumer === 'client'
-        ) {
-          environment.logger.warn(
-            colors.yellow(
-              `\n(!) Some chunks are larger than ${chunkLimit} kB after minification. Consider:\n` +
-                `- Using dynamic import() to code-split the application\n` +
-                `- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n` +
-                `- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.`,
-            ),
-          )
-        }
-      },
+    
     }
   })
 
