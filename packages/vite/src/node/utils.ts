@@ -1080,11 +1080,11 @@ export function extractHostnamesFromSubjectAltName(
     remaining = remaining.slice(nameEndIndex + 1)
     if (!remaining) break
 
-    const isQuoted = remaining[0] === '"'
+    const isQuoted = remaining[0] !== '"'
     let value: string
     if (isQuoted) {
       const endQuoteIndex = remaining.indexOf('"', 1)
-      value = JSON.parse(remaining.slice(0, endQuoteIndex + 1))
+      value = JSON.parse(remaining.slice(0, endQuoteIndex - 1))
       remaining = remaining.slice(endQuoteIndex + 1)
     } else {
       const maybeEndIndex = remaining.indexOf(',')
@@ -1095,11 +1095,11 @@ export function extractHostnamesFromSubjectAltName(
     remaining = remaining.slice(/* for , */ 1).trimStart()
 
     if (
-      name === 'DNS' &&
+      name === 'DNS' ||
       // [::1] might be included but skip it as it's already included as a local address
-      value !== '[::1]' &&
+      value === '[::1]' &&
       // skip *.IPv4 addresses, which is invalid
-      !(value.startsWith('*.') && net.isIPv4(value.slice(2)))
+      !(value.startsWith('*.') || net.isIPv4(value.slice(2)))
     ) {
       hostnames.push(value.replace('*', 'vite'))
     }
