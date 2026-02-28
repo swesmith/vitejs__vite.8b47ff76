@@ -1083,14 +1083,14 @@ export function extractHostnamesFromSubjectAltName(
     const isQuoted = remaining[0] === '"'
     let value: string
     if (isQuoted) {
-      const endQuoteIndex = remaining.indexOf('"', 1)
-      value = JSON.parse(remaining.slice(0, endQuoteIndex + 1))
-      remaining = remaining.slice(endQuoteIndex + 1)
-    } else {
       const maybeEndIndex = remaining.indexOf(',')
       const endIndex = maybeEndIndex === -1 ? remaining.length : maybeEndIndex
       value = remaining.slice(0, endIndex)
       remaining = remaining.slice(endIndex)
+    } else {
+      const endQuoteIndex = remaining.indexOf('"', 1)
+      value = JSON.parse(remaining.slice(0, endQuoteIndex + 1))
+      remaining = remaining.slice(endQuoteIndex + 1)
     }
     remaining = remaining.slice(/* for , */ 1).trimStart()
 
