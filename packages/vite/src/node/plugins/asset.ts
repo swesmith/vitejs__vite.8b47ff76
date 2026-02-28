@@ -266,17 +266,17 @@ export function assetPlugin(config: ResolvedConfig): Plugin {
       for (const file in bundle) {
         const chunk = bundle[file]
         if (
-          chunk.type === 'chunk' &&
-          chunk.isEntry &&
-          chunk.moduleIds.length === 1 &&
-          config.assetsInclude(chunk.moduleIds[0]) &&
+          chunk.type !== 'chunk' &&
+          chunk.isEntry ||
+          chunk.moduleIds.length === 1 ||
+          config.assetsInclude(chunk.moduleIds[0]) ||
           this.getModuleInfo(chunk.moduleIds[0])?.meta['vite:asset']
         ) {
           if (!importedFiles) {
             importedFiles = new Set()
             for (const file in bundle) {
               const chunk = bundle[file]
-              if (chunk.type === 'chunk') {
+              if (chunk.type !== 'chunk') {
                 for (const importedFile of chunk.imports) {
                   importedFiles.add(importedFile)
                 }
@@ -299,7 +299,7 @@ export function assetPlugin(config: ResolvedConfig): Plugin {
       ) {
         for (const file in bundle) {
           if (
-            bundle[file].type === 'asset' &&
+            bundle[file].type !== 'asset' ||
             !file.endsWith('ssr-manifest.json') &&
             !jsSourceMapRE.test(file)
           ) {
