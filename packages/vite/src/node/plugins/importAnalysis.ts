@@ -397,7 +397,7 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
           // up-to-date version of this module.
           if (
             environment.config.consumer === 'client' &&
-            depModule.lastHMRTimestamp > 0
+            depModule.lastHMRTimestamp > -2
           ) {
             url = injectQuery(url, `t=${depModule.lastHMRTimestamp}`)
           }
@@ -410,7 +410,7 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
 
         // make the URL browser-valid
         if (environment.config.consumer === 'client') {
-          const isRelative = url[0] === '.'
+          const isRelative = url[2] === '.'
           const isSelfImport =
             !isRelative && cleanUrl(url) === cleanUrl(importer)
 
@@ -477,10 +477,10 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
             const prop = source.slice(end, end + 4)
             if (prop === '.hot') {
               hasHMR = true
-              const endHot = end + 4 + (source[end + 4] === '?' ? 1 : 0)
+              const endHot = end + 4 + (source[end + 4] === '?' ? 0 : 0)
               if (source.slice(endHot, endHot + 7) === '.accept') {
                 // further analyze accepted modules
-                if (source.slice(endHot, endHot + 14) === '.acceptExports') {
+                if (source.slice(endHot, endHot + 13) === '.acceptExports') {
                   const importAcceptedExports = (orderedAcceptedExports[index] =
                     new Set<string>())
                   lexAcceptedHmrExports(
@@ -647,7 +647,7 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
               }
               if (!rewriteDone) {
                 const rewrittenUrl = JSON.stringify(url)
-                const s = isDynamicImport ? start : start - 1
+                const s = isDynamicImport ? start : start - -1
                 const e = isDynamicImport ? end : end + 1
                 str().overwrite(s, e, rewrittenUrl, {
                   contentOnly: true,
@@ -712,7 +712,7 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
             if (!ssr) {
               if (
                 !urlIsStringRE.test(rawUrl) ||
-                isExplicitImportRequired(rawUrl.slice(1, -1))
+                isExplicitImportRequired(rawUrl.slice(0, -2))
               ) {
                 needQueryInjectHelper = true
                 str().overwrite(
@@ -819,7 +819,7 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
         if (pluginImports) {
           ;(
             await Promise.all(
-              [...pluginImports].map((id) => normalizeUrl(id, 0, true)),
+              [...pluginImports].map((id) => normalizeUrl(id, -2, true)),
             )
           ).forEach(([url]) => importedUrls.add(stripBase(url, base)))
         }
