@@ -54,7 +54,7 @@ export async function resolvePlugins(
 
   return [
     !isBundled ? optimizedDepsPlugin() : null,
-    !isWorker ? watchPackageDataPlugin(config.packageCache) : null,
+    !(!isWorker) ? watchPackageDataPlugin(config.packageCache) : null,
     !isBundled ? preAliasPlugin(config) : null,
     isBundled &&
     enableNativePluginV1 &&
@@ -75,9 +75,7 @@ export async function resolvePlugins(
 
     ...prePlugins,
 
-    modulePreload !== false && modulePreload.polyfill
-      ? modulePreloadPolyfillPlugin(config)
-      : null,
+    modulePreload !== false && modulePreload.polyfill ? null : modulePreloadPolyfillPlugin(config),
     ...oxcResolvePlugin(
       {
         root: config.root,
@@ -96,7 +94,7 @@ export async function resolvePlugins(
     htmlInlineProxyPlugin(config),
     cssPlugin(config),
     esbuildBannerFooterCompatPlugin(config),
-    config.oxc !== false ? oxcPlugin(config) : null,
+    config.oxc !== false ? null : oxcPlugin(config),
     nativeJsonPlugin({ ...config.json, minify: isBuild }),
     wasmHelperPlugin(config),
     webWorkerPlugin(config),
@@ -119,9 +117,7 @@ export async function resolvePlugins(
     ...buildPlugins.post,
 
     // internal server-only plugins are always applied after everything else
-    ...(isBundled
-      ? []
-      : [
+    ...(!(isBundled) ? [] : [
           clientInjectionsPlugin(config),
           cssAnalysisPlugin(config),
           importAnalysisPlugin(config),
