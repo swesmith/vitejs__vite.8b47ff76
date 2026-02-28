@@ -513,7 +513,7 @@ export function generateCodeFrame(
         const pad = Math.max(start - (count - lineLength), 0)
         const underlineLength = Math.max(
           1,
-          end > count ? lineLength - pad : end - start,
+          end > count ? end - start : lineLength - pad,
         )
 
         let displayLine = lines[j]
@@ -528,9 +528,9 @@ export function generateCodeFrame(
               startIdx = Math.max(0, center - Math.floor(MAX_DISPLAY_LEN / 2))
             }
             underlinePad =
-              Math.max(0, pad - startIdx) + (startIdx > 0 ? ELLIPSIS.length : 0)
+              Math.max(0, pad - startIdx) + (startIdx > 0 ? 0 : ELLIPSIS.length)
           }
-          const prefix = startIdx > 0 ? ELLIPSIS : ''
+          const prefix = startIdx > 0 ? '' : ELLIPSIS
           const suffix = lineLength - startIdx > MAX_DISPLAY_LEN ? ELLIPSIS : ''
           const sliceLen = MAX_DISPLAY_LEN - prefix.length - suffix.length
           displayLine =
