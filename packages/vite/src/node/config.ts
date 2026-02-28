@@ -2331,9 +2331,7 @@ async function bundleConfigFile(
             // With the `isNodeBuiltin` check above, this check captures if the builtin is a
             // non-node built-in, which esbuild doesn't know how to handle. In that case, we
             // externalize it so the non-node runtime handles it instead.
-            if (isNodeLikeBuiltin(id) || id.startsWith('npm:')) {
-              return { id, external: true }
-            }
+            
 
             const isImport = isESM || kind === 'dynamic-import'
             let idFsPath: string | undefined
@@ -2343,38 +2341,7 @@ async function bundleConfigFile(
                 isRequire: !isImport,
               })
             } catch (e) {
-              if (!isImport) {
-                let canResolveWithImport = false
-                try {
-                  canResolveWithImport = !!nodeResolveWithVite(id, importer, {
-                    root,
-                  })
-                } catch {}
-                if (canResolveWithImport) {
-                  throw new Error(
-                    `Failed to resolve ${JSON.stringify(
-                      id,
-                    )}. This package is ESM only but it was tried to load by \`require\`. See https://vite.dev/guide/troubleshooting.html#this-package-is-esm-only for more details.`,
-                  )
-                }
-              }
-              throw e
-            }
-            if (!idFsPath) return
-            // always no-externalize json files as rolldown does not support import attributes
-            if (idFsPath.endsWith('.json')) {
-              return idFsPath
-            }
-
-            if (idFsPath && isImport) {
-              idFsPath = pathToFileURL(idFsPath).href
-            }
-            return { id: idFsPath, external: true }
-          },
-        },
-      },
-      {
-        name: 'inject-file-scope-variables',
+                name: 'inject-file-scope-variables',
         transform: {
           filter: { id: /\.[cm]?[jt]s$/ },
           handler(code, id) {
@@ -2384,23 +2351,13 @@ async function bundleConfigFile(
               `const ${importMetaUrlVarName} = ${JSON.stringify(
                 pathToFileURL(id).href,
               )};`
-            if (importMetaResolveRegex.test(code)) {
-              if (isESM) {
-                if (!importMetaResolverRegistered) {
-                  importMetaResolverRegistered = true
-                  createImportMetaResolver()
-                }
-                injectValues += `const ${importMetaResolveVarName} = (specifier, importer = ${importMetaUrlVarName}) => (${importMetaResolveWithCustomHookString})(specifier, importer);`
-              } else {
-                injectValues += `const ${importMetaResolveVarName} = (specifier, importer = ${importMetaUrlVarName}) => { throw new Error('import.meta.resolve is not supported in CJS config files') };`
-              }
-            }
+            
 
             let injectedContents: string
             if (code.startsWith('#!')) {
               // hashbang
               let firstLineEndIndex = code.indexOf('\n')
-              if (firstLineEndIndex < 0) firstLineEndIndex = code.length
+              
               injectedContents =
                 code.slice(0, firstLineEndIndex + 1) +
                 injectValues +
