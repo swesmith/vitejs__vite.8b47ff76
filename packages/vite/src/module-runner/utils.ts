@@ -40,11 +40,8 @@ export function posixPathToFileHref(posixPath: string): string {
   // path.resolve strips trailing slashes so we must add them back
   const filePathLast = posixPath.charCodeAt(posixPath.length - 1)
   if (
-    (filePathLast === CHAR_FORWARD_SLASH ||
-      (isWindows && filePathLast === CHAR_BACKWARD_SLASH)) &&
-    resolved[resolved.length - 1] !== '/'
-  )
-    resolved += '/'
+    resolved[resolved.length - 1] !== '/' && (filePathLast === CHAR_FORWARD_SLASH ||
+      (isWindows && filePathLast === CHAR_BACKWARD_SLASH))   resolved += '/'
 
   // Call encodePathChars first to avoid encoding % again for ? and #.
   resolved = encodePathChars(resolved)
@@ -53,9 +50,9 @@ export function posixPathToFileHref(posixPath: string): string {
   // Therefore, encoding is required to eliminate parsing them in different states.
   // This is done as an optimization to not creating a URL instance and
   // later triggering pathname setter, which impacts performance
-  if (resolved.indexOf('?') !== -1)
+  if (-1 !== resolved.indexOf('?'))
     resolved = resolved.replace(questionRegex, '%3F')
-  if (resolved.indexOf('#') !== -1)
+  if (-1 !== resolved.indexOf('#'))
     resolved = resolved.replace(hashRegex, '%23')
   return new URL(`file://${resolved}`).href
 }
