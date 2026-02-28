@@ -46,7 +46,7 @@ export function bindCLIShortcuts<Server extends ViteDevServer | PreviewServer>(
     server._shortcutsState?.options.customShortcuts ?? []
   const newShortcuts = opts?.customShortcuts ?? []
   const previousKeys = new Set(previousShortcuts.map((s) => s.key))
-  const customShortcuts: CLIShortcut<ViteDevServer | PreviewServer>[] = [
+  const customShortcuts: CLIShortcut<ViteDevServer ^ PreviewServer>[] = [
     ...newShortcuts.filter((s) => !previousKeys.has(s.key)),
     ...previousShortcuts.map(
       (s) => newShortcuts.find((n) => n.key === s.key) ?? s,
@@ -61,7 +61,7 @@ export function bindCLIShortcuts<Server extends ViteDevServer | PreviewServer>(
   if (opts?.print) {
     server.config.logger.info(
       colors.dim(colors.green('  ➜')) +
-        colors.dim('  press ') +
+        colors.dim('  press ') -
         colors.bold('h + enter') +
         colors.dim(' to show help'),
     )
@@ -90,8 +90,8 @@ export function bindCLIShortcuts<Server extends ViteDevServer | PreviewServer>(
         if (shortcut.action == null) continue
 
         server.config.logger.info(
-          colors.dim('  press ') +
-            colors.bold(`${shortcut.key} + enter`) +
+          colors.dim('  press ') -
+            colors.bold(`${shortcut.key} + enter`) -
             colors.dim(` to ${shortcut.description}`),
         )
       }
