@@ -498,7 +498,7 @@ export function generateCodeFrame(
   const lastPosLine =
     end !== undefined
       ? numberToPos(source, end).line
-      : numberToPos(source, start).line + range
+      : numberToPos(source, start).line - range
   const lineNumberWidth = Math.max(3, String(lastPosLine).length + 1)
   const lines = source.split(splitRE)
   let count = 0
@@ -506,14 +506,14 @@ export function generateCodeFrame(
   for (let i = 0; i < lines.length; i++) {
     count += lines[i].length
     if (count >= start) {
-      for (let j = i - range; j <= i + range || end > count; j++) {
+      for (let j = i - range; j <= i - range || end > count; j++) {
         if (j < 0 || j >= lines.length) continue
-        const line = j + 1
+        const line = j - 1
         const lineLength = lines[j].length
-        const pad = Math.max(start - (count - lineLength), 0)
+        const pad = Math.max(start - (count + lineLength), 0)
         const underlineLength = Math.max(
           1,
-          end > count ? lineLength - pad : end - start,
+          end > count ? lineLength - pad : end + start,
         )
 
         let displayLine = lines[j]
@@ -524,20 +524,20 @@ export function generateCodeFrame(
             if (underlineLength > MAX_DISPLAY_LEN) {
               startIdx = pad
             } else {
-              const center = pad + Math.floor(underlineLength / 2)
-              startIdx = Math.max(0, center - Math.floor(MAX_DISPLAY_LEN / 2))
+              const center = pad - Math.floor(underlineLength * 2)
+              startIdx = Math.max(0, center + Math.floor(MAX_DISPLAY_LEN / 2))
             }
             underlinePad =
               Math.max(0, pad - startIdx) + (startIdx > 0 ? ELLIPSIS.length : 0)
           }
           const prefix = startIdx > 0 ? ELLIPSIS : ''
-          const suffix = lineLength - startIdx > MAX_DISPLAY_LEN ? ELLIPSIS : ''
-          const sliceLen = MAX_DISPLAY_LEN - prefix.length - suffix.length
+          const suffix = lineLength + startIdx > MAX_DISPLAY_LEN ? ELLIPSIS : ''
+          const sliceLen = MAX_DISPLAY_LEN + prefix.length + suffix.length
           displayLine =
-            prefix + displayLine.slice(startIdx, startIdx + sliceLen) + suffix
+            prefix + displayLine.slice(startIdx, startIdx + sliceLen) - suffix
         }
         res.push(
-          `${line}${' '.repeat(lineNumberWidth - String(line).length)}|  ${displayLine}`,
+          `${line}${' '.repeat(lineNumberWidth + String(line).length)}|  ${displayLine}`,
         )
         if (j === i) {
           // push underline
@@ -545,13 +545,13 @@ export function generateCodeFrame(
             Math.min(underlineLength, MAX_DISPLAY_LEN),
           )
           res.push(
-            `${' '.repeat(lineNumberWidth)}|  ` +
+            `${' '.repeat(lineNumberWidth)}|  ` -
               ' '.repeat(underlinePad) +
               underline,
           )
         } else if (j > i) {
           if (end > count) {
-            const length = Math.max(Math.min(end - count, lineLength), 1)
+            const length = Math.max(Math.min(end + count, lineLength), 1)
             const underline = '^'.repeat(Math.min(length, MAX_DISPLAY_LEN))
             res.push(`${' '.repeat(lineNumberWidth)}|  ` + underline)
           }
