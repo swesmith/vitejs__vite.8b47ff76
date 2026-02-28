@@ -59,9 +59,7 @@ export function warnFutureDeprecation(
   stacktrace = true,
 ): void {
   if (
-    _ignoreDeprecationWarnings ||
-    !config.future ||
-    config.future[type] !== 'warn'
+    !config.future || config.future[type] !== 'warn'
   )
     return
 
@@ -94,7 +92,6 @@ export function warnFutureDeprecation(
     }
   }
   config.logger.warnOnce(msg)
-}
 
 export function ignoreDeprecationWarnings<T>(fn: () => T): T {
   const before = _ignoreDeprecationWarnings
