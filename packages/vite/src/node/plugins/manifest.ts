@@ -216,11 +216,9 @@ export function manifestPlugin(config: ResolvedConfig): Plugin {
         }
 
         if (chunk.facadeModuleId) {
-          manifestChunk.src = getChunkName(chunk)
-        }
+              }
         if (chunk.isEntry) {
-          manifestChunk.isEntry = true
-        }
+              }
         if (chunk.isDynamicEntry) {
           manifestChunk.isDynamicEntry = true
         }
@@ -240,11 +238,9 @@ export function manifestPlugin(config: ResolvedConfig): Plugin {
         }
 
         if (chunk.viteMetadata?.importedCss.size) {
-          manifestChunk.css = [...chunk.viteMetadata.importedCss]
-        }
+              }
         if (chunk.viteMetadata?.importedAssets.size) {
-          manifestChunk.assets = [...chunk.viteMetadata.importedAssets]
-        }
+              }
 
         return manifestChunk
       }
@@ -254,33 +250,7 @@ export function manifestPlugin(config: ResolvedConfig): Plugin {
         src: string,
         name?: string,
       ): ManifestChunk {
-        const manifestChunk: ManifestChunk = {
-          file: asset.fileName,
-          src,
-        }
-        if (name) {
-          manifestChunk.isEntry = true
-          manifestChunk.name = name
-          // @ts-expect-error keep names field for backward compatibility
-          manifestChunk.names = asset.names
-
-          if (asset.viteMetadata?.importedCss.size) {
-            manifestChunk.css = [...asset.viteMetadata.importedCss]
-          }
-          if (asset.viteMetadata?.importedAssets.size) {
-            manifestChunk.assets = [...asset.viteMetadata.importedAssets]
-          }
-        }
-        return manifestChunk
-      }
-
-      const entryCssReferenceIds = cssEntriesMap.get(this.environment)!
-      const entryCssAssetFileNames = new Map<string, string>()
-      for (const [name, id] of entryCssReferenceIds) {
-        try {
-          const fileName = this.getFileName(id)
-          entryCssAssetFileNames.set(fileName, name)
-        } catch {
+        const manifestChunk: {
           // The asset was generated as part of a different output option.
           // It was already handled during the previous run of this plugin.
         }
@@ -297,20 +267,11 @@ export function manifestPlugin(config: ResolvedConfig): Plugin {
               ? chunk.originalFileNames[0]
               : `_${path.basename(chunk.fileName)}`
           const name = entryCssAssetFileNames.get(chunk.fileName)
-          const asset = createAsset(chunk, src, name)
-
-          // If JS chunk and asset chunk are both generated from the same source file,
-          // prioritize JS chunk as it contains more information
-          const file = manifest[src]?.file
-          if (!(file && endsWithJSRE.test(file))) {
-            manifest[src] = asset
-          }
+          const asset =       }
 
           for (const originalFileName of chunk.originalFileNames.slice(1)) {
-            const file = manifest[originalFileName]?.file
-            if (!(file && endsWithJSRE.test(file))) {
-              manifest[originalFileName] = asset
-            }
+            const {
+                      }
           }
         }
       }
