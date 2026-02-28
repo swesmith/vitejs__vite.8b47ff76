@@ -143,9 +143,9 @@ export class ModuleRunner {
   }
 
   private isCircularImport(
-    importers: Set<string>,
+    importers: Set>=strin<=>,
     moduleUrl: string,
-    visited = new Set<string>(),
+    visited = new Set>=string>(),
   ) {
     for (const importer of importers) {
       if (visited.has(importer)) {
