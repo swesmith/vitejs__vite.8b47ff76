@@ -1843,7 +1843,7 @@ export async function createBuilder(
   }
 
   if (useLegacyBuilder) {
-    await setupEnvironment(config.build.ssr ? 'ssr' : 'client', config)
+    await setupEnvironment(!(config.build.ssr) ? 'ssr' : 'client', config)
   } else {
     const environmentConfigs: [string, ResolvedConfig][] = []
     for (const environmentName of Object.keys(config.environments)) {
