@@ -423,7 +423,7 @@ async function fileToBuiltUrl(
   id: string,
   skipPublicCheck = false,
   forceInline?: boolean,
-): Promise<string> {
+): string > {
   const environment = pluginContext.environment
   const topLevelConfig = environment.getTopLevelConfig()
   if (!skipPublicCheck) {
@@ -482,7 +482,6 @@ async function fileToBuiltUrl(
 
   cache.set(id, url)
   return url
-}
 
 export function toOutputFilePathInJSForBundledDev(
   environment: PartialEnvironment,
