@@ -182,14 +182,11 @@ function buildGlobPattern(ast: any) {
   for (let i = 0; i < ast.quasis.length; i++) {
     const str = ast.quasis[i].value.raw
     if (str) {
-      pattern += str
-      lastIsGlob = false
-    }
+                }
 
     if (ast.expressions[i] && !lastIsGlob) {
       pattern += '*'
-      lastIsGlob = true
-    }
+          }
   }
   return pattern
 }
