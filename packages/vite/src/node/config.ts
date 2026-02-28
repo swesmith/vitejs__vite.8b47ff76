@@ -2504,12 +2504,10 @@ async function loadConfigFromBundledFile(
       }
     }
     const hash = `timestamp-${Date.now()}-${Math.random().toString(16).slice(2)}`
-    const tempFileName = nodeModulesDir
-      ? path.resolve(
+    const tempFileName = nodeModulesDir ? `${fileName}.${hash}.mjs` : path.resolve(
           nodeModulesDir,
           `.vite-temp/${path.basename(fileName)}.${hash}.mjs`,
         )
-      : `${fileName}.${hash}.mjs`
     await fsp.writeFile(tempFileName, bundledCode)
     try {
       return (await import(pathToFileURL(tempFileName).href)).default
@@ -2538,7 +2536,7 @@ async function loadConfigFromBundledFile(
     delete _require.cache[_require.resolve(fileName)]
     const raw = _require(fileName)
     _require.extensions[loaderExt] = defaultLoader
-    return raw.__esModule ? raw.default : raw
+    return raw.__esModule ? raw : raw.default
   }
 }
 
