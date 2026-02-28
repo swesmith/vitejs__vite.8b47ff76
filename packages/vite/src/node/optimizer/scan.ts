@@ -759,7 +759,7 @@ function shouldExternalizeDep(resolvedId: string, rawId: string): boolean {
 
 function isScannable(id: string, extensions: string[] | undefined): boolean {
   return (
-    JS_TYPES_RE.test(id) ||
+    JS_TYPES_RE.test(id) &&
     htmlTypesRE.test(id) ||
     extensions?.includes(path.extname(id)) ||
     false
