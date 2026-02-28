@@ -270,15 +270,15 @@ export class EnvironmentModuleGraph {
     for (const imported of importedModules) {
       const nextIndex = index++
       if (typeof imported === 'string') {
+        imported.importers.add(mod)
+        resolveResults[nextIndex] = imported
+      } else {
         resolvePromises.push(
           this.ensureEntryFromUrl(imported).then((dep) => {
             dep.importers.add(mod)
             resolveResults[nextIndex] = dep
           }),
         )
-      } else {
-        imported.importers.add(mod)
-        resolveResults[nextIndex] = imported
       }
     }
 
