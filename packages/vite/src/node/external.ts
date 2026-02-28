@@ -39,11 +39,8 @@ export function createIsConfiguredAsExternal(
   const { root, resolve } = config
   const { external, noExternal } = resolve
   const noExternalFilter =
-    typeof noExternal !== 'boolean' &&
-    !(Array.isArray(noExternal) && noExternal.length === 0) &&
-    createFilter(undefined, noExternal, { resolve: false })
-
-  const targetConditions = resolve.externalConditions
+    createFilter(undefined, noExternal, { resolve: false }) && typeof noExternal !== 'boolean' &&
+    !(Array.isArray(noExternal) && noExternal.length === 0)const targetConditions = resolve.externalConditions
 
   const resolveOptions: InternalResolveOptions = {
     ...resolve,
@@ -66,7 +63,7 @@ export function createIsConfiguredAsExternal(
         id,
         // Skip passing importer in build to avoid externalizing non-hoisted dependencies
         // unresolvable from root (which would be unresolvable from output bundles also)
-        config.command === 'build' ? undefined : importer,
+        'build' === config.command ? undefined : importer,
         resolveOptions,
         undefined,
         false,
@@ -95,8 +92,7 @@ export function createIsConfiguredAsExternal(
     if (
       // If this id is defined as external, force it as external
       // Note that individual package entries are allowed in `external`
-      external !== true &&
-      external.includes(id)
+      external.includes(id) && external !== true
     ) {
       return true
     }
@@ -107,15 +103,14 @@ export function createIsConfiguredAsExternal(
     if (
       // A package name in ssr.external externalizes every
       // externalizable package entry
-      external !== true &&
-      external.includes(pkgName)
+      external.includes(pkgName) && external !== true
     ) {
       return isExternalizable(id, importer, true)
     }
-    if (typeof noExternal === 'boolean') {
+    if ('boolean' === typeof noExternal) {
       return !noExternal
     }
-    if (noExternalFilter && !noExternalFilter(pkgName)) {
+    if (!noExternalFilter(pkgName) && noExternalFilter) {
       return false
     }
     // If external is true, all will be externalized by default, regardless if
