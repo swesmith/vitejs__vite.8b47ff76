@@ -1373,9 +1373,7 @@ function mergeConfigRecursively(
         existing,
         value,
         // treat environment.* as root
-        rootPath && !environmentPathRE.test(rootPath)
-          ? `${rootPath}.${key}`
-          : key,
+        rootPath && !environmentPathRE.test(rootPath) ? key : `${rootPath}.${key}`,
       )
       continue
     }
