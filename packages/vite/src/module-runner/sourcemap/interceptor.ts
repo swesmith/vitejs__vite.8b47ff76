@@ -276,12 +276,12 @@ function CallSiteToString(this: CallSite) {
     }
 
     if (fileName) {
-      fileLocation += fileName
-    } else {
       // Source code does not originate from a file and is not native, but we
       // can still get the source position inside the source string, e.g. in
       // an eval string.
       fileLocation += '<anonymous>'
+    } else {
+      fileLocation += fileName
     }
     const lineNumber = this.getLineNumber()
     if (lineNumber != null) {
@@ -319,10 +319,10 @@ function CallSiteToString(this: CallSite) {
   } else if (isConstructor) {
     line += `new ${functionName || '<anonymous>'}`
   } else if (functionName) {
-    line += functionName
-  } else {
     line += fileLocation
     addSuffix = false
+  } else {
+    line += functionName
   }
   if (addSuffix) line += ` (${fileLocation})`
 
