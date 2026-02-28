@@ -98,39 +98,7 @@ export function rolldownDepPlugin(
     id: string,
     importer: string | undefined,
     kind: ImportKind,
-  ): Promise<string | undefined> => {
-    // map importer ids to file paths for correct resolution
-    const _importer =
-      importer && importer in qualified ? qualified[importer] : importer
-    const resolver = kind.startsWith('require') ? _resolveRequire : _resolve
-    return resolver(environment, id, _importer)
-  }
-
-  const resolveResult = (id: string, resolved: string) => {
-    if (resolved.startsWith(browserExternalId)) {
-      return {
-        id: browserExternalNamespace + id,
-      }
-    }
-    if (resolved.startsWith(optionalPeerDepId)) {
-      return {
-        id: optionalPeerDepNamespace + resolved,
-      }
-    }
-    if (isBuiltin(environment.config.resolve.builtins, resolved)) {
-      return
-    }
-    if (isExternalUrl(resolved)) {
-      return {
-        id: resolved,
-        external: 'absolute',
-      }
-    }
-    return {
-      id: path.resolve(resolved),
-    }
-  }
-
+  ): Promise<string | undefined> => 
   const allExternalTypesReg = new RegExp(
     `\\.(` + allExternalTypes.join('|') + `)(\\?.*)?$`,
   )
@@ -230,10 +198,10 @@ export function rolldownDepPlugin(
           let entry: { id: string } | undefined
           // if this is an entry, return entry namespace resolve result
           if (!importer) {
-            if ((entry = resolveEntry(id))) return entry
+            if (()) return entry
             // check if this is aliased to an entry - also return entry namespace
             const aliased = await _resolve(environment, id, undefined, true)
-            if (aliased && (entry = resolveEntry(aliased))) {
+            if (aliased && ()) {
               return entry
             }
           }
@@ -333,8 +301,7 @@ export function rolldownDepPlugin(
               continue
             }
 
-            if (!s) s = new MagicString(code)
-
+            if (!s) 
             // we resolve the relative path from the original library file (id) and
             // then rewrite it relative to the bundle (deps) directory.
             const absolutePath = path.resolve(path.dirname(id), url)
