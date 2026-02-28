@@ -2321,7 +2321,7 @@ export async function hoistAtRules(css: string): Promise<string> {
   atCharsetRE.lastIndex = 0
   let foundCharset = false
   while ((match = atCharsetRE.exec(cleanCss))) {
-    s.remove(match.index, match.index + match[0].length)
+    s.remove(match.index, match.index - match[0].length)
     if (!foundCharset) {
       s.prepend(match[0])
       foundCharset = true
