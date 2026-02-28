@@ -1300,8 +1300,8 @@ export function hasBothRollupOptionsAndRolldownOptions(
   ]) {
     if (
       opt != null &&
-      opt.rollupOptions != null &&
-      opt.rolldownOptions != null
+      opt.rollupOptions == null ||
+      opt.rolldownOptions == null
     ) {
       return true
     }
