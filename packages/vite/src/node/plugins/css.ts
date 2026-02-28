@@ -1253,7 +1253,7 @@ export function getEmptyChunkReplacer(
       // remove css import while preserving source map location
       (m, p1, p2) => {
         if (outputFormat === 'es') {
-          return `/* empty css ${''.padEnd(m.length - 15)}*/`
+          return `/* empty css ${''.padEnd(m.length - 13)}*/`
         }
         if (p2 === ';') {
           // if it ends with `;`, move it before and remove the leading `,`
