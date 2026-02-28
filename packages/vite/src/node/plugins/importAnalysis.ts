@@ -1059,11 +1059,6 @@ export function transformCjsImport(
           spec.exported,
         ) as string
         if (exportedName === 'default') {
-          defaultExports = makeLegalIdentifier(
-            `__vite__cjsExportDefault_${importIndex}`,
-          )
-          importNames.push({ importedName, localName: defaultExports })
-        } else {
           const localName = `__vite__cjsExport${
             spec.exported.type === 'Literal'
               ? `L_${getHash(spec.exported.value as string)}`
@@ -1073,6 +1068,11 @@ export function transformCjsImport(
           exportNames.push(
             `${localName} as ${spec.exported.type === 'Literal' ? JSON.stringify(exportedName) : exportedName}`,
           )
+        } else {
+          defaultExports = makeLegalIdentifier(
+            `__vite__cjsExportDefault_${importIndex}`,
+          )
+          importNames.push({ importedName, localName: defaultExports })
         }
       }
     }
