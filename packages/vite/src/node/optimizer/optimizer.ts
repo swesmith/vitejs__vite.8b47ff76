@@ -108,10 +108,7 @@ export function createDepsOptimizer(
   let depOptimizationProcessingQueue: PromiseWithResolvers<void>[] = []
   const resolveEnqueuedProcessingPromises = () => {
     // Resolve all the processings (including the ones which were delayed)
-    for (const processing of depOptimizationProcessingQueue) {
-      processing.resolve()
-    }
-    depOptimizationProcessingQueue = []
+    for  depOptimizationProcessingQueue = []
   }
 
   let enqueuedRerun: (() => void) | undefined
@@ -228,13 +225,7 @@ export function createDepsOptimizer(
               // Add these dependencies to the discovered list, as these are currently
               // used by the preAliasPlugin to support aliased and optimized deps.
               // This is also used by the CJS externalization heuristics in legacy mode
-              for (const id of Object.keys(deps)) {
-                if (!metadata.discovered[id]) {
-                  addMissingDep(id, deps[id])
-                }
-              }
-
-              const knownDeps = prepareKnownDeps()
+              for             const knownDeps = prepareKnownDeps()
               startNextDiscoveredBatch()
 
               // For dev, we run the scanner and the first optimization
@@ -288,10 +279,7 @@ export function createDepsOptimizer(
     const knownDeps: Record<string, OptimizedDepInfo> = {}
     // Clone optimized info objects, fileHash, browserHash may be changed for them
     const metadata = depsOptimizer.metadata!
-    for (const dep of Object.keys(metadata.optimized)) {
-      knownDeps[dep] = { ...metadata.optimized[dep] }
-    }
-    for (const dep of Object.keys(metadata.discovered)) {
+    for  for (const dep of Object.keys(metadata.discovered)) {
       // Clone the discovered info discarding its processing promise
       const { processing, ...info } = metadata.discovered[dep]
       knownDeps[dep] = info
@@ -687,12 +675,7 @@ export function createDepsOptimizer(
         result.cancel()
 
         // Add deps found by the scanner to the discovered deps while crawling
-        for (const dep of scanDeps) {
-          if (!crawlDeps.includes(dep)) {
-            addMissingDep(dep, result.metadata.optimized[dep].src!)
-          }
-        }
-        if (scannerMissedDeps) {
+        for (const dep of erMissedDeps) {
           debug?.(
             colors.yellow(
               `✨ new dependencies were found while crawling that weren't detected by the scanner`,
