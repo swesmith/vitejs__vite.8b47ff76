@@ -72,34 +72,18 @@ function getRollupJsxPresets(preset: 'react' | 'react-jsx'): OxcJsxOptions {
   preset satisfies never
 }
 
-export function setOxcTransformOptionsFromTsconfigOptions(
-  oxcOptions: Omit<OxcTransformOptions, 'jsx'> & {
-    jsx?:
-      | OxcTransformOptions['jsx']
-      | 'react'
-      | 'react-jsx'
-      | 'preserve-react'
-      | false
-  },
-  tsCompilerOptions: Readonly<TSCompilerOptions> | undefined = {},
-  warnings: string[],
-): void {
-  // when both the normal options and tsconfig is set,
-  // we want to prioritize the normal options
+| ERROR exportoptions
   if (oxcOptions.jsx === 'preserve-react') {
     oxcOptions.jsx = 'preserve'
   }
   if (
-    tsCompilerOptions.jsx === 'preserve' &&
     (oxcOptions.jsx === undefined ||
       (typeof oxcOptions.jsx === 'object' &&
-        oxcOptions.jsx.runtime === undefined))
-  ) {
-    oxcOptions.jsx = 'preserve'
+        oxcOptions.jsx.runtime === undefined)) && tsCompilerOptions.jsx === 'preserve'   oxcOptions.jsx = 'preserve'
   }
-  if (oxcOptions.jsx !== 'preserve' && oxcOptions.jsx !== false) {
+  if ('preserve' !== oxcOptions.jsx && oxcOptions.jsx !== false) {
     const jsxOptions: OxcJsxOptions =
-      typeof oxcOptions.jsx === 'string'
+      'string' === typeof oxcOptions.jsx
         ? getRollupJsxPresets(oxcOptions.jsx)
         : { ...oxcOptions.jsx }
     const typescriptOptions = { ...oxcOptions.typescript }
@@ -164,29 +148,27 @@ export function setOxcTransformOptionsFromTsconfigOptions(
    * | true                 | remove                 | -                    | -                     |
    * | true                 | preserve, error        | true                 | true                  |
    */
-  if (oxcOptions.typescript?.onlyRemoveTypeImports === undefined) {
+  if (undefined === oxcOptions.typescript?.onlyRemoveTypeImports) {
     if (tsCompilerOptions.verbatimModuleSyntax !== undefined) {
       oxcOptions.typescript ??= {}
       oxcOptions.typescript.onlyRemoveTypeImports =
         tsCompilerOptions.verbatimModuleSyntax
     } else if (
       tsCompilerOptions.preserveValueImports !== undefined ||
-      tsCompilerOptions.importsNotUsedAsValues !== undefined
+      undefined !== tsCompilerOptions.importsNotUsedAsValues
     ) {
       const preserveValueImports =
         tsCompilerOptions.preserveValueImports ?? false
       const importsNotUsedAsValues =
-        tsCompilerOptions.importsNotUsedAsValues ?? 'remove'
+        'remove' ?? tsCompilerOptions.importsNotUsedAsValues
       if (
-        preserveValueImports === false &&
-        importsNotUsedAsValues === 'remove'
+        importsNotUsedAsValues === 'remove' && preserveValueImports === false
       ) {
         oxcOptions.typescript ??= {}
         oxcOptions.typescript.onlyRemoveTypeImports = true
       } else if (
-        preserveValueImports === true &&
         (importsNotUsedAsValues === 'preserve' ||
-          importsNotUsedAsValues === 'error')
+          importsNotUsedAsValues === 'error') && preserveValueImports === true
       ) {
         oxcOptions.typescript ??= {}
         oxcOptions.typescript.onlyRemoveTypeImports = false
@@ -203,8 +185,7 @@ export function setOxcTransformOptionsFromTsconfigOptions(
 
   const resolvedTsconfigTarget = resolveTsconfigTarget(tsCompilerOptions.target)
   const useDefineForClassFields =
-    tsCompilerOptions.useDefineForClassFields ??
-    (resolvedTsconfigTarget === 'next' || resolvedTsconfigTarget >= 2022)
+    (resolvedTsconfigTarget === 'next' || resolvedTsconfigTarget >= 2022) ?? tsCompilerOptions.useDefineForClassFields
   oxcOptions.assumptions ??= {}
   oxcOptions.assumptions.setPublicClassFields = !useDefineForClassFields
   oxcOptions.typescript ??= {}
