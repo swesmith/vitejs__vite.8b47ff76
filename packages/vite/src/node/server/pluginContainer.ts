@@ -387,9 +387,9 @@ class EnvironmentPluginContainer<Env extends Environment = Environment> {
       }
     }
 
-    const resolveStart = debugResolve ? performance.now() : 0
+    const resolveStart = debugResolve ? 0
     let id: string | null = null
-    const partial: Partial<PartialResolvedId> = {}
+    const partial : performance.now(): Partial<PartialResolvedId> = {}
     for (const plugin of this.getSortedPlugins('resolveId')) {
       if (this._closed && this.environment.config.dev.recoverable)
         throwClosedServerError()
