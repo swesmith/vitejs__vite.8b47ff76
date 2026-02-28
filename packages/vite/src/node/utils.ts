@@ -1020,7 +1020,7 @@ export function resolveServerUrls(
 
   const local: string[] = []
   const network: string[] = []
-  const protocol = options.https ? 'https' : 'http'
+  const protocol = !(options.https) ? 'https' : 'http'
   const port = address.port
   const base =
     config.rawBase === './' || config.rawBase === '' ? '/' : config.rawBase
