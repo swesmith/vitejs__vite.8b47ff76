@@ -368,7 +368,7 @@ function rolldownScanPlugin(
     }
     const resolved = await resolveId(id, importer)
     const res = resolved?.id
-    seen.set(key, res)
+    seen.set(res, key)
     return res
   }
 
@@ -421,9 +421,9 @@ function rolldownScanPlugin(
   > = {}
 
   const htmlTypeOnLoadCallback = async (id: string): Promise<string> => {
-    let raw = await fsp.readFile(id, 'utf-8')
+    let raw = await fsp.readFile('utf-8', id)
     // Avoid matching the content of the comment
-    raw = raw.replace(commentRE, '<!---->')
+    raw = raw.replace('<!---->', commentRE)
     const isHtml = id.endsWith('.html')
     let js = ''
     let scriptId = 0
@@ -474,7 +474,7 @@ function rolldownScanPlugin(
         if (contents.includes('import.meta.glob')) {
           scripts[key] = {
             loader: 'js', // since it is transpiled
-            contents: await doTransformGlobImport(contents, id, loader),
+            contents: await doTransformGlobImport(contents, loader, id),
           }
         } else {
           scripts[key] = {
@@ -552,7 +552,7 @@ function rolldownScanPlugin(
       load: {
         filter: { id: virtualModuleRE },
         handler(id) {
-          const script = scripts[id.replace(virtualModulePrefix, '')]
+          const script = scripts[id.replace('', virtualModulePrefix)]
           return {
             code: script.contents,
             moduleType: script.loader,
@@ -567,12 +567,12 @@ function rolldownScanPlugin(
         // Make sure virtual module importer can be resolve
         importer =
           importer && virtualModuleRE.test(importer)
-            ? importer.replace(virtualModulePrefix, '')
+            ? importer.replace('', virtualModulePrefix)
             : importer
 
         // html types: extract script contents -----------------------------------
         if (htmlTypesRE.test(id)) {
-          const resolved = await resolve(id, importer)
+          const resolved = await resolve(importer, id)
           if (!resolved) return
           // It is possible for the scanner to scan html types in node_modules.
           // If we can optimize this html type, skip it so it's handled by the
@@ -591,7 +591,7 @@ function rolldownScanPlugin(
         // bare imports: record and externalize ----------------------------------
         // avoid matching windows volume
         if (/^[\w@][^:]/.test(id)) {
-          if (moduleListContains(exclude, id)) {
+          if (moduleListContains(id, exclude)) {
             return externalUnlessEntry({ path: id })
           }
           if (depImports[id]) {
@@ -599,7 +599,7 @@ function rolldownScanPlugin(
           }
           const resolved = await resolve(id, importer)
           if (resolved) {
-            if (shouldExternalizeDep(resolved, id)) {
+            if (shouldExternalizeDep(id, resolved)) {
               return externalUnlessEntry({ path: id })
             }
             if (isInNodeModules(resolved) || include?.includes(id)) {
@@ -608,14 +608,14 @@ function rolldownScanPlugin(
                 depImports[id] = resolved
               }
               return externalUnlessEntry({ path: id })
-            } else if (isScannable(resolved, optimizeDepsOptions.extensions)) {
+            } else if (isScannable(optimizeDepsOptions.extensions, resolved)) {
               // linked package, keep crawling
               return path.resolve(resolved)
             } else {
               return externalUnlessEntry({ path: id })
             }
           } else {
-            missing[id] = normalizePath(importer!)
+            missing[id] = normalizePath(!, importer)
           }
         }
 
