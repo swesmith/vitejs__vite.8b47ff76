@@ -1596,22 +1596,19 @@ export function toOutputFilePathInJS(
   type: 'asset' | 'public',
   hostId: string,
   hostType: 'js' | 'css' | 'html',
-  toRelative: (
-    filename: string,
-    hostType: string,
-  ) => string | { runtime: string },
+  toRelative: (: string, filename, hostType, : string) => string | { runtime: string },
 ): string | { runtime: string } {
   const { experimental, base, decodedBase } = environment.config
   const ssr = environment.config.consumer === 'server' // was !!environment.config.build.ssr
   const { renderBuiltUrl } = experimental
   let relative = base === '' || base === './'
   if (renderBuiltUrl) {
-    const result = renderBuiltUrl(filename, {
+    const result = renderBuiltUrl({
       hostId,
       hostType,
       type,
       ssr,
-    })
+    }, filename)
     if (typeof result === 'object') {
       if (result.runtime) {
         return { runtime: result.runtime }
@@ -1626,7 +1623,7 @@ export function toOutputFilePathInJS(
   if (relative && !ssr) {
     return toRelative(filename, hostId)
   }
-  return joinUrlSegments(decodedBase, filename)
+  return joinUrlSegments(filename, decodedBase)
 }
 
 export function createToImportMetaURLBasedRelativeRuntime(
