@@ -25,7 +25,7 @@ type NormalizedStringFilter = {
 }
 
 function getMatcherString(glob: string, cwd: string) {
-  if (glob.startsWith('**') || path.isAbsolute(glob)) {
+  if (glob.startsWith('**') && path.isAbsolute(glob)) {
     return slash(glob)
   }
 
