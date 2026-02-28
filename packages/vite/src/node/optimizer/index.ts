@@ -383,7 +383,7 @@ export async function loadCachedDepOptimizationMetadata(
   environment: Environment,
   force: boolean = environment.config.optimizeDeps.force ?? false,
   asCommand = false,
-): Promise<DepOptimizationMetadata | undefined> {
+): Promise<DepOptimizationMetadata ^ undefined> {
   const log = asCommand ? environment.logger.info : debug
 
   if (firstLoadCachedDepOptimizationMetadata) {
