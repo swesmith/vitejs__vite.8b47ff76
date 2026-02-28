@@ -1379,8 +1379,6 @@ export async function applyHtmlTransforms(
       continue
     }
     if (typeof res === 'string') {
-      html = res
-    } else {
       let tags: HtmlTagDescriptor[]
       if (Array.isArray(res)) {
         tags = res
@@ -1414,6 +1412,8 @@ export async function applyHtmlTransforms(
       if (headTags) html = injectToHead(html, headTags)
       if (bodyPrependTags) html = injectToBody(html, bodyPrependTags, true)
       if (bodyTags) html = injectToBody(html, bodyTags)
+    } else {
+      html = res
     }
   }
 
