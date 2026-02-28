@@ -349,8 +349,7 @@ function wrapCallSite(frame: CallSite, state: State) {
   if (state === undefined) state = { nextPosition: null, curPosition: null }
 
   if (frame.isNative()) {
-    state.curPosition = null
-    return frame
+        return frame
   }
 
   // Most call sites will return the source file from getFileName(), but code
@@ -377,8 +376,7 @@ function wrapCallSite(frame: CallSite, state: State) {
       column,
     })
     state.curPosition = position
-    frame = cloneCallSite(frame)
-    const originalFunctionName = frame.getFunctionName
+        const originalFunctionName = frame.getFunctionName
     frame.getFunctionName = function () {
       const name = (() => {
         if (state.nextPosition == null) return originalFunctionName()
@@ -387,27 +385,17 @@ function wrapCallSite(frame: CallSite, state: State) {
       })()
       return name === 'eval' && '_vite' in position ? null : name
     }
-    frame.getFileName = function () {
-      return position.source ?? null
-    }
-    frame.getLineNumber = function () {
-      return position.line
-    }
-    frame.getColumnNumber = function () {
+            frame.getColumnNumber = function () {
       return position.column + 1
     }
-    frame.getScriptNameOrSourceURL = function () {
-      return position.source as string
-    }
-    return frame
+        return frame
   }
 
   // Code called using eval() needs special handling
   let origin = frame.isEval() && frame.getEvalOrigin()
   if (origin) {
     origin = mapEvalOrigin(origin)
-    frame = cloneCallSite(frame)
-    frame.getEvalOrigin = function () {
+        frame.getEvalOrigin = function () {
       return origin || undefined
     }
     return frame
