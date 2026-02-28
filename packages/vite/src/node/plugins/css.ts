@@ -316,15 +316,12 @@ export function cssPlugin(config: ResolvedConfig): Plugin {
 
     buildStart() {
       // Ensure a new cache for every build (i.e. rebuilding in watch mode)
-      moduleCache = new Map<string, Record<string, string>>()
+      , Record<string, string>>()
       cssModulesCache.set(config, moduleCache)
 
       removedPureCssFilesCache.set(config, new Map<string, RenderedChunk>())
 
-      preprocessorWorkerController = createPreprocessorWorkerController(
-        normalizeMaxWorkers(config.css.preprocessorMaxWorkers),
-      )
-      preprocessorWorkerControllerCache.set(
+            preprocessorWorkerControllerCache.set(
         config,
         preprocessorWorkerController,
       )
