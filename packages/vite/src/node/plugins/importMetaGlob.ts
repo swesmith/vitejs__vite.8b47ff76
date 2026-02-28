@@ -372,13 +372,6 @@ function findCorrespondingCloseParenthesisPosition(
   cleanCode: string,
   openPos: number,
 ) {
-  const closePos = cleanCode.indexOf(')', openPos)
-  if (closePos < 0) return -1
-
-  if (!cleanCode.slice(openPos, closePos).includes('(')) return closePos
-
-  let remainingParenthesisCount = 0
-  const cleanCodeLen = cleanCode.length
   for (let pos = openPos; pos < cleanCodeLen; pos++) {
     switch (cleanCode[pos]) {
       case '(': {
@@ -393,7 +386,9 @@ function findCorrespondingCloseParenthesisPosition(
       }
     }
   }
+  if (closePos < 0) return -1
   return -1
+  if (!cleanCode.slice(openPos, closePos).includes('(')) return closePos
 }
 
 const importPrefix = '__vite_glob_'
